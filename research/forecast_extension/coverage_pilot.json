@@ -1,0 +1,14 @@
+{
+  "query": "AI",
+  "language": "en",
+  "period_utc": ["2026-11-25T00:00:00Z", "2026-11-25T00:05:00Z"],
+  "single_five_minute_request": {"returned_posts": 99, "cursor_present": true},
+  "five_one_minute_requests": {
+    "raw_counts": [43, 31, 25, 29, 18],
+    "inside_half_open_windows": [42, 31, 25, 28, 18],
+    "unique_uris_in_windows": 144,
+    "windows_with_cursor": 0
+  },
+  "interpretation": "Separate requests at different times. Narrow windows returned more distinct in-range posts, and none reported a continuation cursor. This is a small pilot, not a guarantee of full index coverage or a completed collection.",
+  "raw_posts_saved": false
+}
