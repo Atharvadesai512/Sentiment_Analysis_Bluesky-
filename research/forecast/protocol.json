@@ -1,0 +1,72 @@
+{
+  "task": "one-hour-ahead forecast of model-assigned hourly net sentiment",
+  "source": "research\\temporal\\sentiment_h.csv",
+  "source_sha256": "c4bd171406b5008201254305db32399e3f29f30f2c0b47973c6bad6648de92a1",
+  "series_hours": 336,
+  "initial_training_hours": 192,
+  "validation_hours": 72,
+  "test_hours": 72,
+  "evaluation": "expanding-window one-step-ahead; refit after each newly observed hour; actual preceding test hours are available at subsequent origins; not a 72-hour fixed-origin forecast",
+  "lag_hours": [
+    1,
+    2,
+    3,
+    6,
+    12,
+    24
+  ],
+  "rolling_means": [
+    3,
+    6
+  ],
+  "candidate_alphas": [
+    0.001,
+    0.01,
+    0.1,
+    1.0,
+    10.0
+  ],
+  "selection": "alpha selected using validation MAE separately for each series; no test tuning",
+  "models": {
+    "RoBERTa": {
+      "selected_alpha": 10.0,
+      "validation_mae_by_alpha": {
+        "0.001": 0.03606096663760098,
+        "0.01": 0.03606078151802875,
+        "0.1": 0.03605892805486986,
+        "1.0": 0.036040197464758145,
+        "10.0": 0.03586177258983111
+      }
+    },
+    "VADER": {
+      "selected_alpha": 10.0,
+      "validation_mae_by_alpha": {
+        "0.001": 0.0434659720865967,
+        "0.01": 0.043465763640313924,
+        "0.1": 0.043463687107800665,
+        "1.0": 0.043443679366380654,
+        "10.0": 0.04329539838548176
+      }
+    },
+    "BiLSTM": {
+      "selected_alpha": 10.0,
+      "validation_mae_by_alpha": {
+        "0.001": 0.022765794392257996,
+        "0.01": 0.02276573374102895,
+        "0.1": 0.02276512822069013,
+        "1.0": 0.02275917094226469,
+        "10.0": 0.02271139461251188
+      }
+    }
+  },
+  "python": "3.12.14",
+  "numpy": "2.3.5",
+  "pandas": "3.0.1",
+  "limitations": [
+    "short, 14-day corpus and 72-hour test",
+    "forecasts model outputs, not verified public sentiment",
+    "target-hour uncapped subset is retrospective, not known at prediction time",
+    "cap hits and search sampling bias remain; excluded target hours may still influence model history",
+    "no external forecast intervals or long-term generalization established"
+  ]
+}

@@ -1,0 +1,4 @@
+series,forecast_timestamp_utc,forecast_net_sentiment,model,last_observation_utc
+RoBERTa,2026-11-02T00:00:00+00:00,-0.28782531870478556,ridge_lagged,2026-11-01T23:00:00+00:00
+VADER,2026-11-02T00:00:00+00:00,0.07748427173100415,ridge_lagged,2026-11-01T23:00:00+00:00
+BiLSTM,2026-11-02T00:00:00+00:00,-0.02579987019912177,ridge_lagged,2026-11-01T23:00:00+00:00

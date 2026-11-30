@@ -1,0 +1,18 @@
+{
+  "posts_after_cleaning": 18016,
+  "uri_overlap_with_original_cleaned": 0,
+  "hours": 48,
+  "evaluation_hours": 24,
+  "alpha_from_original_validation": 10.0,
+  "start": "2026-11-21T00:00:00+00:00",
+  "end_inclusive": "2026-11-22T23:00:00+00:00",
+  "partial_hours": 48,
+  "sampling": "first page per 15-minute window; pagination unavailable; all flagged windows may omit results",
+  "evaluation": "Old historical VADER series plus expanding labeled-by-VADER new period; 24-hour new-period warm-up; gap is never used as a lag",
+  "limitations": [
+    "new scores are VADER outputs, not human labels",
+    "short horizon and first-page sample selection limit generalization",
+    "RoBERTa and BiLSTM were not evaluated on this later sample",
+    "later-period updating uses earlier observed later-period scores"
+  ]
+}

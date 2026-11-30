@@ -1,0 +1,60 @@
+{
+  "window": "first minute of each UTC hour, not complete hourly coverage",
+  "posts_after_cleaning": 21477,
+  "hours": 672,
+  "request_success": 672,
+  "no_cursor": 671,
+  "usable_nonempty": 671,
+  "capped_or_failed_hours": [
+    "2026-11-13T22:00:00+00:00"
+  ],
+  "training": "Nov 1\u201314",
+  "validation": "Nov 15\u201322",
+  "test": "Nov 23\u201328",
+  "alpha": {
+    "1": {
+      "alpha": 10.0,
+      "validation_mae": {
+        "0.01": 0.12637717961435466,
+        "0.1": 0.126376379545573,
+        "1.0": 0.12636840607633903,
+        "10.0": 0.12629478926497018
+      }
+    },
+    "3": {
+      "alpha": 10.0,
+      "validation_mae": {
+        "0.01": 0.12402514799362484,
+        "0.1": 0.12402474123064604,
+        "1.0": 0.12402071055509767,
+        "10.0": 0.12398365702168437
+      }
+    },
+    "6": {
+      "alpha": 10.0,
+      "validation_mae": {
+        "0.01": 0.12429595433625636,
+        "0.1": 0.12429555488195347,
+        "1.0": 0.12429157071048356,
+        "10.0": 0.12425275296367183
+      }
+    },
+    "24": {
+      "alpha": 10.0,
+      "validation_mae": {
+        "0.01": 0.12830980474673573,
+        "0.1": 0.12830750176939554,
+        "1.0": 0.1282846696264769,
+        "10.0": 0.12807404407817663
+      }
+    }
+  },
+  "evaluation": "walk-forward direct forecasts; training targets precede forecast origin; no gap bridging; no future values",
+  "limitations": [
+    "VADER outputs rather than independent labels",
+    "fixed one-minute sample of each hour",
+    "search recall unknown",
+    "one topic",
+    "short test and overlapping forecast targets"
+  ]
+}
