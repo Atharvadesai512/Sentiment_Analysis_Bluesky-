@@ -48,7 +48,7 @@ def clean(records, hour, min_chars=10, seen=None):
             reasons["wrong_time"]+=1
         elif p["repost"]:
             reasons["repost"]+=1
-        elif p["langs"] and "en" not in p["langs"]:
+        elif p["langs"] and not any(str(tag).split("-",1)[0].casefold()=="en" for tag in p["langs"]):
             reasons["wrong_lang"]+=1
         elif len(text)<min_chars:
             reasons["short"]+=1

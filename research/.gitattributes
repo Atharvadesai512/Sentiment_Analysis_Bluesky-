@@ -1,0 +1,6 @@
+/experiments/** -text
+/results/** -text
+/classifiers/prompts/*.txt text eol=lf
+/requirements.lock text eol=lf
+/*.json text eol=lf
+/*.yaml text eol=lf

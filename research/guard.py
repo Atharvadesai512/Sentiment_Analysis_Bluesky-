@@ -7,7 +7,7 @@ from research.classifiers.qwen import PROMPT, SPEC
 
 FILES=["research/protocol_config.yaml","research/PROTOCOL.md","research/qwen_config.json",
  "research/pilot_config.json","research/requirements.lock","research/classifiers","research/forecasters",
- "research/analysis","research/*.py","sentiment/forecast_sampled_28days.py","research/Makefile","Makefile"]
+ "research/analysis",":(glob)research/*.py","sentiment/forecast_sampled_28days.py","research/Makefile","Makefile"]
 PILOT=EXP/"pilot_coverage/selection.json"
 DECISION=EXP/"qwen_benchmark/decision.json"
 D=R/"data/coverage/checkpoint_D.json"
