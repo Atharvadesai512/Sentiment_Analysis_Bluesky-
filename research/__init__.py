@@ -1,0 +1,1 @@
+"""Matched-window research pipeline."""

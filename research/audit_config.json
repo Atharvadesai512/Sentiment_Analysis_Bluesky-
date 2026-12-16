@@ -1,0 +1,1 @@
+{"scope":"exploratory","period_utc":["2026-12-03T15:00:00Z","2026-12-07T09:00:00Z"],"seed":42,"threads":4,"history":24,"horizon":1,"target":12,"arms":[6,12],"ridge_alpha":10,"tolerance":0.0001,"models":["timestral","chronos2","ridge","last_value"],"classifiers":["vader","roberta"]}

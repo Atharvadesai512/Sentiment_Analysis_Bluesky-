@@ -1,0 +1,8 @@
+data/raw/
+data/processed/
+**/private/
+**/*.sqlite*
+**/*.part
+**/*.jsonl
+results/logs/
+experiments/**/progress*
