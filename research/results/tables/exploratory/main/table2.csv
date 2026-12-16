@@ -1,0 +1,6 @@
+model,setup,n,accuracy,macro_f1,invalid_rate,posts_sec,hardware,source
+vader,Lexicon rules,12284,0.5300390752197981,0.528820587817101,0.0,38262.14365000495,Windows-11-10.0.26300-SP0,archived predictions and original timings
+roberta,TweetEval fine-tuned,12284,0.7218332790621947,0.7240497134269229,0.0,34.11329758658782,Windows-11-10.0.26300-SP0,archived predictions and original timings
+linear,Local training split,12284,0.5922338000651254,0.5601922147543003,0.0,62043.38089983206,Windows-11-10.0.26300-SP0,archived predictions and original timings
+bilstm_saved,Saved predictions,12284,0.5946760013025073,0.5582414672064133,0.0,,Windows-11-10.0.26300-SP0,archived predictions and original timings
+qwen,Pending full zero-shot benchmark,,,,,,,

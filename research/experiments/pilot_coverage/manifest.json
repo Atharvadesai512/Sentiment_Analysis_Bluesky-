@@ -1,0 +1,40 @@
+{
+  "git_commit": "4d67b059218366aa4eb84db09de58742c40b05b7",
+  "config_sha256": "130d850a82ed9ced3de32392691940b5fd69fc3b8c476113d4d4b081c2ed6968",
+  "utc": "2026-12-16T18:39:11.146847+00:00",
+  "packages": {
+    "numpy": "2.3.5",
+    "pandas": "3.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "torch": "2.15.0+cpu",
+    "transformers": "5.25.1",
+    "chronos-forecasting": "2.3.2",
+    "timestral": "1.0.0",
+    "vaderSentiment": "3.3.2",
+    "matplotlib": "3.10.8",
+    "huggingface-hub": "2.5.0"
+  },
+  "lock_sha256": "ae3e4a90a32b6ee3cbbef7f5fb2a7bc861a122bb9b0caeb1ff66293157163cf6",
+  "python": "3.12.16",
+  "system": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+  "seed": 42,
+  "limitation": "Bluesky targets are classifier outputs, not human judgments.",
+  "sha256": {
+    "coverage.csv": "77655ad0ca0f89ef25b83740e5520356f4193deadba6b2e20812e1a8ecb2cc13",
+    "daily.csv": "112a3dd677e87f6129805b10dd07f8a4a36fea5af252b389b946050fbfdb5680",
+    "hourly.csv": "f2dd01da75da87d7e3fdba61cbf88d5ea5af35732dd3c4dae0499eb75bee122a",
+    "selection.json": "6973393e0a7fbd80f5d05463785c6d3f7f9f54dfa865f49638f9d6f4e128e925",
+    "time_of_day.csv": "3655d864dd73833232ed66fd939e7f065079e035ef28d6b3e4c6d073aae74f30"
+  },
+  "scope": "pilot",
+  "selected": [
+    "weather",
+    "news",
+    "game",
+    "work",
+    "life",
+    "art"
+  ]
+}

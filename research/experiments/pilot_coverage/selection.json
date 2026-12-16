@@ -1,0 +1,18 @@
+{
+  "passing": [
+    "news",
+    "game",
+    "work",
+    "weather",
+    "life",
+    "art"
+  ],
+  "selected": [
+    "weather",
+    "news",
+    "game",
+    "work",
+    "life",
+    "art"
+  ]
+}

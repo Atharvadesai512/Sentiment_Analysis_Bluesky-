@@ -1,0 +1,33 @@
+{
+  "git_commit": "4d67b059218366aa4eb84db09de58742c40b05b7",
+  "config_sha256": "eca8a37df83cb31f3d536d1efa2cbd2c938157b01449e8eef41e3a1a09895516",
+  "utc": "2026-12-16T18:39:13.302362+00:00",
+  "packages": {
+    "numpy": "2.3.5",
+    "pandas": "3.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "torch": "2.15.0+cpu",
+    "transformers": "5.25.1",
+    "chronos-forecasting": "2.3.2",
+    "timestral": "1.0.0",
+    "vaderSentiment": "3.3.2",
+    "matplotlib": "3.10.8",
+    "huggingface-hub": "2.5.0"
+  },
+  "lock_sha256": "ae3e4a90a32b6ee3cbbef7f5fb2a7bc861a122bb9b0caeb1ff66293157163cf6",
+  "python": "3.12.16",
+  "system": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+  "seed": 42,
+  "limitation": "Bluesky targets are classifier outputs, not human judgments.",
+  "sha256": {
+    "fig1_pipeline.png": "0a713fe542ae90263198a71f7cfed7cc3a80c28b7f37780b8df3c2492960a163",
+    "fig2_weather.png": "a2c40cda3db5c633c446b1c33c310056fcba77ebe4d8cfc6e4407959eccd9a2a",
+    "fig3_weather.png": "d12633fb874907695aa32280f1a2fe37d3eef98a8635d41886adaf823fcc2695",
+    "fig4_coverage.png": "1521b2a8bb5d6184c8ce3c072b6cdb68b54b56d7f6d0864b15383e4aab338ae0"
+  },
+  "scope": "exploratory",
+  "variant": "main",
+  "coverage_config": "pilot_config.json"
+}

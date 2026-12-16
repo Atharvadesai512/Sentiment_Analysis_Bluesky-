@@ -1,0 +1,42 @@
+{
+  "git_commit": "4d67b059218366aa4eb84db09de58742c40b05b7",
+  "config_sha256": "eca8a37df83cb31f3d536d1efa2cbd2c938157b01449e8eef41e3a1a09895516",
+  "utc": "2026-12-16T18:39:12.520085+00:00",
+  "packages": {
+    "numpy": "2.3.5",
+    "pandas": "3.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "torch": "2.15.0+cpu",
+    "transformers": "5.25.1",
+    "chronos-forecasting": "2.3.2",
+    "timestral": "1.0.0",
+    "vaderSentiment": "3.3.2",
+    "matplotlib": "3.10.8",
+    "huggingface-hub": "2.5.0"
+  },
+  "lock_sha256": "ae3e4a90a32b6ee3cbbef7f5fb2a7bc861a122bb9b0caeb1ff66293157163cf6",
+  "python": "3.12.16",
+  "system": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+  "seed": 42,
+  "limitation": "Bluesky targets are classifier outputs, not human judgments.",
+  "sha256": {
+    "confusion.csv": "950b6d3f74a8a67f24bce8a99604a053642fc9bcfdf16e3ccdb985af0311103b",
+    "daily.csv": "ca7c5a51994f128cb349c1230092f2760d130d313160ee6cbe1a4c5069ec53d0",
+    "daily_differences.csv": "c20bd8f30c2008a85ae29f79dc5cb1d306d9963c0605fb2f16b46e37635af00b",
+    "daily_eligibility.csv": "4753b600d3817fd67853b4012d61cd46a7ba7804ce22a66ee25fb02b2e82e96d",
+    "interactions.csv": "df32225c22b6e27b5ac0509ea2b83aa6bbc993be1b55edbb2ce364d32fb0abfa",
+    "leave_day_out.csv": "ecbca240ff52c79160f014257e0d251af026f67dd6ddd9bd529593f5991c3658",
+    "per_class.csv": "da2036b710520a0211a7793d950d331124c89f0e2c971a484dca4859ae7eff87",
+    "rank_tests.csv": "71b4b259583a427c288a0c0f1c733436517e43915e3381be117b1d3bb59a6c17",
+    "table1.csv": "a8b37555946e9d9000593b660720dc3f10b311fdd616e17f197fe181b31fdc3a",
+    "table2.csv": "7367decf84c873cdadea8a2c3f22909f2e6e8c794f7db43c14f26ab77c1f3f88",
+    "table3.csv": "f8f8e086d9c454d3ce6969908bd94e8fa07dcc6ab1f226a8b8dd9663cebe0e10",
+    "table4.csv": "1445ba72ecb73a2149be8cc37a66c6df761681a99f3dbfea40331c1e5b0db6ad"
+  },
+  "scope": "exploratory",
+  "variant": "main",
+  "predictions": "b7518b1201a7b2911ee493ef5619e1b054e9e02a4c050020e3e03121f8a4f66d",
+  "interval_note": "No inference below seven observed days. Empty cells indicate unavailable estimates."
+}

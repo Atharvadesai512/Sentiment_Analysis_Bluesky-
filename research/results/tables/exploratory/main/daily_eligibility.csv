@@ -1,0 +1,11 @@
+topic,day,hours,sufficient,evaluated
+music,2026-12-03,9,9,0
+music,2026-12-04,24,17,0
+music,2026-12-05,24,18,0
+music,2026-12-06,24,13,0
+music,2026-12-07,9,5,0
+weather,2026-12-03,9,9,0
+weather,2026-12-04,24,24,12
+weather,2026-12-05,24,23,4
+weather,2026-12-06,24,24,19
+weather,2026-12-07,9,9,9
