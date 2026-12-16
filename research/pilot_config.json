@@ -1,0 +1,11 @@
+{
+  "scope":"pilot",
+  "start":"2026-12-11T00:00:00+00:00",
+  "end":"2026-12-16T00:00:00+00:00",
+  "topics":["weather","music","news","art","work","game","life","book","food","politics","sports","family"],
+  "minimum_share":0.70, "max_topics":6, "min_topics":4,
+  "selection":"Require weather. Rank passing topics by usable 25-hour windows, then hours >=12, then alphabetic.",
+  "api":"https://api.bsky.app/xrpc/app.bsky.feed.searchPosts",
+  "language":"en","minute":0,"limit":100,"sort":"latest","min_chars":10,
+  "seed":42,"history":24,"threshold":12
+}

@@ -1,0 +1,45 @@
+{
+  "git_commit": "edfdfb74b9ee45336cb04e5fb94d46273c213beb",
+  "config_sha256": "eca8a37df83cb31f3d536d1efa2cbd2c938157b01449e8eef41e3a1a09895516",
+  "utc": "2026-12-16T18:21:19.588248+00:00",
+  "packages": {
+    "numpy": "2.3.5",
+    "pandas": "3.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "torch": "2.15.0+cpu",
+    "transformers": "5.25.1",
+    "chronos-forecasting": "2.3.2",
+    "timestral": "1.0.0",
+    "vaderSentiment": "3.3.2",
+    "matplotlib": "3.10.8",
+    "huggingface-hub": "2.5.0"
+  },
+  "lock_sha256": "ae3e4a90a32b6ee3cbbef7f5fb2a7bc861a122bb9b0caeb1ff66293157163cf6",
+  "python": "3.12.16",
+  "system": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+  "seed": 42,
+  "limitation": "Bluesky targets are classifier outputs, not human judgments.",
+  "sha256": {
+    "coverage.csv": "a8b37555946e9d9000593b660720dc3f10b311fdd616e17f197fe181b31fdc3a",
+    "daily.csv": "3ebf0c55d21a44c79d12d6c0fff0a90b9eb4275207a15af14d5c9a0322f5a654",
+    "overall.csv": "b03b59204adff25e04eb638a0ad5cc90a7f2987cb2f896c459a2d483b9bad003",
+    "predictions.csv": "b7518b1201a7b2911ee493ef5619e1b054e9e02a4c050020e3e03121f8a4f66d"
+  },
+  "scope": "exploratory",
+  "input_sha256": {
+    "data\\forecast_extension\\topic_samples.sqlite": "f64ec3add02c9f64082732a4bf116fe855853268f28fd839c5b233f5d81dec5f",
+    "data\\bilstm_test.csv": "12ced5dc67c69b723777c7953b4ca5076fdd28b5adeeb4ab18d85b201c2024a9",
+    "research\\timestral_fresh_period\\hourly_series.csv": "de091b7347bc1833ec12f74281313114759ef8cc2b0d61131fa652999318569e",
+    ".cache\\timestral-28m\\model.safetensors": "dfc83c6220937ce5fc6687b35a4df94cd25e28a2cfe6fb92a23dad6301b2015d",
+    ".cache\\chronos-model\\model.safetensors": "ddcda3c7508bf2528087723e98a20707cc04b7f370ae275a9fd88078ddba4f42"
+  },
+  "maximum_absolute_differences": {
+    "overall": 0.0,
+    "daily": 0.0,
+    "predictions": 0.0,
+    "coverage": 0.0
+  },
+  "original": "research/sample_size_shared_target"
+}
