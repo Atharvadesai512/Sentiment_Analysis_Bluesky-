@@ -7,15 +7,30 @@ from research.classifiers.qwen import PROMPT, SPEC
 
 FILES=["research/protocol_config.yaml","research/PROTOCOL.md","research/qwen_config.json",
  "research/pilot_config.json","research/requirements.lock","research/classifiers","research/forecasters",
- "research/analysis",":(glob)research/*.py","sentiment/forecast_sampled_28days.py","research/Makefile","Makefile"]
+ "research/analysis","research/experiments/pilot_coverage/selection.json",
+ "research/experiments/qwen_benchmark/decision.json",":(glob)research/*.py","sentiment/forecast_sampled_28days.py","research/Makefile","Makefile"]
 PILOT=EXP/"pilot_coverage/selection.json"
 DECISION=EXP/"qwen_benchmark/decision.json"
 D=R/"data/coverage/checkpoint_D.json"
 
 
 def decisions():
+    for file in (PILOT,DECISION):
+        hashes=json.loads((file.parent/"manifest.json").read_text())["sha256"]
+        if hashes.get(file.name)!=sha(file):
+            raise ValueError("Checkpoint evidence changed")
     selection=json.loads(PILOT.read_text())
     topics=selection["selected"]
+    import csv
+    with (PILOT.parent/"coverage.csv").open() as stream:
+        rows=list(csv.DictReader(stream))
+    if len(rows)!=12 or any(int(row["attempted"])!=120 for row in rows):
+        raise ValueError("Pilot incomplete")
+    passing=sorted([row for row in rows if int(row["twelve"])>=84],
+                   key=lambda row:(-int(row["windows"]),-int(row["twelve"]),row["topic"]))
+    terms=[row["topic"] for row in passing]
+    if "weather" not in terms or topics!=["weather"]+[t for t in terms if t!="weather"][:5]:
+        raise ValueError("Selection differs from coverage rule")
     if not 4<=len(set(topics))<=6 or "weather" not in topics:
         raise ValueError("Checkpoint B did not identify 4–6 qualifying topics with weather")
     q=json.loads(DECISION.read_text())

@@ -24,7 +24,7 @@ def save(fig,out,title,subtitle,foot):
     plt.close(fig)
 
 
-def pipeline(out):
+def pipeline(out,target=12):
     fig=plt.figure(figsize=(11,4.8))
     ax=fig.add_axes([.02,.08,.96,.72])
     ax.axis("off")
@@ -42,7 +42,7 @@ def pipeline(out):
         arrow(.24,.49,.295,y+.14)
         arrow(.545,y+.14,.60,y+.14)
         arrow(.77,y+.14,.825,.49)
-    box(.84,.32,.125,.35,"One target","Same 12 posts\nper classifier",NAVY)
+    box(.84,.32,.125,.35,"One target",f"Same {target} posts\nper classifier",NAVY)
     save(fig,out,"Only input sample size changes","Both histories use the same 24 hours. The six posts are a subset of the twelve.","Shared-target design")
 
 
@@ -107,7 +107,7 @@ def heatmap(file,out,foot):
 def build_figures(folder,scope,variant):
     out=R/"results/figures"/scope/variant
     out.mkdir(exist_ok=True,parents=True)
-    pipeline(out/"fig1_pipeline.png")
+    pipeline(out/"fig1_pipeline.png",8 if variant=="target8" else 12)
     panels(folder,out,scope,variant)
     pilot=scope=="exploratory"
     coverage=EXP/"pilot_coverage" if pilot else R/"data/coverage"

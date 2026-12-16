@@ -2,6 +2,10 @@
 
 **DRAFT · No freeze or confirmatory results.** This file and the machine-readable JSON subset of YAML must be finalized together after B and C. Only a Git commit with the exact subject PROTOCOL FREEZE can authorize fresh collection. The work from December 4–7, 2026 is exploratory throughout.
 
+## Pilot outcome
+
+The six provisional topic strings are weather, news, game, work, life and art. Life and art qualified on hours but had zero complete pilot windows. Their results will be reported even if the new period provides no estimates. The classifier roster and UTC dates remain pending the full benchmark and freeze. See [the coverage table](experiments/pilot_coverage/coverage.csv).
+
 ## Population, selection and time
 
 The estimand is the mean change in absolute forecast error among eligible sampled topic-hours, conditional on the classifier and forecaster. The task predicts a model-generated label average, not independently measured human sentiment. These samples do not represent the full hour or platform.

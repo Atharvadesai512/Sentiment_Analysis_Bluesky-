@@ -1,8 +1,8 @@
 {
   "status":"draft","scope":"confirmatory","start":null,"end":null,
-  "days":21,"topics":[],"classifiers":[],
+  "days":21,"topics":["weather","news","game","work","life","art"],"classifiers":[],
   "api":"https://api.bsky.app/xrpc/app.bsky.feed.searchPosts",
-  "language":"en","minute":0,"limit":100,"sort":"latest","min_chars":10,
+  "language":"en","english_primary_subtag":true,"minute":0,"limit":100,"sort":"latest","min_chars":10,
   "history":24,"horizon":1,"arms":[6,12],"threshold":12,"target":12,
   "selection":"SHA256(uri) ascending","ridge_alpha":10,
   "methods":["timestral","chronos2","ridge","last_value"],

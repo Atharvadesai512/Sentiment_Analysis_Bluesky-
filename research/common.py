@@ -49,7 +49,7 @@ def metadata(config: Path = CONFIG) -> dict:
     versions = {}
     for name in "numpy pandas scipy scikit-learn torch transformers chronos-forecasting timestral vaderSentiment matplotlib huggingface-hub".split():
         try:
-            versions[name] = md.version(name)
+            versions[name] = md.version(name) or "metadata inaccessible"
         except (md.PackageNotFoundError, PermissionError):
             versions[name] = "unavailable"
     return dict(git_commit=git("rev-parse", "HEAD"), config_sha256=sha(config), utc=utc(),
@@ -62,7 +62,7 @@ def manifest(folder: Path, config: Path = CONFIG, **extra):
     """One checksum-bound sidecar for all sibling results, including images."""
     folder.mkdir(parents=True, exist_ok=True)
     files = {p.name: sha(p) for p in sorted(folder.iterdir()) if p.is_file()
-             and p.name != "manifest.json" and p.suffix in {".csv", ".md", ".json", ".png", ".svg"}}
+             and p.name not in {"manifest.json","progress.json"} and p.suffix in {".csv", ".md", ".json", ".png", ".svg"}}
     payload = {**metadata(config), "sha256": files, **extra}
     (folder / "manifest.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
     return payload

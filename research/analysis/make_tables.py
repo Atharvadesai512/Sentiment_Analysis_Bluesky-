@@ -113,7 +113,7 @@ def benchmark_table():
                          source=v["origin"]))
     if "qwen" not in results:
         rows.append(dict(model="qwen",setup="Pending full zero-shot benchmark"))
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows).astype({"n":"Int64"})
 
 
 def build(scope="exploratory",variant="main"):
@@ -139,6 +139,25 @@ def build(scope="exploratory",variant="main"):
     tables=calculate(f,topics,labels)
     tables["table1"]=coverage
     tables["table2"]=benchmark_table()
+    if not old:
+        inclusion=pd.read_csv(source/"inclusion.csv")
+        tables["daily_eligibility"]=inclusion.groupby(["topic","day","reason"]).size().unstack(fill_value=0).reset_index()
+    else:
+        h=pd.read_csv(R/"timestral_fresh_period/hourly_series.csv")
+        h=h[h.hour_utc.ge("2026-12-03 15:00:00")].copy()
+        h["day"]=h.hour_utc.str[:10]
+        h["sufficient"]=h.usable & h["count"].ge(12)
+        h["evaluated"]=pd.MultiIndex.from_frame(h[["topic","hour_utc"]]).isin(
+            pd.MultiIndex.from_frame(f[["topic","hour"]]))
+        tables["daily_eligibility"]=h.groupby(["topic","day"]).agg(
+            hours=("hour_utc","size"),sufficient=("sufficient","sum"),evaluated=("evaluated","sum")).reset_index()
+    from research.benchmark_study import baselines,OUT
+    import json
+    results=json.loads((OUT/"metrics.json").read_text()) if (OUT/"metrics.json").exists() else baselines()
+    tables["per_class"]=pd.DataFrame([dict(model=k,label=c,**v) for k,r in results.items()
+                                     for c,v in r["per_class"].items()])
+    tables["confusion"]=pd.DataFrame([dict(model=k,true=c,**dict(zip(r["columns"],counts)))
+                         for k,r in results.items() for c,counts in zip(r["rows"],r["confusion_true_rows_predicted_columns"])])
     for key,frame in tables.items():
         if frame.empty:
             frame=pd.DataFrame([dict(status="No eligible windows",topic=t) for t in topics])
