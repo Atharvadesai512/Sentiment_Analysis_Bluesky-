@@ -46,3 +46,11 @@ Qwen classified 12,284 examples in 341.016 timed seconds with zero invalid respo
 The 1,332 paired batches gave identical answers on all 10,656 common posts. Median elapsed batch times were 4.045 seconds on CPU versus 0.221 seconds on GPU. The ratio of 18.34 is descriptive. The Torch builds differ, three CPU batches took over one minute and the CPU run is incomplete. The 300-post Bluesky agreement sample remains separate from TweetEval. No manual validation was used.
 
 Set the prospective evaluation interval to 18 December 2026 through 7 January 2027 inclusive in UTC. Keep all six topics from checkpoint B, all four forecasters and both qualifying sentiment classifiers. No prospective forecasts have been made.
+
+## Protocol freeze record
+
+PROTOCOL FREEZE was committed locally at 2026-12-17 10:27:38 UTC as ca9c1f5767e69ef113943f134aea11286d09ddef. The SHA-256 of protocol_config.yaml is 34112bd09b424d563e43ccb40b24a0dab3a65b84fe81cd71137df52fdb6b1cda. No post-freeze changes to the design or analysis are permitted for this confirmatory run. Any amendment will be recorded here with date, reason and exploratory status.
+
+## 2026-12-17 10:28 UTC · collection readiness
+
+Started a local collection-only process with the frozen configuration, using the collect stage with --follow. The first scheduled UTC minute is 18 December at 00:00. It does not use GPU resources, run forecasts, edit code or commit changes. It ends at the fixed study boundary and does not automatically restart after shutdown. The first log entry confirmed the collector was waiting, with no eligible collection hours at launch.

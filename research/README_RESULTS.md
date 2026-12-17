@@ -1,7 +1,7 @@
 # How Sentiment Models and Post Sampling Affect Short-Term Forecasts on Bluesky
 
-**Interim results · 16 December 2026 UTC**  
-[Manuscript](paper/draft.md) · [Audit](AUDIT.md) · [Decisions](DECISIONS.md) · [Draft protocol](PROTOCOL.md) · [Reproduction guide](paper/reproducibility.md)
+**Interim results · 17 December 2026 UTC**  
+[Manuscript](paper/draft.md) · [Audit](AUDIT.md) · [Decisions](DECISIONS.md) · [Frozen protocol](PROTOCOL.md) · [Reproduction guide](paper/reproducibility.md)
 
 ## What we know
 
@@ -47,8 +47,12 @@ The location of gaps matters. Work and weather differed by one qualifying hour b
 
 ## Classifier benchmark and remaining work
 
-[Recomputed TweetEval scores](results/tables/exploratory/main/table2.csv) use 12,284 labeled examples. VADER macro F1 is 0.529 and Twitter RoBERTa is 0.724. RoBERTa was fine-tuned on TweetEval. [Per-class metrics](results/tables/exploratory/main/per_class.csv) and [confusion matrices](results/tables/exploratory/main/confusion.csv) include both archived training baselines. Qwen3.5-0.8B runs zero-shot on CUDA with the fixed prompt. No partial result qualifies. Its final decision and pairwise Bluesky agreement are pending. A private blinded annotation sheet is optional.
+[Recomputed TweetEval scores](results/tables/exploratory/main/table2.csv) use 12,284 labeled examples. VADER macro F1 is 0.529 and Twitter RoBERTa is 0.724. RoBERTa was fine-tuned on TweetEval. [Per-class metrics](results/tables/exploratory/main/per_class.csv) and [confusion matrices](results/tables/exploratory/main/confusion.csv) include both archived training baselines. Qwen3.5-0.8B produced **0.441 macro F1** (48.56% accuracy, zero invalid answers). It recovered 306 of 5,937 neutral tweets. The frozen 0.529 minimum was missed, so Qwen is excluded from forecasting. The fixed protocol uses VADER and Twitter RoBERTa. This is a finding about this particular zero-shot setup, not a general judgment of all Qwen models.
 
-The prospective study remains locked until the Qwen benchmark, protocol dates and PROTOCOL FREEZE commit are complete. No confirmatory hours have been used. The planned 21-day period cannot be replaced by historical data. The coverage checkpoint must be reported before scoring or forecasting. No CEO performance numbers, statistical confirmation, publication guarantee or classifier accuracy claim for Bluesky is warranted.
+[CUDA verification](results/gpu_check/manifest.json) confirmed all four neural models on an NVIDIA RTX 5050 Laptop GPU. The [full benchmark](experiments/qwen_benchmark/metrics.json) took 341.02 timed seconds at 36.02 posts/s. The [paired timing comparison](results/device_comparison/summary.json) found median times of 4.045 seconds on CPU and 0.221 seconds on GPU for eight posts. This is an 18.34-fold ratio across 1,332 matched batches. All 10,656 overlapping predictions agreed. The original CPU run was interrupted and used a different PyTorch build. Only CUDA measurements enter the new decision.
+
+[Bluesky agreement](experiments/qwen_benchmark/agreement.csv) on 150 weather and 150 music posts yielded Cohen’s κ of 0.252 for VADER and RoBERTa, 0.261 for VADER and Qwen and 0.237 for RoBERTa and Qwen. [Label counts](experiments/qwen_benchmark/label_counts.csv) show striking differences on weather. Agreement does not establish which model is correct. A private blinded annotation sheet is optional.
+
+The protocol was frozen in commit ca9c1f5 before the scheduled UTC period of 18 December 2026 through 7 January 2027 inclusive. The six queries are weather, news, game, work, life and art. No confirmatory hours were used at registration. The coverage checkpoint must be reported before scoring or forecasting. No CEO performance numbers, statistical confirmation, publication guarantee or classifier accuracy claim for Bluesky is warranted.
 
 [Limitations](paper/limitations.md) · [University outline](paper/outline.md) · [IEEE options](paper/venues.md) · [Executive brief status](paper/ceo_brief.md)

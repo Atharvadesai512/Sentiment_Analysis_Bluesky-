@@ -1,13 +1,14 @@
 {
-  "git_commit": "4d67b059218366aa4eb84db09de58742c40b05b7",
+  "git_commit": "ca9c1f5767e69ef113943f134aea11286d09ddef",
   "config_sha256": "eca8a37df83cb31f3d536d1efa2cbd2c938157b01449e8eef41e3a1a09895516",
-  "utc": "2026-12-16T18:39:13.302362+00:00",
+  "utc": "2026-12-17T10:28:32.613516+00:00",
+  "gpu": null,
   "packages": {
     "numpy": "2.3.5",
     "pandas": "3.0.1",
     "scipy": "1.18.1",
     "scikit-learn": "1.9.1",
-    "torch": "2.15.0+cpu",
+    "torch": "2.14.1+cu130",
     "transformers": "5.25.1",
     "chronos-forecasting": "2.3.2",
     "timestral": "1.0.0",
@@ -15,7 +16,7 @@
     "matplotlib": "3.10.8",
     "huggingface-hub": "2.5.0"
   },
-  "lock_sha256": "ae3e4a90a32b6ee3cbbef7f5fb2a7bc861a122bb9b0caeb1ff66293157163cf6",
+  "lock_sha256": "a8aa58553cc1e81814f7de724d3f278f533797b6ffa368a47fb188237c2c3464",
   "python": "3.12.16",
   "system": "Windows-11-10.0.26300-SP0",
   "cpu": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",

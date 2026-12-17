@@ -1,6 +1,6 @@
 # How Sentiment Models and Post Sampling Affect Short-Term Forecasts on Bluesky
 
-*Working manuscript · exploratory evidence only · 16 December 2026 UTC*
+*Working manuscript · exploratory evidence only · 17 December 2026 UTC*
 
 ## Abstract
 
@@ -16,7 +16,7 @@ The contribution is an empirical comparison with explicit controls for target co
 
 ## 2. Related work
 
-Hutto and Gilbert developed VADER for sentiment analysis of social-media text [1]. TweetEval provides a common framework for assessing Twitter classifiers [2]. The selected Twitter RoBERTa checkpoint was fine-tuned using TweetEval [3]. Its performance on that benchmark is relevant for characterization but cannot establish its accuracy on a different platform. Qwen3.5-0.8B supplies a possible zero-shot comparator [4]. Its inclusion depends on a separate fixed decision rule.
+Hutto and Gilbert developed VADER for sentiment analysis of social-media text [1]. TweetEval provides a common framework for assessing Twitter classifiers [2]. The selected Twitter RoBERTa checkpoint was fine-tuned using TweetEval [3]. Its performance on that benchmark is relevant for characterization but cannot establish its accuracy on a different platform. Qwen3.5-0.8B supplies a possible zero-shot comparator [4]. Its forecast eligibility was assessed under a separate fixed decision rule.
 
 SURGE organizes event-centered social data for sentiment time-series forecasting and reports competitive persistence baselines [5]. Its event setting motivates including last value in comparisons even when larger models are available. Work on sparse news sentiment also addresses observation density, redundancy and reconstruction without future information [6]. Our question is narrower. When the target posts and forecast times remain identical, does the number of posts used for historical observations alter the measured forecast error? Chronos-2 [7] and Timestral [8] support comparisons with pretrained forecasters. Their general benchmarks do not answer this sampling question. The [focused literature review](../literature_review_forecasting.md) provides broader context. It is not an exhaustive novelty search.
 
@@ -34,7 +34,7 @@ The exploratory comparison examined the 90 sampled hours beginning 3 December 20
 
 Each classifier maps a post to −1, 0 or +1. VADER uses compound thresholds −0.05 and +0.05, inclusive at the extremes. Twitter RoBERTa takes the highest-scoring class using the recorded checkpoint and 128-token maximum. The mean of these labels is the minute-level score. A score near zero can reflect neutral posts or offsetting positive and negative posts. We cannot distinguish those explanations from the mean alone.
 
-We also evaluate saved classifier outputs on 12,284 human-labeled TweetEval sentiment test examples. Class-specific measures and macro F1 assess label quality on that dataset. The prospective Qwen benchmark uses the same rows, a fixed zero-shot prompt and constrained single-token answers. The inclusion rule requires macro F1 of at least 0.529 and at least one post per second. No Qwen benchmark value is inferred from synthetic hardware checks.
+We also evaluate saved classifier outputs on 12,284 human-labeled TweetEval sentiment test examples. Class-specific measures and macro F1 assess label quality on that dataset. The Qwen benchmark used the same rows, a fixed zero-shot prompt and constrained single-token answers. The inclusion rule requires macro F1 of at least 0.529 and at least one post per second. The previously interrupted CPU run was replaced by a full synchronized float32 CUDA pass on an RTX 5050 Laptop GPU. This hardware change preceded the forecast freeze. The Qwen throughput criterion applies to GPU execution.
 
 ### 4.2 Shared-target experiment
 
@@ -54,7 +54,9 @@ For each hour the paired difference is the six-post absolute error minus the twe
 
 ### 5.1 Classifier benchmark
 
-[Table 2](../results/tables/exploratory/main/table2.csv) reports macro F1 of 0.529 for VADER, 0.560 for logistic regression, 0.558 for the archived BiLSTM and 0.724 for Twitter RoBERTa. RoBERTa benefited from task-specific training. The Qwen benchmark is pending. No human-labeled Bluesky accuracy estimate is available.
+[Table 2](../results/tables/exploratory/main/table2.csv) reports macro F1 of 0.529 for VADER, 0.560 for logistic regression, 0.558 for the archived BiLSTM and 0.724 for Twitter RoBERTa. RoBERTa benefited from task-specific training. Zero-shot Qwen3.5-0.8B scored 0.441 macro F1 with accuracy 0.486 and no invalid outputs. Its neutral recall was only 5.15% (306 of 5,937), against 97.00% for negative and 76.04% for positive tweets. Inference took 341.02 timed seconds for 12,284 tweets (36.02 posts per second). The classifier passed the throughput requirement but missed the macro F1 minimum. We excluded Qwen from the forecasting study as specified. [Matched CPU and GPU predictions](../results/device_comparison/summary.json) agreed on all 10,656 overlapping rows.
+
+We separately measured [pairwise agreement](../experiments/qwen_benchmark/agreement.csv) on 300 archived Bluesky posts sampled equally from music and weather. Cohen’s κ was 0.252 for VADER versus RoBERTa, 0.261 for VADER versus Qwen and 0.237 for RoBERTa versus Qwen. On the weather stratum, RoBERTa assigned 140 of 150 posts to the neutral class, compared with 41 for VADER and 42 for Qwen. This [distributional difference](../experiments/qwen_benchmark/label_counts.csv) illustrates why classifier-specific targets may differ in spread. No independent human-labeled Bluesky accuracy estimate is available.
 
 ### 5.2 Exploratory weather forecasts
 
@@ -87,7 +89,7 @@ News, game, work, weather, life and art met the 70% hourly threshold. They respe
 
 ![Figure 4. Pilot coverage by UTC hour for every candidate term.](../results/figures/exploratory/main/fig4_coverage.png)
 
-The main prospective test has not yet started. No exploratory score is carried into a confirmatory results table. Reporting will include excluded dates, insufficient-history counts, all frozen configurations and the predefined eight-target and stricter-coverage checks.
+The design was frozen on December 17, 2026 (Git ca9c1f5) for sampling from December 18 through January 7, 2027 inclusive, UTC. The new test has no results yet. No exploratory score is carried into a confirmatory results table. Reporting will include excluded dates, insufficient-history counts, all frozen configurations and the predefined eight-target and stricter-coverage checks.
 
 ## 6. Discussion
 

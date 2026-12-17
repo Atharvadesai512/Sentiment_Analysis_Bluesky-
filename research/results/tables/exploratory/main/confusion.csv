@@ -11,3 +11,6 @@ linear,positive,69,858,1448,0
 bilstm_saved,negative,1292,2397,283,0
 bilstm_saved,neutral,532,4684,721,0
 bilstm_saved,positive,62,984,1329,0
+qwen,negative,3853,14,105,0
+qwen,neutral,3861,306,1770,0
+qwen,positive,536,33,1806,0
