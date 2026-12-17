@@ -19,7 +19,7 @@ def estimate(x, plan, side="two"):
     sums=np.bincount(idx,weights=x)
     counts=np.bincount(idx)
     obs=x.mean()
-    if len(labels)<7:
+    if len(labels)<10:
         return np.nan,np.nan,np.nan
     draws=(weights@sums)/(weights@counts)
     lo,hi=np.quantile(draws,[.025,.975])

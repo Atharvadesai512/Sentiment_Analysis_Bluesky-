@@ -27,4 +27,5 @@ class Roberta:
             logits=self.model(**tokens.to(self.device)).logits
             if logits.device != self.device:
                 raise RuntimeError("RoBERTa logits returned on an unexpected device")
-            return [self.mapping[i] for i in logits.argmax(dim=1).cpu().tolist()]
+            valid=torch.isfinite(logits).all(dim=1).cpu().tolist()
+            return [self.mapping[i] if ok else None for ok,i in zip(valid,logits.argmax(dim=1).cpu().tolist(),strict=True)]

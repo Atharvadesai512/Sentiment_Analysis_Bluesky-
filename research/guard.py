@@ -64,6 +64,8 @@ def verify(require_d=False):
     if start.utcoffset().total_seconds() or start.time().isoformat()!="00:00:00":
         raise RuntimeError("Use UTC midnight")
     if require_d:
+        if datetime.now(timezone.utc)<end:
+            raise RuntimeError("Locked until the study ends and checkpoint D is reported")
         if not D.is_file() or not any(line.endswith("Checkpoint D reported "+sha(D)) for line in log.splitlines()):
             raise RuntimeError("Locked until checkpoint D coverage has been reported and recorded")
         checkpoint=json.loads(D.read_text())

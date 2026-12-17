@@ -41,3 +41,14 @@ class GateChecks(unittest.TestCase):
         df.hour=dates[1:]
         with self.assertRaises(ValueError):
             check_calendar(df,cfg)
+
+    def test_report_required(self):
+        from datetime import datetime,timezone
+        from unittest.mock import Mock
+        future=Mock()
+        future.fromisoformat=datetime.fromisoformat
+        future.now.return_value=datetime(2027,1,10,tzinfo=timezone.utc)
+        with TemporaryDirectory() as td,patch.object(guard,"D",Path(td)/"receipt.json"),patch.object(guard,"datetime",future):
+            guard.D.write_text("{}")
+            with self.assertRaisesRegex(RuntimeError,"reported"):
+                guard.verify(True)

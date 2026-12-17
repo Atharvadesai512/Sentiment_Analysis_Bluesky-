@@ -71,3 +71,8 @@ A1 uses one joint maximum-statistic test of the two pooled Timestral changes and
 ## 2026-12-17 10:58 UTC · amendment receipt
 
 PRE-SCORING AMENDMENT 1 is e112193cc9e3c0b1a145bd887260e1c958dc8bc8. Keep the frozen config and protocol byte-identical from this commit onward. The checkpoint D report must be delivered and its receipt recorded with its file hash in this log before any prospective classification, sampling for disagreement, forecasts or analysis.
+## 2026-12-17 11:07 UTC · implementation choices before collection
+
+The amended config SHA-256 is 7b7d6cfb94504269ab1265a7efaf4a9cf0df05c377fff640c8e9c4ad8f755320. The bounded local loop prioritizes newly due hours, checks health on startup, each active pass and each new UTC date, and attempts to prepare D when it finishes. No receipt is issued automatically. Alerts are retained even after recovery. A stopped computer cannot report downtime until it resumes. Local data, logs, coverage snapshots and blind keys remain outside Git. All polling uses the same source and topic strings.
+
+The primary test uses fixed matched-hour scales. Sensitivities are separate. Synthetic checks cover the unchanged ridge function with cached features, new intervals, ID matching, delayed retrieval, and report generation. The common-label noise proxy omits invalid ranks together for both classifiers. The validation target is 80 items per topic. If a topic has only 75–79 available after removing overlaps, reduce all to the smallest feasible quota. Fewer than 75 triggers an allocation shortfall. Kappa precedes resolution. Human labels never train the forecasters. No fresh study scores or raw records were available at this point.

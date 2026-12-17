@@ -38,7 +38,8 @@ def clean(records, hour, min_chars=10, seen=None):
     for p in records:
         try:
             t = pd.Timestamp(p["created_at"])
-            if t.tzinfo is None or not p["uri"] or not isinstance(p["text"],str):
+            if (t.tzinfo is None or not isinstance(p["uri"],str) or not p["uri"]
+                    or not isinstance(p["text"],str) or not isinstance(p.get("langs") or [],list)):
                 raise ValueError()
         except (ValueError,TypeError,KeyError,AttributeError):
             reasons["malformed"]+=1
@@ -154,14 +155,18 @@ def collect(config, follow=False):
                 heartbeat(HEALTH,meta)
             if now<pd.Timestamp(cfg["start"]):
                 print("Waiting for first scheduled minute",cfg["start"],flush=True)
-        work=[(topic,h) for h in grid(cfg) if h+pd.Timedelta(minutes=5)<=now
+        work=[(topic,h) for h in reversed(grid(cfg)) if h+pd.Timedelta(minutes=5)<=now
               for topic in cfg["topics"] if not key(cfg,topic,h).exists()]
         print(cfg["scope"],len(work),"requests due",flush=True)
         with ThreadPoolExecutor(max_workers=3) as pool, (logs/f'{cfg["scope"]}.jsonl').open("a") as log:
             jobs={pool.submit(fetch,cfg,t,h,meta):(t,h) for t,h in work}
             for i,job in enumerate(as_completed(jobs),1):
                 t,h=jobs[job]
+                if follow and i%25==0:
+                    heartbeat(HEALTH,meta)
                 result=job.result()
+                if result.startswith("failed"):
+                    alert(HEALTH,"request failed",f"{t} {h.isoformat()} {result}",meta)
                 log.write(json.dumps(dict(utc=utc(),topic=t,hour=str(h),status=result,provenance=meta))+"\n")
                 log.flush()
                 if i%60==0 or result.startswith("failed"):
@@ -180,9 +185,13 @@ def read_samples(cfg,topic):
     from research.reuse import Reuse
     raw,kept=Reuse(),Reuse()
     seen=set()
+    from collections import Counter
+    folder=RAW/cfg["scope"]/topic
+    failed=Counter(path.name.split(".")[0] for path in folder.glob("*.error.json"))
+    digest=sha(R/"protocol_config.yaml")
     for hour in grid(cfg):
         path=key(cfg,topic,hour)
-        fails=len(list(path.parent.glob(path.stem+".*.error.json")))
+        fails=failed[path.stem]
         status="error" if fails else "missing"
         posts=[]
         records=[]
@@ -192,7 +201,7 @@ def read_samples(cfg,topic):
             snap=json.loads(path.read_text(encoding="utf-8"))
             if snap["topic"]!=topic or pd.Timestamp(snap["hour"])!=hour:
                 raise ValueError("Snapshot mismatch")
-            if cfg["scope"]=="confirmatory" and snap["provenance"]["config_sha256"]!=sha(R/"protocol_config.yaml"):
+            if cfg["scope"]=="confirmatory" and snap["provenance"]["config_sha256"]!=digest:
                 raise ValueError("Different protocol")
             status="partial" if snap["partial"] else "complete"
             records=snap["posts"]

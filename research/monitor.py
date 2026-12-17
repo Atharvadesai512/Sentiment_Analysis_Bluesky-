@@ -1,8 +1,6 @@
 """Coverage only. No classifier, forecast or error functions."""
 import json
 import os
-import time
-from pathlib import Path
 import pandas as pd
 from research.common import R, CONFIG, metadata, manifest, utc, export
 from research.windows import eligible
@@ -23,13 +21,13 @@ def alert(folder,code,detail,meta):
     LOG.mkdir(parents=True,exist_ok=True)
     path=LOG/"alerts.jsonl"
     today=utc()[:10]
-    event=dict(day=today,code=code,detail=detail)
-    atomic(folder/"FAILURE.flag",json.dumps(dict(**event,**meta)))
+    event=dict(code=code,detail=detail)
+    atomic(folder/"FAILURE.flag",json.dumps(dict(**event,**meta,day=today,detected=utc())))
     if path.exists() and any(all(r.get(k)==v for k,v in event.items())
                              for r in map(json.loads,path.read_text().splitlines()) if r):
         return
     with path.open("a",encoding="utf-8") as stream:
-        print(json.dumps(dict(**event,**meta)),file=stream)
+        print(json.dumps(dict(**event,**meta,day=today,detected=utc())),file=stream)
     with (R/"DECISIONS.md").open("a",encoding="utf-8") as stream:
         print(f"\n- {utc()} · Collector alert, {code}. {detail}. See local coverage log.",file=stream)
 
@@ -121,8 +119,6 @@ Git {meta['git_commit']} · config SHA256 {meta['config_sha256']} · seed {meta[
     issues=df[due & ((~df.collected)|(df.errors>=2)|df.kept_reuse.gt(0))]
     for row in issues.itertuples():
         alert(folder,"missed or repeated failure",f"{row.topic} {row.hour.isoformat()}, {row.status}, repeated errors {row.errors>=2}, retained reuse {row.kept_reuse}",meta)
-    if issues.empty:
-        (folder/"FAILURE.flag").unlink(missing_ok=True)
     if tbl.retained_reuse.any():
         raise RuntimeError("Cross-hour reuse after cleaning")
     return df

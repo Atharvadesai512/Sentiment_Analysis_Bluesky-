@@ -1,7 +1,7 @@
 """Run one independent stage. Never launch future stages while a gate is pending."""
 import argparse
 import json
-from research.common import CONFIG, R, EXP, setup
+from research.common import CONFIG, R, sha, setup
 from research.guard import verify, close, D
 
 
@@ -23,6 +23,8 @@ def execute(stage,follow=False):
         elif stage=="collect":
             try:
                 collect(CONFIG,follow=follow)
+                if follow and not D.exists():
+                    close()  # The bounded loop returned at the end. The report receipt stays manual.
             except Exception as exc:
                 from research.monitor import alert
                 from research.common import metadata
@@ -40,6 +42,11 @@ def execute(stage,follow=False):
         main()
     elif stage in ["analyze","report"]:
         from research.analysis.make_tables import build,NEW
+        if stage=="report" and D.exists() and not any(
+                line.endswith("Checkpoint D reported "+sha(D))
+                for line in (R/"DECISIONS.md").read_text(encoding="utf-8").splitlines()):
+            print((D.parent/"daily_report.md").read_text(encoding="utf-8"))
+            return
         if stage=="report" and not D.exists():
             verify()
             from research.sampling import coverage

@@ -16,7 +16,7 @@ def dm(hours,delta,lag=24):
     idx=pd.DatetimeIndex(hours)
     if idx.has_duplicates or not idx.is_monotonic_increasing:
         raise ValueError("Unordered or duplicate hours")
-    if len(idx.normalize().unique())<7:
+    if len(idx.normalize().unique())<10:
         return np.nan,np.nan
     d=np.asarray(delta,dtype=float)
     centered=pd.Series(d-d.mean(),index=idx).asfreq("h",fill_value=0.).to_numpy()

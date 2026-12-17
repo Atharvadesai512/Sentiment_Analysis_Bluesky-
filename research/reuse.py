@@ -8,6 +8,6 @@ class Reuse:
         before=len(self.repeated)
         for p in records:
             uri=p.get("uri")
-            if uri and self.first.setdefault(uri,hour)!=hour:
+            if isinstance(uri,str) and uri and self.first.setdefault(uri,hour)!=hour:
                 self.repeated.add(uri)
         return len(self.repeated)-before

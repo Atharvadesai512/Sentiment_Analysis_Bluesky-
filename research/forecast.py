@@ -5,7 +5,7 @@ import pandas as pd
 from research.common import R, EXP, CONFIG, sha, manifest, metadata, export
 from research.guard import verify
 from research.scoring import PROC
-from research.windows import eligible,ridge_at,history_matrix
+from research.windows import eligible,history_matrix
 from research.analysis.make_tables import NEW,OLD,aligned
 from research.forecasters import Forecasters
 
@@ -55,7 +55,12 @@ def run_series(df,names,model,threshold=12,target=12,cutoff=None):
                 x=history_matrix(y,ix)
                 preds=model.predict(x,counts)
                 preds["last_value"]=y[ix-1]
-                preds["ridge"]=[ridge_at(y,actual,all_ix,i) for i in ix]
+                # Materialize each feature vector once, preserving the archived ridge fit.
+                from sentiment.forecast_sampled_28days import feat,ridge
+                features=np.stack([feat(y,i) for i in all_ix])
+                outcomes=actual[all_ix]
+                preds["ridge"]=[ridge(features[:j],outcomes[:j],features[j],10)
+                                for j in np.searchsorted(all_ix,ix)]
                 for method,values in preds.items():
                     for i,v in zip(ix,values,strict=True):
                         ae=abs(float(v)-actual[i])

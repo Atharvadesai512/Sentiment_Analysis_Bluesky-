@@ -34,7 +34,10 @@ class Pipeline(unittest.TestCase):
         shifted=pd.to_datetime(second.hour,utc=True)+pd.Timedelta(days=5)
         second["hour"]=shifted.astype(str)
         second["day"]=shifted.dt.strftime("%Y-%m-%d")
-        t=calculate(pd.concat([data,second]),["weather","music"],["vader","roberta"])
+        third=second.copy()
+        third["hour"]=(shifted+pd.Timedelta(days=5)).astype(str)
+        third["day"]=third.hour.str[:10]
+        t=calculate(pd.concat([data,second,third]),["weather","music"],["vader","roberta"])
         self.assertTrue(t["table4"].p_holm.notna().all())
         self.assertTrue(t["table3"].low.notna().all())
         self.assertEqual(len(t["rank_tests"]),24)
