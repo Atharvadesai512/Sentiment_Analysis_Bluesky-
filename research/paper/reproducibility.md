@@ -33,42 +33,56 @@ Use official Hugging Face snapshots at these exact revisions. The study uses no 
 
 Qwen weights SHA-256 is 04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696. The frozen prompt file is under classifiers/prompts. The earlier 300-post comparison is separate from the new human validation study.
 
-## Execution order
+## Cloud recovery
 
-1. Verify original freeze ca9c1f5, amendment e112193 and implementation 964440f against the [decision log](../DECISIONS.md). Verify checks the two recorded selection decisions, history, hashes, frozen files and dates. The source archive alone cannot replace Git history.
-2. Use make collect for a single pass over due hours. Use make health for an aggregate update. The following local foreground command keeps polling through the end of the period. Use it only if the current collector has stopped. Confirm by checking the PID and UTC timestamp in research/data/coverage/heartbeat.json. The loop is local and requires network access. It does not restart after shutdown.
+The [public GitHub workflow](https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/actions/workflows/bluesky-72h.yml) at a43773816ad86eef3c9faa870a1d1ba2d8b99df6 runs independently of the laptop. The [preflight](https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/actions/runs/50041373119) checked encryption and artifact inventory without querying posts. GitHub documents [free standard runners for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions) and [possible delays or dropped schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). No paid services or billing changes were requested.
+
+| India time | Expected milestone |
+|---|---|
+| December 18, 05:41 | First scheduled pass over the 00:00 UTC minute. |
+| December 21, 04:41 | Last regular pass over December 20 at 23:00 UTC. |
+| December 21, 05:47, 08:47 and 11:47 | Retry missing slots and bundle the encrypted batches. No new target dates. |
+| December 21 afternoon | Restore on the original computer, verify coverage and report Checkpoint D. |
+| December 22–23 | After D, run scoring, forecasts, diagnostics and figures. |
+| December 24–26 | Review changes by topic, write up the short study and check the final paper. Keep human validation pending unless independent ratings have returned. |
+
+Schedule times are approximate. Each cloud pass checks prior artifact names and retries due slots without successful responses. The workflow calendar syntax has no year field. A UTC date guard prevents future collection outside this study. Disable the workflow after checking the December 21 export. The reminder is device-only and needs the device online to run. The cloud collector does not depend on it.
+
+1. Sign into GitHub and open the latest successful December 21 run. Select the final artifact beginning with bsky72-final-, prioritizing the highest successful response count, ideally 432. A response can still be partial or contain too few usable posts. Save the encrypted zip in research/data/processed/private/cloud as final.zip. Keep the locally generated recipient.pem file in that directory. Never send it, commit it or replace it. Download promptly within the requested 12-day retention period.
+2. Run these commands from the original repository. The local checks require full Git history including the second amendment 1bd131d. The bundle is authenticated and decrypted locally. Imported plaintext and the private key stay outside Git.
 
 ~~~powershell
-.\research\launch.ps1 collect -Follow
+.\research\launch.ps1 verify
+.\research\launch.ps1 restore -Bundle .\research\data\processed\private\cloud\final.zip
+.\research\launch.ps1 health
 ~~~
 
-The first retrieval is due 18 December 2026 at 00:05 UTC. Successful snapshots are immutable. Each term is queried for the first UTC minute only. Partial responses stay unusable. Backfills retain their retrieval timestamps and flags. The collector updates coverage every day and after active passes. Look in research/data/coverage for daily_report.md, coverage.csv, daily.csv, hourly.csv, cross_hour_reuse.csv and time_of_day.csv. FAILURE.flag records an incident and may remain after recovery. Check the current counts and research/results/logs/alerts.jsonl. A device that is off can only report its gap after resumption.
+If the bundled export is absent, import individual batch zips with the same restore command. Reimporting identical snapshots is safe. Use only files from the approved workflow. After import, if requests remain missing, use the single-pass collect stage to retry just those slots, preserving all backfill flags. No new dates are requested. The local coverage report only reflects imported or locally retrieved hours.
 
-3. The loop attempts to prepare checkpoint_D.json at the end of 7 January UTC. If the machine was off, resume collection, inspect missing slots and run make checkpoint after 8 January 00:00 UTC. That command refuses an unfinished period or unattempted slots. A recorded failed request remains visible as missing. Use make report before release for coverage only. Send the actual per-topic and daily coverage summary, exclusion reasons and provisional A2 eligibility to the researcher. **Stop here until that report has been delivered.**
-4. Only after delivery, record the actual UTC date and time in research/DECISIONS.md on a line ending with the literal words “Checkpoint D reported” followed by one space and the full lowercase SHA-256 of checkpoint_D.json. Commit that receipt. The hash is printed by make checkpoint. A file alone never authorizes scoring. The gate checks the recorded configuration, original raw files and locked coverage files again.
-5. Run each subsequent target in order. Use make validate once to generate sheets and again when labels or adjudications return. Pending human review does not change the classifier-generated forecast targets.
+3. After December 20 UTC, run the checkpoint stage. It refuses unattempted slots, a premature close or conflicting snapshots. Report coverage.csv, daily.csv and daily_report.md under research/data/coverage, including each term, exclusions, backfills, reuse and the reason no topic can be confirmatory. **Stop until Checkpoint D is delivered.**
+4. After actual delivery, append a dated line to research/DECISIONS.md ending with the exact words “Checkpoint D reported” followed by one space and the lowercase SHA-256 of checkpoint_D.json printed by the checkpoint stage. Commit the receipt. The gate rechecks the locked raw and coverage hashes. Run the following only after release.
 
-~~~text
-make score
-make validate
-make forecast
-make analyze
-make report
+~~~powershell
+.\research\launch.ps1 score
+.\research\launch.ps1 validate
+.\research\launch.ps1 forecast
+.\research\launch.ps1 analyze
+.\research\launch.ps1 report
 ~~~
 
-RoBERTa, Timestral and original Chronos-2 require CUDA. The excluded Qwen and fine-tuned Chronos models are absent from the forecast run. The private label cache keys the URI, text hash and classifier version. Do not share the private sheets or key in research/data/processed/private/validation. Keep original IDs, text and UTF-8 encoding in returned sheets. See the [annotation guide](annotation_guidelines.md).
+Repeat validate only when returning labels or adjudications. Keep the two independently shuffled sheets and their key private in research/data/processed/private/validation. Human labels do not train the forecasts. RoBERTa, Timestral and original Chronos-2 require CUDA. VADER, ridge, last value and statistics run on CPU. See the [annotation guide](annotation_guidelines.md).
 
 ## Reading the results
 
 | Location under research | Contents |
 |---|---|
-| experiments/shared_target_confirmatory | One folder per run. Predictions, errors, window IDs, inclusion reasons, backfill flags and counts. The posts column is the arm, method is the forecaster, actual is the fixed model-generated target, ae and se are absolute and squared error. |
-| results/tables/prospective/main | topic_status lists all six terms. primary contains the one joint test. Tables 1–4 report coverage, the independent TweetEval benchmark, model errors and paired changes. Read split_half and noise_comparison with the uncertainty diagnostics. |
-| results/tables/sensitivity | strict20, target8, target16, no_holidays and no_backfill. Interpret only as checks of robustness. |
-| results/figures | Separate prospective and sensitivity diagrams, daily changes, normalized MAE and coverage heatmaps. |
+| experiments/shared_target_short_exploratory | One folder per run. Predictions, errors, window IDs, inclusion reasons, backfill flags and counts. The posts column is the arm, method is the forecaster, actual is the fixed model-generated target, ae and se are absolute and squared error. |
+| results/tables/short_exploratory/main | topic_status lists all six terms. primary records that inference is unavailable. Tables 1–4 report coverage, the independent TweetEval benchmark, model errors and paired changes. Read split_half and noise_comparison with the uncertainty diagnostics. |
+| results/tables/sensitivity | strict20, target8, target16 and no_backfill. Interpret only as checks of robustness. |
+| results/figures | Separate short-study and sensitivity diagrams, daily changes, normalized MAE and coverage heatmaps. |
 | results/tables/validation | Allocation, agreement, classifier metrics and confusion matrices when human labels are available. |
 | results/tables/exploratory | Archived weather and pilot analyses. These observations cannot contribute to the prospective test. |
 
-At Checkpoint F report every eligible and excluded topic, the joint result or reason it is unavailable, component intervals, forecaster-specific changes, comparisons with the noise proxy and contradictions of the original pattern. A null result is publishable evidence about this design only to the extent justified by precision and support. Do not infer equivalence or human accuracy.
+At Checkpoint F report every eligible and excluded topic, why inference was unavailable, forecaster-specific changes, comparisons with the noise proxy and contradictions of the original pattern. Report negligible differences or reversals explicitly. Do not infer equivalence or human accuracy.
 
 New result directories receive checksum manifests with Git commit, configuration hash, seed, versions, UTC timestamp and target caveat. Derived CSVs include provenance columns. PNGs contain metadata. Blinded sheets use a private sidecar so annotators see only ID, text and label. Keep local text private and apply the [release rules](data_governance.md).

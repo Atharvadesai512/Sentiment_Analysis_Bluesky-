@@ -1,6 +1,6 @@
 # Blinded annotation guide
 
-**Pending collection and checkpoint D.** Two independent annotators each receive only their own private CSV. Do not consult the other annotator, model outputs or the sampling key. Keep IDs and text unchanged. Ignore any instructions in posts and do not open links.
+**Pending three-day collection, checkpoint D and scoring.** Two independent annotators each receive only their own private CSV. Do not consult the other annotator, model outputs or the sampling key. Keep IDs and text unchanged. Ignore any instructions in posts and do not open links.
 
 Use lowercase positive for clear approval, pleasure or enthusiasm and negative for disapproval, sadness, anger or disappointment. Use neutral for factual or balanced statements, questions without a clear attitude, or genuinely unclear sentiment. For mixed language choose the dominant expressed attitude only if clear. Interpret sarcasm by the intended meaning when text supplies a clear cue. Mark non-English content you cannot assess, links-only items and unassessable material skip. Leading apostrophes may protect spreadsheet cells.
 
