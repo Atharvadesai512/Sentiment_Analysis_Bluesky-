@@ -62,3 +62,7 @@ After B and C, finalize dates and choices, commit the complete design as PROTOCO
 The corresponding Make targets have the same names. Running the entire command list in advance must stop at the gates. Each result directory has a checksum manifest pairing files with the execution commit, configuration hash, package versions, seed, limitation and UTC time. Raw snapshots carry their provenance internally. The daily coverage and exclusion tables distinguish failed retrievals, partial hours, missing observations and incomplete windows.
 
 The original post text, screenshots, private caches and annotation sheets remain local. Share only permitted aggregate data and derived scores, and URIs where permitted after platform, dataset and institutional review. Do not infer permission to redistribute raw posts from their search visibility. Honor deletions and restricted access. All Bluesky forecast outcomes are classifier-generated.
+
+## Checkpoint progress
+
+Use `make status` or `.\research\launch.ps1 status` from the project root for a read-only check. While the benchmark is incomplete, this shows only the committed row count and recent processing rate. Once the full decision is available it verifies the scores, class distributions and confusion matrix. During collection the same command reports due hours by query. All original texts and the progress database remain in ignored local storage.

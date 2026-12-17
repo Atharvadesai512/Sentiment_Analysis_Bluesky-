@@ -129,11 +129,27 @@ def fetch(cfg,topic,hour,meta):
 
 def collect(config, follow=False):
     cfg=json.loads(config.read_text())
+    if cfg["scope"]=="confirmatory":
+        from research.guard import verify, D
+        frozen,_=verify()
+        if cfg!=frozen or D.exists():
+            raise RuntimeError("Collector requires the open frozen period")
     meta=metadata(config)
     logs=R/"results/logs"
     logs.mkdir(exist_ok=True,parents=True)
     while True:
         now=pd.Timestamp.now(tz="UTC")
+        if cfg["scope"]=="confirmatory":
+            if D.exists():
+                return
+            if sha(config)!=meta["config_sha256"]:
+                raise RuntimeError("Collection config changed")
+            if now<pd.Timestamp(cfg["start"]):
+                print("Waiting for first scheduled minute",cfg["start"],flush=True)
+                if not follow:
+                    return
+                time.sleep(min(900,(pd.Timestamp(cfg["start"])-now).total_seconds()+300))
+                continue
         work=[(topic,h) for h in grid(cfg) if h+pd.Timedelta(minutes=5)<=now
               for topic in cfg["topics"] if not key(cfg,topic,h).exists()]
         print(cfg["scope"],len(work),"requests due",flush=True)
@@ -146,7 +162,8 @@ def collect(config, follow=False):
                 log.flush()
                 if i%60==0 or result.startswith("failed"):
                     print(i,t,h,result,flush=True)
-        coverage(config)
+        if work or not follow or now>=pd.Timestamp(cfg["end"]):
+            coverage(config)
         if not follow or now>=pd.Timestamp(cfg["end"]):
             break
         time.sleep(900)

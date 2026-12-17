@@ -23,3 +23,9 @@ All 1,440 topic-hours returned, with two retried transport errors and three part
 ## 2026-12-16 18:35 UTC · benchmark launch
 
 Official Qwen 3.5 0.8B revision 2fc06364715b967f1860aea9cf38778875588b17 loaded with Transformers 5.25.1. Negative, neutral and positive encode to 40823, 57555 and 29492. The test uses the CPU reference kernels because accelerated attention and convolution are unavailable. The synthetic smoke test checked execution only. The full 12,284-row benchmark was launched from c7c7532. Partial accuracy is not used or reported. No substitute model, external labeled dataset or hidden prompt selection. The local benchmark and blinded annotation sheet are independent of any scheduled assistant follow-up.
+
+## 2026-12-17 08:18 UTC · resumed checkpoint C
+
+The original process stopped after 4,440 committed predictions. The reason it stopped is unknown. On restart the row IDs covered exactly 0–4,439 under the same combined configuration, prompt and classifier source hashes. Resumed at 08:17 UTC from Git revision 98da962. No previously scored row was replaced, and no partial accuracy was used. One batch beginning at row 464 recorded 515.76 seconds. Retain the entire elapsed time in the gate, including that outlier. Time between processes is outside the timed batches. The aggregate rate measures this interrupted CPU run only.
+
+Before freezing, added read-only progress, an independent recomputation of the decision from the full gold vector, verification of the exact hourly calendar and checksums, and negative tests for modified inputs. The code, prompt and gate used for Qwen inference were unchanged. A broader recurring assistant with file editing and Git rights was not authorized by automatic approval review and was not scheduled.

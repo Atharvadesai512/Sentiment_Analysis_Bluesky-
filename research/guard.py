@@ -15,10 +15,8 @@ D=R/"data/coverage/checkpoint_D.json"
 
 
 def decisions():
-    for file in (PILOT,DECISION):
-        hashes=json.loads((file.parent/"manifest.json").read_text())["sha256"]
-        if hashes.get(file.name)!=sha(file):
-            raise ValueError("Checkpoint evidence changed")
+    from research.checkpoints import check_files, verify_benchmark
+    check_files(PILOT.parent, [PILOT.name,"coverage.csv","hourly.csv"], R/"pilot_config.json")
     selection=json.loads(PILOT.read_text())
     topics=selection["selected"]
     import csv
@@ -33,7 +31,7 @@ def decisions():
         raise ValueError("Selection differs from coverage rule")
     if not 4<=len(set(topics))<=6 or "weather" not in topics:
         raise ValueError("Checkpoint B did not identify 4–6 qualifying topics with weather")
-    q=json.loads(DECISION.read_text())
+    q=verify_benchmark(DECISION.parent)
     if q["rows"]!=12284 or q["config_sha256"]!=sha(SPEC) or q["prompt_sha256"]!=sha(PROMPT):
         raise ValueError("Incomplete or different classifier benchmark")
     if q["include"]!=(q["macro_f1"]>=.529 and q["posts_sec"]>=1.0):
@@ -73,12 +71,14 @@ def raw_hashes():
 
 def close():
     from research.sampling import coverage, manifest, HEALTH
+    from research.checkpoints import check_snapshots
     cfg,commit=verify()
     if datetime.now(timezone.utc)<datetime.fromisoformat(cfg["end"]):
         raise RuntimeError("Do not close an unfinished period")
     if D.exists():
         verify(True)
         return
+    check_snapshots(cfg,datetime.fromisoformat(cfg["start"]),datetime.fromisoformat(cfg["end"]))
     df=coverage(CONFIG)
     if not df.attempted.all():
         raise RuntimeError("Unattempted hours. Resume collection.")

@@ -109,7 +109,8 @@ def benchmark_table():
     for k,v in results.items():
         t=v["timing"] or {}
         rows.append(dict(model=k,setup=fairness[k],n=v["n"],accuracy=v["accuracy"],macro_f1=v["macro_f1"],
-                         invalid_rate=v["invalid_rate"],posts_sec=t.get("posts_per_second"),hardware=v["hardware"],
+                         invalid=v["invalid"],invalid_rate=v["invalid_rate"],posts_sec=t.get("posts_per_second"),
+                         ms_per_post=1000/t["posts_per_second"] if t.get("posts_per_second") else None,hardware=v["hardware"],
                          source=v["origin"]))
     if "qwen" not in results:
         rows.append(dict(model="qwen",setup="Pending full zero-shot benchmark"))
@@ -127,16 +128,26 @@ def build(scope="exploratory",variant="main"):
         coverage=pd.read_csv(source/"coverage.csv")
     else:
         from research.guard import verify
-        cfg,_=verify(True)
+        from research.checkpoints import check_files
+        cfg,freeze=verify(True)
         labels=cfg["classifiers"]
         topics=cfg["topics"]
         config=CONFIG
         source=NEW/variant
+        evidence=check_files(source,["predictions.csv","eligibility.csv","inclusion.csv"],CONFIG)
+        if evidence["freeze"]!=freeze or evidence["hourly_sha256"]!=sha(R/"data/processed/hourly.csv"):
+            raise ValueError("Forecasts do not match this study")
+        check_files(R/"data/coverage",["coverage.csv","time_of_day.csv"],CONFIG)
         coverage=pd.read_csv(R/"data/coverage/coverage.csv").merge(pd.read_csv(source/"eligibility.csv"),on="topic",validate="one_to_one")
     targets=R/"results/tables"/scope/variant
     targets.mkdir(parents=True,exist_ok=True)
     f=pd.read_csv(source/"predictions.csv")
     tables=calculate(f,topics,labels)
+    if not old and variant=="main" and not tables["table4"].empty:
+        primary=tables["table4"]
+        primary["h1_status"]=np.select(
+            [primary.p_holm.isna(),primary.difference.gt(0)&primary.low.gt(0)&primary.p_holm.lt(.05)],
+            ["insufficient evidence","meets prespecified rule"],default="does not meet rule")
     tables["table1"]=coverage
     tables["table2"]=benchmark_table()
     if not old:

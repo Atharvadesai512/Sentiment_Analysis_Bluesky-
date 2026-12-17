@@ -23,7 +23,7 @@ def run_series(df,names,model,threshold=12,target=12,cutoff=None):
             masks.append(np.isfinite(g[[f"{c}_{v}" for v in ("six","twelve",key)]].to_numpy()).all(axis=1))
         all_ix=eligible(times,masks)
         ix=np.array([i for i in all_ix[1:] if cutoff is None or times.iloc[i]>=cutoff],dtype=int)
-        totals.append(dict(topic=topic,threshold=threshold,target=target,scored=int(np.logical_and.reduce(masks[1:]).sum()),
+        totals.append(dict(topic=topic,threshold=threshold,target=target,scored=int(np.logical_and.reduce(masks).sum()),
                    valid_25=len(all_ix),forecast_windows=len(ix),evaluated_days=times.iloc[ix].dt.date.nunique()))
         usable=set(ix)
         for i,h in enumerate(times):
@@ -66,12 +66,12 @@ def run_series(df,names,model,threshold=12,target=12,cutoff=None):
 
 
 def main():
+    from research.checkpoints import check_files,check_calendar
     cfg,freeze=verify(True)
-    if sha(PROC/"hourly.csv")!=json.loads((PROC/"manifest.json").read_text())["sha256"]["hourly.csv"]:
-        raise ValueError("Hourly file changed")
+    if check_files(PROC,["hourly.csv"],CONFIG)["freeze"]!=freeze:
+        raise ValueError("Scored data belongs to another freeze")
     f=pd.read_csv(PROC/"hourly.csv")
-    if set(f.topic)!=set(cfg["topics"]) or not f.groupby("topic").size().eq(24*cfg["days"]).all():
-        raise ValueError("Incomplete topic calendar")
+    check_calendar(f,cfg)
     models=Forecasters()
     for mode,minimum,n in [("main",12,12),("strict20",20,12),("target8",12,8)]:
         folder=NEW/mode
