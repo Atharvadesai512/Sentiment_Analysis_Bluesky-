@@ -72,4 +72,4 @@ def main():
     samples=[pair for t in cfg["topics"] for pair in read_samples(cfg,t)]
     df=aggregate(samples,cfg["classifiers"])
     export(df,PROC/"hourly.csv",metadata())
-    manifest(PROC,freeze=commit,scope="confirmatory")
+    manifest(PROC,freeze=commit,scope="short_exploratory")

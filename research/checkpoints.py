@@ -65,7 +65,7 @@ def check_calendar(frame: pd.DataFrame, cfg: dict) -> None:
 def check_snapshots(cfg: dict, start, end) -> None:
     """Require the programmed query boundaries and retrieval only after a sampled minute."""
     from research.sampling import RAW
-    for path in (RAW/"confirmatory").glob("*/*.json"):
+    for path in (RAW/"short_exploratory").glob("*/*.json"):
         payload=json.loads(path.read_text(encoding="utf-8"))
         h=pd.Timestamp(payload["hour"])
         topic=payload["topic"]
@@ -80,7 +80,7 @@ def check_snapshots(cfg: dict, start, end) -> None:
         delayed=pd.Timestamp(payload["fetched"])>=h+pd.Timedelta(hours=1)
         if payload.get("backfilled")!=delayed or any(r.get("backfilled")!=delayed for r in payload["posts"]):
             raise ValueError("Backfill flag mismatch")
-        if path!=RAW/"confirmatory"/topic/(h.strftime("%Y%m%dT%H")+".json"):
+        if path!=RAW/"short_exploratory"/topic/(h.strftime("%Y%m%dT%H")+".json"):
             raise ValueError("Unexpected snapshot path")
         expected=dict(q=topic,lang=cfg["language"],sort=cfg["sort"],limit=cfg["limit"],
                       since=h.isoformat(),until=(h+pd.Timedelta(minutes=1)).isoformat())

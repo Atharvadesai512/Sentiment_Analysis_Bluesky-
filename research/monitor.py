@@ -73,7 +73,7 @@ def report(cfg,df,now,folder,meta):
         sub=df.loc[g.index]
         a=summarize(t,sub[sub.due])
         possible=max(0,a["due"]-24)
-        forecast=round(480*len(ix)/possible) if possible else PILOT_WINDOWS.get(t,0)
+        forecast=round((len(g)-24)*(len(ix)/possible if possible else PILOT_WINDOWS.get(t,0)/480))
         a["projected_after_warmup"]=max(0,forecast-1)
         a["A2_met"]=a["evaluated"]>=100 and a["days"]>=10
         future_days=sub.loc[~sub.due,"day"]
@@ -96,13 +96,13 @@ def report(cfg,df,now,folder,meta):
 
 Updated {meta['utc']} · {meta['limitation']} No sentiment or forecasts computed here.
 
-**At risk of missing 100 windows or ten dates** — {risk}. The projection uses pilot rates until a 25-hour window is possible, then the cumulative observed rate. It cannot predict distinct dates. No query changes.
+**Three-day exploratory study. Unable to reach 100 windows or ten dates** — {risk}. The projection uses pilot rates until a 25-hour window is possible, then the cumulative observed rate. It cannot predict distinct dates. No query changes.
 
 ```
 {summary}
 ```
 
-Only slots due at five minutes past the hour count. Missing includes requests without a response after retries. Errors count individual failures, including recovered attempts. Partial responses and complete responses with fewer than twelve usable posts are excluded. Dedup rate divides duplicate removals by returned rows. Reused counts distinct raw URIs at their first repeat across hours within topic. Retained reuse must be zero. Windows require 25 contiguous usable hours. Evaluated removes one ridge training window. A2 is provisional pending classifier validity and variance.
+Only slots due at five minutes past the hour count. Missing includes requests without a response after retries. Errors count individual failures, including recovered attempts. Partial responses and complete responses with fewer than twelve usable posts are excluded. Dedup rate divides duplicate removals by returned rows. Reused counts distinct raw URIs at their first repeat across hours within topic. Retained reuse must be zero. Windows require 25 contiguous usable hours. Evaluated removes one ridge training window. The original A2 inference threshold remains in force. Every topic is descriptive only.
 
 ## By UTC target date
 
@@ -134,5 +134,5 @@ def health(config):
     now=pd.Timestamp.now(tz="UTC")
     frame=pd.DataFrame([r for t in cfg["topics"] for r,_ in read_samples(cfg,t)])
     result=report(cfg,frame,now,HEALTH,metadata(config))
-    manifest(HEALTH,config,scope="confirmatory coverage")
+    manifest(HEALTH,config,scope="short_exploratory coverage")
     return result

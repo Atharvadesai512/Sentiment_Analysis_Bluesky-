@@ -93,5 +93,5 @@ def main():
         meta=metadata()
         for name,frame in dict(predictions=pred,eligibility=counts,inclusion=reasons).items():
             export(frame,folder/(name+".csv"),meta,variant=mode)
-        manifest(folder,freeze=freeze,scope="confirmatory" if mode=="main" else "exploratory sensitivity",
+        manifest(folder,freeze=freeze,scope="short_exploratory" if mode=="main" else "exploratory sensitivity",
                  hourly_sha256=sha(PROC/"hourly.csv"))

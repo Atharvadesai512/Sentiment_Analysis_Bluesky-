@@ -57,7 +57,7 @@ def execute(stage,follow=False):
         for variant in ["main"]+[v["name"] for v in cfg["sensitivity"]]:
             if not (NEW/variant/"manifest.json").exists():
                 raise RuntimeError("Incomplete forecast run")
-            scope="prospective" if variant=="main" else "sensitivity"
+            scope="short_exploratory" if variant=="main" else "sensitivity"
             path=build(scope,variant)
             if stage=="report":
                 from research.analysis.make_figures import build_figures

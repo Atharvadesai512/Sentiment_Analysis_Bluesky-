@@ -132,7 +132,7 @@ def fetch(cfg,topic,hour,meta):
 
 def collect(config, follow=False):
     cfg=json.loads(config.read_text())
-    if cfg["scope"]=="confirmatory":
+    if cfg["scope"]=="short_exploratory":
         from research.guard import verify, D
         frozen,_=verify()
         if cfg!=frozen or D.exists():
@@ -146,7 +146,7 @@ def collect(config, follow=False):
     logs.mkdir(exist_ok=True,parents=True)
     while True:
         now=pd.Timestamp.now(tz="UTC")
-        if cfg["scope"]=="confirmatory":
+        if cfg["scope"]=="short_exploratory":
             if D.exists():
                 return
             if sha(config)!=meta["config_sha256"]:
@@ -201,7 +201,7 @@ def read_samples(cfg,topic):
             snap=json.loads(path.read_text(encoding="utf-8"))
             if snap["topic"]!=topic or pd.Timestamp(snap["hour"])!=hour:
                 raise ValueError("Snapshot mismatch")
-            if cfg["scope"]=="confirmatory" and snap["provenance"]["config_sha256"]!=digest:
+            if cfg["scope"]=="short_exploratory" and snap["provenance"]["config_sha256"]!=digest:
                 raise ValueError("Different protocol")
             status="partial" if snap["partial"] else "complete"
             records=snap["posts"]

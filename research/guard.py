@@ -5,7 +5,7 @@ from pathlib import Path
 from research.common import R, ROOT, EXP, CONFIG, git, sha
 from research.classifiers.qwen import PROMPT, SPEC
 
-FILES=["research/protocol_config.yaml","research/PROTOCOL.md","research/qwen_config.json",
+FILES=["research/protocol_config.yaml","research/PROTOCOL.md","research/cloud",".github/workflows/bluesky-72h.yml","research/qwen_config.json",
  "research/pilot_config.json","research/requirements.lock","research/classifiers","research/forecasters",
  "research/analysis","research/experiments/pilot_coverage/selection.json",
  "research/experiments/qwen_benchmark/decision.json",":(glob)research/*.py","sentiment/forecast_sampled_28days.py","research/launch.ps1","research/Makefile","Makefile"]
@@ -48,19 +48,21 @@ def verify(require_d=False):
     log=(R/"DECISIONS.md").read_text(encoding="utf-8")
     amend="e112193cc9e3c0b1a145bd887260e1c958dc8bc8"
     original=cfg["original_freeze"]
-    commit=git("log","-1","--format=%H","--grep=^LOCK AMENDED ANALYSIS$")
-    for ref,title in [(original,"PROTOCOL FREEZE"),(amend,"PRE-SCORING AMENDMENT 1"),(commit,"LOCK AMENDED ANALYSIS")]:
+    previous="964440fed494ae9d0ed3ae905b4a8579b261cd01"
+    commit=git("log","-1","--format=%H","--grep=^PRE-SCORING AMENDMENT 2 - THREE DAY PILOT$")
+    for ref,title in [(original,"PROTOCOL FREEZE"),(amend,"PRE-SCORING AMENDMENT 1"),(previous,"LOCK AMENDED ANALYSIS"),(commit,"PRE-SCORING AMENDMENT 2 - THREE DAY PILOT")]:
         if not ref or ref not in log or git("show","-s","--format=%s",ref)!=title:
             raise RuntimeError("Missing study record for "+title)
     git("merge-base","--is-ancestor",original,amend)
-    git("merge-base","--is-ancestor",amend,commit)
-    if git("diff","--name-only",amend,"--",*FILES[:2]):
+    git("merge-base","--is-ancestor",amend,previous)
+    git("merge-base","--is-ancestor",previous,commit)
+    if git("diff","--name-only",commit,"--",*FILES[:2]):
         raise RuntimeError("Protocol changed after amendment")
     if git("diff","--name-only",commit,"--",*FILES) or git("ls-files","--others","--exclude-standard","--",*FILES):
         raise RuntimeError("Research code or config changed since freeze. Record amendment and analyze as exploratory.")
     start,end=[datetime.fromisoformat(cfg[k]) for k in ("start","end")]
-    if start<=datetime.fromisoformat(git("show","-s","--format=%cI",commit)) or (end-start).total_seconds()!=21*86400:
-        raise RuntimeError("Evaluation period must start after freeze and span 21 days")
+    if start<=datetime.fromisoformat(git("show","-s","--format=%cI",commit)) or (end-start).total_seconds()!=3*86400 or cfg["days"]!=3 or cfg["scope"]!="short_exploratory":
+        raise RuntimeError("Evaluation period must start after freeze and span three days")
     if start.utcoffset().total_seconds() or start.time().isoformat()!="00:00:00":
         raise RuntimeError("Use UTC midnight")
     if require_d:
@@ -79,7 +81,7 @@ def verify(require_d=False):
 
 
 def raw_hashes():
-    raw=R/"data/raw/confirmatory"
+    raw=R/"data/raw/short_exploratory"
     return {p.relative_to(raw).as_posix():sha(p) for p in sorted(raw.glob("*/*.json"))}
 
 
@@ -100,5 +102,5 @@ def close():
     write_once(D,dict(**metadata(),freeze=commit,inputs=raw_hashes(),
                       coverage={name:sha(HEALTH/name) for name in ("daily_report.md","coverage.csv","daily.csv","hourly.csv","time_of_day.csv")}))
     print("Receipt SHA256",sha(D))
-    manifest(HEALTH,scope="confirmatory coverage",freeze=commit)
+    manifest(HEALTH,scope="short_exploratory coverage",freeze=commit)
     print("Checkpoint D complete. Report coverage before continuing.")

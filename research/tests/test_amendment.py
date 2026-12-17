@@ -45,6 +45,8 @@ class Amended(unittest.TestCase):
         self.assertAlmostEqual(row.prediction,ridge_at(data.vader_six.to_numpy(),data.vader_actual.to_numpy(),
                                 np.arange(24,len(data)),37))
         self.assertEqual(f[f.backfilled].window_id.nunique(),25)
+        self.cfg["start"]=data.hour.iloc[0].isoformat()
+        self.cfg["end"]=(data.hour.iloc[0]+pd.Timedelta(days=21)).isoformat()
         result=diagnostics(f,self.cfg)
         self.assertEqual(len(result["primary"]),3)
         self.assertEqual(result["primary"].joint_p.nunique(),1)
@@ -149,7 +151,7 @@ class Amended(unittest.TestCase):
             with patch.object(make_tables,"R",root),patch.object(make_tables,"NEW",src.parent),patch.object(
                 make_figures,"R",root),patch("research.guard.verify",return_value=(self.cfg,"fixture")):
                 folder=make_tables.build()
-                make_figures.build_figures(folder,"prospective","main")
+                make_figures.build_figures(folder,"short_exploratory","main")
                 self.assertEqual(len(list(root.rglob("*.png"))),4)
                 self.assertIn("config_sha256",pd.read_csv(folder/"table4.csv"))
                 self.assertIn("git_commit",pd.read_csv(folder/"primary.csv"))

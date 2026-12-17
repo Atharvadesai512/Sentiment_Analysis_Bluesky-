@@ -1,9 +1,9 @@
 {
   "status": "final",
-  "scope": "confirmatory",
+  "scope": "short_exploratory",
   "start": "2026-12-18T00:00:00+00:00",
-  "end": "2027-01-08T00:00:00+00:00",
-  "days": 21,
+  "end": "2026-12-21T00:00:00+00:00",
+  "days": 3,
   "topics": [
     "weather",
     "news",
@@ -73,17 +73,12 @@
       "target": 16
     },
     {
-      "name": "no_holidays",
-      "threshold": 12,
-      "target": 12
-    },
-    {
       "name": "no_backfill",
       "threshold": 12,
       "target": 12
     }
   ],
-  "primary": "Joint Timestral max-|t| test: pooled VADER d, pooled RoBERTa d, normalized paired contrast",
+  "primary": "Descriptive matched MAE differences by topic, day, classifier and method. No formal primary test.",
   "secondary": [
     "RMSE",
     "relative MAE",
@@ -106,7 +101,7 @@
     "min_macro_f1": 0.529,
     "min_posts_per_second": 1.0
   },
-  "amendment": 1,
+  "amendment": 2,
   "original_freeze": "ca9c1f5767e69ef113943f134aea11286d09ddef",
   "min_inference_windows": 100,
   "min_target_sd": 0.02,
@@ -114,13 +109,7 @@
   "backfill_delay_minutes": 60,
   "history_contiguous": true,
   "uri_rule": "First eligible retained occurrence per topic ordered by UTC hour",
-  "holidays": [
-    "2026-12-24",
-    "2026-12-25",
-    "2026-12-26",
-    "2026-12-31",
-    "2027-01-01"
-  ],
+  "holidays": [],
   "noise": {
     "draws": 1000,
     "seed": 42,
@@ -132,5 +121,6 @@
     "disagreement": 40,
     "seed": 42
   },
-  "ethics": "No review required for public collection and analysis, confirmed by researcher, 2026-12-17"
+  "ethics": "No review required for public collection and analysis, confirmed by researcher, 2026-12-17",
+  "study_design": "Exploratory 72-hour evaluation. Original inference thresholds retained and unreachable."
 }

@@ -14,7 +14,7 @@ from research.common import export,metadata
 METHODS=["timestral","chronos2","ridge","last_value"]
 KEYS=["topic","hour","classifier","method","posts"]
 OLD=EXP/"shared_target_exploratory"
-NEW=EXP/"shared_target_confirmatory"
+NEW=EXP/"shared_target_short_exploratory"
 
 
 def aligned(f,labels):
@@ -133,9 +133,9 @@ def benchmark_table():
     return pd.DataFrame(rows).astype({"n":"Int64"})
 
 
-def build(scope="prospective",variant="main"):
+def build(scope="short_exploratory",variant="main"):
     from research.common import sha
-    if scope not in ("prospective","sensitivity"):
+    if scope not in ("short_exploratory","sensitivity"):
         raise RuntimeError("Archived exploratory outputs are read-only")
     from research.guard import verify
     from research.checkpoints import check_files
