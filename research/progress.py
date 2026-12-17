@@ -1,4 +1,4 @@
-"""Read-only progress for the long CPU benchmark and the locked UTC period."""
+"""Read-only progress for the CUDA benchmark and the locked UTC period."""
 import json
 from datetime import datetime,timezone,timedelta
 from pathlib import Path

@@ -7,7 +7,10 @@ from research.guard import verify, close, D
 
 def execute(stage,follow=False):
     setup()
-    if stage=="status":
+    if stage=="gpu-check":
+        from research.gpu_check import main
+        main()
+    elif stage=="status":
         from research.progress import summary
         summary()
     elif stage=="pilot":
@@ -58,7 +61,7 @@ def execute(stage,follow=False):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage",choices="status pilot benchmark collect health checkpoint score forecast analyze report verify validate".split())
+    parser.add_argument("stage",choices="gpu-check status pilot benchmark collect health checkpoint score forecast analyze report verify validate".split())
     parser.add_argument("--follow",action="store_true",help="Poll for due samples every 15 minutes until the end.")
     args=parser.parse_args()
     execute(args.stage,args.follow)

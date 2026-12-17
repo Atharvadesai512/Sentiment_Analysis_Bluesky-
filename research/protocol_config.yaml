@@ -7,7 +7,7 @@
   "selection":"SHA256(uri) ascending","ridge_alpha":10,
   "methods":["timestral","chronos2","ridge","last_value"],
   "counts":"historical for Timestral and Chronos-2",
-  "seed":42,"threads":4,"device":"cpu","min_ridge_examples":1,
+  "seed":42,"threads":4,"device":"cuda:0","cpu_baselines":["vader","ridge","last_value"],"min_ridge_examples":1,
   "versions":{
     "timestral":"49b26409ac87b5935539a5d8ffe7f397b720db47",
     "chronos2":"29ec3766d36d6f73f0696f85560a422f50e8498c",

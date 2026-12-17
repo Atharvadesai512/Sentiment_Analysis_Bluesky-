@@ -47,7 +47,7 @@ The location of gaps matters. Work and weather differed by one qualifying hour b
 
 ## Classifier benchmark and remaining work
 
-[Recomputed TweetEval scores](results/tables/exploratory/main/table2.csv) use 12,284 labeled examples. VADER macro F1 is 0.529 and Twitter RoBERTa is 0.724. RoBERTa was fine-tuned on TweetEval. [Per-class metrics](results/tables/exploratory/main/per_class.csv) and [confusion matrices](results/tables/exploratory/main/confusion.csv) include both archived training baselines. Qwen3.5-0.8B runs zero-shot on CPU with the fixed prompt. No partial result qualifies. Its final decision and pairwise Bluesky agreement are pending. A private blinded annotation sheet is optional.
+[Recomputed TweetEval scores](results/tables/exploratory/main/table2.csv) use 12,284 labeled examples. VADER macro F1 is 0.529 and Twitter RoBERTa is 0.724. RoBERTa was fine-tuned on TweetEval. [Per-class metrics](results/tables/exploratory/main/per_class.csv) and [confusion matrices](results/tables/exploratory/main/confusion.csv) include both archived training baselines. Qwen3.5-0.8B runs zero-shot on CUDA with the fixed prompt. No partial result qualifies. Its final decision and pairwise Bluesky agreement are pending. A private blinded annotation sheet is optional.
 
 The prospective study remains locked until the Qwen benchmark, protocol dates and PROTOCOL FREEZE commit are complete. No confirmatory hours have been used. The planned 21-day period cannot be replaced by historical data. The coverage checkpoint must be reported before scoring or forecasting. No CEO performance numbers, statistical confirmation, publication guarantee or classifier accuracy claim for Bluesky is warranted.
 

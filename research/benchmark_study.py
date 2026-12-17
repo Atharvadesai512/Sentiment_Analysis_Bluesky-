@@ -51,6 +51,7 @@ def baselines(test=None):
 
 def run_qwen(test,model):
     """Persist predictions in atomic batches. Resume only under an identical specification."""
+    import torch
     key=sha(SPEC)+sha(PROMPT)+sha(R/"classifiers/qwen.py")
     with sqlite3.connect(PRIVATE/"progress.sqlite") as db:
         db.execute("CREATE TABLE IF NOT EXISTS bench (config TEXT, i INTEGER, label INTEGER, sec REAL, PRIMARY KEY(config,i))")
@@ -58,11 +59,13 @@ def run_qwen(test,model):
         todo=[i for i in range(len(test)) if i not in existing]
         if todo:
             model.classify(["A test post."])
+            torch.cuda.synchronize(model.device)
         for j in range(0,len(todo),model.batch):
             idx=todo[j:j+model.batch]
             texts=test.text.iloc[idx].tolist()
             start=time.perf_counter()
             labels=model.classify(texts)
+            torch.cuda.synchronize(model.device)
             elapsed=time.perf_counter()-start
             if len(labels)!=len(idx):
                 raise ValueError("Lost predictions")
@@ -79,7 +82,7 @@ def run_qwen(test,model):
     p["label"]=test.label
     p.to_csv(OUT/"qwen_predictions.csv",index=False)
     return dict(**evaluate(p.label,p.prediction),timing=dict(posts_per_second=len(p)/p.sec.sum(),
-             elapsed_seconds=p.sec.sum(),ms_per_post=1000*p.sec.mean()),hardware=metadata(SPEC)["cpu"],
+             elapsed_seconds=p.sec.sum(),ms_per_post=1000*p.sec.mean()),hardware=torch.cuda.get_device_name(model.device),
              origin="zero-shot, constrained next-token scores",setup=CFG,prompt_sha256=sha(PROMPT))
 
 
@@ -160,7 +163,8 @@ def main():
                   rows=q["n"],prompt_sha256=sha(PROMPT),config_sha256=sha(SPEC),limitation=CAVEAT)
     (OUT/"metrics.json").write_text(json.dumps(results,indent=2))
     (OUT/"decision.json").write_text(json.dumps(decision,indent=2))
-    manifest(OUT,SPEC,prompt_sha256=sha(PROMPT),scope="TweetEval test plus exploratory Bluesky agreement")
+    manifest(OUT,SPEC,prompt_sha256=sha(PROMPT),scope="TweetEval test plus exploratory Bluesky agreement",
+             timing="CUDA-synchronized per batch, including tokenization and transfers, excluding startup and warmup.")
     print(decision,flush=True)
 
 

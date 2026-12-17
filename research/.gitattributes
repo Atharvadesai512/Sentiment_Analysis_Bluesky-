@@ -2,5 +2,7 @@
 /results/** -text
 /classifiers/prompts/*.txt text eol=lf
 /requirements.lock text eol=lf
+/requirements.cpu.lock text eol=lf
+/classifiers/*.py text eol=lf
 /*.json text eol=lf
 /*.yaml text eol=lf

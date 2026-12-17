@@ -22,6 +22,8 @@ def cached_labels(posts, name, config=CONFIG):
     cls=MODELS[name]
     PROC.mkdir(exist_ok=True,parents=True)
     version=cls.version+"@"+cls.prompt_hash
+    if name in {"qwen","roberta"}:
+        version+="@cuda:0@"+sha(R/"classifiers"/(name+".py"))
     with sqlite3.connect(CACHE) as db:
         db.execute("CREATE TABLE IF NOT EXISTS labels (uri TEXT, hash TEXT, version TEXT, label INTEGER, run TEXT, PRIMARY KEY(uri,hash,version))")
         existing={(u,h):v for u,h,v in db.execute("SELECT uri,hash,label FROM labels WHERE version=?",(version,))}

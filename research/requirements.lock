@@ -1,5 +1,5 @@
-# Python 3.12, Windows x64, CPU. Generated from active package metadata.
---extra-index-url https://download.pytorch.org/whl/cpu
+# Python 3.12, Windows x64, CUDA 13.0. Generated from active package metadata.
+--extra-index-url https://download.pytorch.org/whl/cu130
 accelerate==1.16.0
 annotated-doc==0.0.7
 annotated-types==0.8.0
@@ -56,7 +56,7 @@ sympy==1.14.0
 threadpoolctl==3.7.0
 tokenizers==0.23.3
 tomlkit==0.15.3
-torch==2.15.0+cpu
+torch==2.14.1+cu130
 tqdm==4.70.1
 transformers==5.25.1
 truststore==0.10.5

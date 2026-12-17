@@ -1,4 +1,4 @@
-"""Shared paths, versioned outputs and deterministic CPU settings."""
+"""Shared paths, versioned outputs and deterministic study settings."""
 import hashlib
 import importlib.metadata as md
 import json
@@ -39,6 +39,8 @@ def setup(neural=False):
     random.seed(SEED)
     np.random.seed(SEED)
     if neural:
+        os.environ.setdefault("TOKENIZERS_PARALLELISM","false")
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG",":4096:8")
         import torch
         torch.manual_seed(SEED)
         torch.set_num_threads(4)
@@ -52,8 +54,15 @@ def metadata(config: Path = CONFIG) -> dict:
             versions[name] = md.version(name) or "metadata inaccessible"
         except (md.PackageNotFoundError, PermissionError):
             versions[name] = "unavailable"
-    return dict(git_commit=git("rev-parse", "HEAD"), config_sha256=sha(config), utc=utc(),
-                packages=versions, lock_sha256=sha(R / "requirements.lock"),
+    torch=sys.modules.get("torch")
+    gpu=None
+    if torch is not None and torch.cuda.is_initialized():
+        gpu=dict(name=torch.cuda.get_device_name(0),runtime=torch.version.cuda,
+                 hardware_capability=torch.cuda.get_device_capability(0),
+                 peak_allocated_bytes=torch.cuda.max_memory_allocated(0))
+    lock=R/("requirements.cpu.lock" if versions["torch"].endswith("+cpu") else "requirements.lock")
+    return dict(git_commit=git("rev-parse", "HEAD"), config_sha256=sha(config), utc=utc(),gpu=gpu,
+                packages=versions, lock_sha256=sha(lock),
                 python=platform.python_version(), system=platform.platform(),
                 cpu=os.getenv("PROCESSOR_IDENTIFIER", platform.processor()), seed=SEED, limitation=CAVEAT)
 

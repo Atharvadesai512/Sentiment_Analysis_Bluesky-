@@ -2,7 +2,7 @@
 
 ## Environment
 
-Run from the repository root. Reference machine is Windows 11 x64, Intel Core Ultra 7 255H with 16 cores and about 24 GiB visible memory. Python 3.12.16, Torch 2.15.0+cpu, Transformers 5.25.1, Chronos Forecasting 2.3.2 and Timestral 1.0.0 were used for the reproduction. See [requirements.lock](../requirements.lock) and local output manifests for exact versions. NumPy, Python and Torch use seed 42. The CPU thread count is four for neural models. The reproduction preserves the original cached labels and model defaults.
+Run from the repository root. Reference machine is Windows 11 x64, Intel Core Ultra 7 255H with 16 cores and about 24 GiB visible memory. Python 3.12.16, Torch 2.15.0+cpu, Transformers 5.25.1, Chronos Forecasting 2.3.2 and Timestral 1.0.0 were used for the reproduction. The original CPU setup uses [requirements.cpu.lock](../requirements.cpu.lock). Active neural inference uses [requirements.lock](../requirements.lock), with PyTorch 2.14.1+cu130 for the NVIDIA RTX 5050 Laptop GPU. The GPU stage fails if CUDA is unavailable. VADER, ridge, last value, tokenization and storage still use CPU resources. NumPy, Python and Torch use seed 42. The CPU thread count is four for neural models. The reproduction preserves the original cached labels and model defaults.
 
 A new environment needs Python 3.12, Git and optionally GNU Make. These commands assume the locked packages remain available.
 
@@ -11,7 +11,7 @@ python -m venv .study
 .study\Scripts\python.exe -m pip install -r research/requirements.lock
 .study\Scripts\Activate.ps1
 make test
-make reproduce
+make gpu-check
 make pilot
 make benchmark
 make report
@@ -21,13 +21,13 @@ On the original machine, GNU Make is absent. The PowerShell launcher uses the bu
 
 ```powershell
 .\research\launch.ps1 test
-.\research\launch.ps1 reproduce
+.\research\launch.ps1 gpu-check
 .\research\launch.ps1 pilot
 .\research\launch.ps1 benchmark
 .\research\launch.ps1 report
 ```
 
-The first command runs unit tests. Reproduction calls python -m research.reproduce. The other commands dispatch to python -m research.run. A hardware test on synthetic texts verified the actual Qwen checkpoint using the CPU reference implementation. Benchmark timing covers tokenization and inference, excluding startup, warm-up, SQLite writes and downtime. Saved baseline timings came from separate runs. Do not treat these timings as a controlled speed comparison.
+The first command runs unit tests. For a separate CPU reproduction use the original environment with python -m research.reproduce, or .\research\launch.ps1 reproduce on this machine. The gpu-check stage verifies parameter placement and executes synthetic examples only. The other commands dispatch to python -m research.run. A hardware test on synthetic texts verified the actual Qwen checkpoint using the CPU reference implementation. GPU benchmark timing includes tokenization, transfers, model inference and synchronization. It excludes startup, warm-up and SQLite writes. The unfinished CPU run was interrupted, and its per-batch timings include long pauses. Its labels and times are not included in the GPU pass. Saved baseline timings came from separate runs. Do not treat these timings as a controlled speed comparison.
 
 ## Data and weights
 
