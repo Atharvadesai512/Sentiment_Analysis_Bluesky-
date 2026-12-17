@@ -1,0 +1,358 @@
+{
+  "vader": {
+    "n": 12284,
+    "accuracy": 0.5300390752197981,
+    "macro_f1": 0.528820587817101,
+    "invalid": 0,
+    "invalid_rate": 0.0,
+    "per_class": {
+      "negative": {
+        "precision": 0.6069379950833106,
+        "recall": 0.5594159113796576,
+        "f1": 0.5822088300799162,
+        "support": 3972
+      },
+      "neutral": {
+        "precision": 0.6751691827173347,
+        "recall": 0.43692100387401045,
+        "f1": 0.5305245935167194,
+        "support": 5937
+      },
+      "positive": {
+        "precision": 0.3545283413511818,
+        "recall": 0.7136842105263158,
+        "f1": 0.47372833985466745,
+        "support": 2375
+      }
+    },
+    "confusion_true_rows_predicted_columns": [
+      [
+        2222,
+        724,
+        1026,
+        0
+      ],
+      [
+        1283,
+        2594,
+        2060,
+        0
+      ],
+      [
+        156,
+        524,
+        1695,
+        0
+      ]
+    ],
+    "rows": [
+      "negative",
+      "neutral",
+      "positive"
+    ],
+    "columns": [
+      "negative",
+      "neutral",
+      "positive",
+      "invalid"
+    ],
+    "timing": {
+      "elapsed_seconds": 0.3210484000155702,
+      "posts_per_second": 38262.14365000495
+    },
+    "hardware": "Windows-11-10.0.26300-SP0",
+    "origin": "archived predictions and original timings",
+    "setup": {}
+  },
+  "roberta": {
+    "n": 12284,
+    "accuracy": 0.7218332790621947,
+    "macro_f1": 0.7240497134269229,
+    "invalid": 0,
+    "invalid_rate": 0.0,
+    "per_class": {
+      "negative": {
+        "precision": 0.6894770819883796,
+        "recall": 0.8066465256797583,
+        "f1": 0.7434737208492864,
+        "support": 3972
+      },
+      "neutral": {
+        "precision": 0.7565891472868217,
+        "recall": 0.6575711638874853,
+        "f1": 0.703613589258358,
+        "support": 5937
+      },
+      "positive": {
+        "precision": 0.7101332256762213,
+        "recall": 0.7406315789473684,
+        "f1": 0.7250618301731245,
+        "support": 2375
+      }
+    },
+    "confusion_true_rows_predicted_columns": [
+      [
+        3204,
+        711,
+        57,
+        0
+      ],
+      [
+        1372,
+        3904,
+        661,
+        0
+      ],
+      [
+        71,
+        545,
+        1759,
+        0
+      ]
+    ],
+    "rows": [
+      "negative",
+      "neutral",
+      "positive"
+    ],
+    "columns": [
+      "negative",
+      "neutral",
+      "positive",
+      "invalid"
+    ],
+    "timing": {
+      "elapsed_seconds": 360.0941823000321,
+      "posts_per_second": 34.11329758658782
+    },
+    "hardware": "Windows-11-10.0.26300-SP0",
+    "origin": "archived predictions and original timings",
+    "setup": {
+      "checkpoint": "cardiffnlp/twitter-roberta-base-sentiment-latest",
+      "revision": "3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7",
+      "threads": 4,
+      "batch_size": 32,
+      "max_length": 128,
+      "preprocessing": "Original local text; same truncation as historical script"
+    }
+  },
+  "linear": {
+    "n": 12284,
+    "accuracy": 0.5922338000651254,
+    "macro_f1": 0.5601922147543003,
+    "invalid": 0,
+    "invalid_rate": 0.0,
+    "per_class": {
+      "negative": {
+        "precision": 0.685031185031185,
+        "recall": 0.33182275931520644,
+        "f1": 0.4470827679782903,
+        "support": 3972
+      },
+      "neutral": {
+        "precision": 0.5891037366083094,
+        "recall": 0.7594744820616472,
+        "f1": 0.6635273342653226,
+        "support": 5937
+      },
+      "positive": {
+        "precision": 0.5351071692535108,
+        "recall": 0.6096842105263158,
+        "f1": 0.5699665420192875,
+        "support": 2375
+      }
+    },
+    "confusion_true_rows_predicted_columns": [
+      [
+        1318,
+        2287,
+        367,
+        0
+      ],
+      [
+        537,
+        4509,
+        891,
+        0
+      ],
+      [
+        69,
+        858,
+        1448,
+        0
+      ]
+    ],
+    "rows": [
+      "negative",
+      "neutral",
+      "positive"
+    ],
+    "columns": [
+      "negative",
+      "neutral",
+      "positive",
+      "invalid"
+    ],
+    "timing": {
+      "elapsed_seconds": 0.1979904999025166,
+      "posts_per_second": 62043.38089983206
+    },
+    "hardware": "Windows-11-10.0.26300-SP0",
+    "origin": "archived predictions and original timings",
+    "setup": {
+      "training": "Local training split only; fixed baseline settings"
+    }
+  },
+  "bilstm_saved": {
+    "n": 12284,
+    "accuracy": 0.5946760013025073,
+    "macro_f1": 0.5582414672064133,
+    "invalid": 0,
+    "invalid_rate": 0.0,
+    "per_class": {
+      "negative": {
+        "precision": 0.6850477200424178,
+        "recall": 0.3252769385699899,
+        "f1": 0.4411061795834755,
+        "support": 3972
+      },
+      "neutral": {
+        "precision": 0.5807811531308121,
+        "recall": 0.7889506484756611,
+        "f1": 0.6690472789601485,
+        "support": 5937
+      },
+      "positive": {
+        "precision": 0.5696528075439349,
+        "recall": 0.5595789473684211,
+        "f1": 0.564570943075616,
+        "support": 2375
+      }
+    },
+    "confusion_true_rows_predicted_columns": [
+      [
+        1292,
+        2397,
+        283,
+        0
+      ],
+      [
+        532,
+        4684,
+        721,
+        0
+      ],
+      [
+        62,
+        984,
+        1329,
+        0
+      ]
+    ],
+    "rows": [
+      "negative",
+      "neutral",
+      "positive"
+    ],
+    "columns": [
+      "negative",
+      "neutral",
+      "positive",
+      "invalid"
+    ],
+    "timing": null,
+    "hardware": "Windows-11-10.0.26300-SP0",
+    "origin": "archived predictions and original timings",
+    "setup": {
+      "prediction_source": "Existing saved predictions; fresh inference unavailable"
+    }
+  },
+  "qwen": {
+    "n": 12284,
+    "accuracy": 0.48559101269944643,
+    "macro_f1": 0.44141098645585974,
+    "invalid": 0,
+    "invalid_rate": 0.0,
+    "per_class": {
+      "negative": {
+        "precision": 0.467030303030303,
+        "recall": 0.9700402819738168,
+        "f1": 0.630502372770414,
+        "support": 3972
+      },
+      "neutral": {
+        "precision": 0.8668555240793201,
+        "recall": 0.05154118241536129,
+        "f1": 0.09729729729729729,
+        "support": 5937
+      },
+      "positive": {
+        "precision": 0.4906275468622657,
+        "recall": 0.760421052631579,
+        "f1": 0.5964332892998679,
+        "support": 2375
+      }
+    },
+    "confusion_true_rows_predicted_columns": [
+      [
+        3853,
+        14,
+        105,
+        0
+      ],
+      [
+        3861,
+        306,
+        1770,
+        0
+      ],
+      [
+        536,
+        33,
+        1806,
+        0
+      ]
+    ],
+    "rows": [
+      "negative",
+      "neutral",
+      "positive"
+    ],
+    "columns": [
+      "negative",
+      "neutral",
+      "positive",
+      "invalid"
+    ],
+    "timing": {
+      "posts_per_second": 36.02177176062495,
+      "elapsed_seconds": 341.01598559978447,
+      "ms_per_post": 27.760988733294077
+    },
+    "hardware": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "origin": "zero-shot, constrained next-token scores",
+    "setup": {
+      "model": "Qwen/Qwen3.5-0.8B",
+      "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+      "labels": [
+        "negative",
+        "neutral",
+        "positive"
+      ],
+      "prompt": "qwen_sentiment_v1.txt",
+      "method": "greedy among next-token logits for three single-token answers",
+      "thinking": false,
+      "max_post_tokens": 128,
+      "batch_size": 8,
+      "device": "cuda:0",
+      "dtype": "float32",
+      "threads": 4,
+      "seed": 42,
+      "min_f1": 0.529,
+      "min_posts_sec": 1.0,
+      "test_sha256": "12ced5dc67c69b723777c7953b4ca5076fdd28b5adeeb4ab18d85b201c2024a9",
+      "rows": 12284
+    },
+    "prompt_sha256": "543f8544c2e78ad28a4d3ebe57bb75a2ac3abfc672dbf21dbb33061668c567b5"
+  }
+}

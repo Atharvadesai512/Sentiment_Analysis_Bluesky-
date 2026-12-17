@@ -1,0 +1,9 @@
+{
+  "include": false,
+  "macro_f1": 0.44141098645585974,
+  "posts_sec": 36.02177176062495,
+  "rows": 12284,
+  "prompt_sha256": "543f8544c2e78ad28a4d3ebe57bb75a2ac3abfc672dbf21dbb33061668c567b5",
+  "config_sha256": "f715916144d892fb1f64ea63425862039c9f28cf42a4c833767d17b11685a9e0",
+  "limitation": "Bluesky targets are classifier outputs, not human judgments."
+}

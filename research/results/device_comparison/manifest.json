@@ -1,0 +1,34 @@
+{
+  "git_commit": "65790aafcd48c6e3f79731fb194256da7e34c04f",
+  "config_sha256": "f715916144d892fb1f64ea63425862039c9f28cf42a4c833767d17b11685a9e0",
+  "utc": "2026-12-17T10:26:52.603508+00:00",
+  "gpu": null,
+  "packages": {
+    "numpy": "2.3.5",
+    "pandas": "3.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "torch": "metadata inaccessible",
+    "transformers": "5.25.1",
+    "chronos-forecasting": "2.3.2",
+    "timestral": "metadata inaccessible",
+    "vaderSentiment": "3.3.2",
+    "matplotlib": "3.10.8",
+    "huggingface-hub": "2.5.0"
+  },
+  "lock_sha256": "a8aa58553cc1e81814f7de724d3f278f533797b6ffa368a47fb188237c2c3464",
+  "python": "3.12.16",
+  "system": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+  "seed": 42,
+  "limitation": "Bluesky targets are classifier outputs, not human judgments.",
+  "sha256": {
+    "paired_batches.csv": "b2762318fc0ce6e9c349792a1aa76aa606aba42f9f161397e40a4a6cf8081cb1",
+    "summary.json": "8f3271d20a6819967a6cfbb8104e360e9e454766090fc90a35947b83f1dfdadb"
+  },
+  "scope": "Descriptive matched-batch timings only",
+  "cpu_checkpoint_sha256": "48430982b78a126199f5f024d214cb9405840c050339fdc61070afd665847695",
+  "cpu_key": "d5be039f71e20abcbd8b92153b3f8ba3b01b6dd58ca1e98d49a3cc9595d3cb5c543f8544c2e78ad28a4d3ebe57bb75a2ac3abfc672dbf21dbb33061668c567b50d0a5407d793b5b4624867e6ff0f9443ce066c2baa992678c5617e09e9d87ce6",
+  "gpu_results_sha256": "f4b10c8e5d409470255f9eedd3f4e83a05eb8a6a3f22a1484cda00337fe76c1a",
+  "caveat": "Interrupted CPU pass, different Torch builds. Median timing ratio is descriptive, not a hardware-only comparison."
+}

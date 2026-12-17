@@ -35,3 +35,14 @@ Before freezing, added read-only progress, an independent recomputation of the d
 At the researcher's request, stop the CPU-only Qwen job and move the four active neural models to CUDA. A clean SQLite backup preserves the first 10,656 CPU rows, IDs 0 through 10,655. Both stores passed integrity checks. Those batches took 9,444.69 recorded seconds including several long interruptions. No partial accuracy estimate is used. The CPU run cannot establish whether Qwen passes the original CPU throughput rule.
 
 Use an isolated PyTorch 2.14.1+cu130 installation targeting the NVIDIA GeForce RTX 5050 Laptop GPU. Keep the old CPU environment for the previously published exploratory reproduction. Rerun the entire test on CUDA with identical test order, prompt, label IDs, float32 precision, batch size eight and classification thresholds. Distinct cache keys keep device timings separate. The existing practical throughput threshold (one post per second) now applies to the requested GPU deployment. It is a pre-freeze change to the benchmark hardware and must not be interpreted as a CPU speed result. Compare GPU and CPU label consistency on overlapping rows only after the complete GPU test. Use synthetic arrays only to check CUDA placement in the two forecasters before checkpoint D. No prospective data are involved.
+
+
+## 2026-12-17 10:27 UTC · checkpoint C
+
+Synthetic CUDA checks placed Qwen, RoBERTa, Chronos-2 and Timestral on the RTX 5050 Laptop GPU. The full fixed-prompt Qwen benchmark ran from 1217849. The manifest records repository HEAD at completion (65790aa), which added only synthetic verification results and a separate timing analysis. No inference code changed during the pass.
+
+Qwen classified 12,284 examples in 341.016 timed seconds with zero invalid responses. Accuracy was 0.48559 and macro F1 was 0.44141. Neutral recall was 306/5,937. Independently recomputed scores and confusion counts matched the archived predictions. Qwen met the throughput target (36.022 posts/s) but missed the quality threshold (0.529). Exclude Qwen from forecasting, including the conditional historical repeat. The decision uses the complete CUDA run alone. Do not select a replacement prompt on the test.
+
+The 1,332 paired batches gave identical answers on all 10,656 common posts. Median elapsed batch times were 4.045 seconds on CPU versus 0.221 seconds on GPU. The ratio of 18.34 is descriptive. The Torch builds differ, three CPU batches took over one minute and the CPU run is incomplete. The 300-post Bluesky agreement sample remains separate from TweetEval. No manual validation was used.
+
+Set the prospective evaluation interval to 18 December 2026 through 7 January 2027 inclusive in UTC. Keep all six topics from checkpoint B, all four forecasters and both qualifying sentiment classifiers. No prospective forecasts have been made.

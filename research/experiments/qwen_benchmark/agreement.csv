@@ -1,0 +1,10 @@
+topic,a,b,n,excluded,kappa
+all,vader,roberta,300,0,0.25207621699503
+all,vader,qwen,300,0,0.26075498819261433
+all,roberta,qwen,300,0,0.23699947013852096
+music,vader,roberta,150,0,0.4229094076655052
+music,vader,qwen,150,0,0.3524514338575392
+music,roberta,qwen,150,0,0.346793349168646
+weather,vader,roberta,150,0,0.06901001659190065
+weather,vader,qwen,150,0,0.09959072305593464
+weather,roberta,qwen,150,0,0.05039721946375364

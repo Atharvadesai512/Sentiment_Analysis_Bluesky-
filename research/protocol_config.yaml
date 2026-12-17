@@ -1,22 +1,87 @@
 {
-  "status":"draft","scope":"confirmatory","start":null,"end":null,
-  "days":21,"topics":["weather","news","game","work","life","art"],"classifiers":[],
-  "api":"https://api.bsky.app/xrpc/app.bsky.feed.searchPosts",
-  "language":"en","english_primary_subtag":true,"minute":0,"limit":100,"sort":"latest","min_chars":10,
-  "history":24,"horizon":1,"arms":[6,12],"threshold":12,"target":12,
-  "selection":"SHA256(uri) ascending","ridge_alpha":10,
-  "methods":["timestral","chronos2","ridge","last_value"],
-  "counts":"historical for Timestral and Chronos-2",
-  "seed":42,"threads":4,"device":"cuda:0","cpu_baselines":["vader","ridge","last_value"],"min_ridge_examples":1,
-  "versions":{
-    "timestral":"49b26409ac87b5935539a5d8ffe7f397b720db47",
-    "chronos2":"29ec3766d36d6f73f0696f85560a422f50e8498c",
-    "roberta":"3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7",
-    "vader":"3.3.2","qwen":"2fc06364715b967f1860aea9cf38778875588b17"
+  "status": "final",
+  "scope": "confirmatory",
+  "start": "2026-12-18T00:00:00+00:00",
+  "end": "2027-01-08T00:00:00+00:00",
+  "days": 21,
+  "topics": [
+    "weather",
+    "news",
+    "game",
+    "work",
+    "life",
+    "art"
+  ],
+  "classifiers": [
+    "vader",
+    "roberta"
+  ],
+  "api": "https://api.bsky.app/xrpc/app.bsky.feed.searchPosts",
+  "language": "en",
+  "english_primary_subtag": true,
+  "minute": 0,
+  "limit": 100,
+  "sort": "latest",
+  "min_chars": 10,
+  "history": 24,
+  "horizon": 1,
+  "arms": [
+    6,
+    12
+  ],
+  "threshold": 12,
+  "target": 12,
+  "selection": "SHA256(uri) ascending",
+  "ridge_alpha": 10,
+  "methods": [
+    "timestral",
+    "chronos2",
+    "ridge",
+    "last_value"
+  ],
+  "counts": "historical for Timestral and Chronos-2",
+  "seed": 42,
+  "threads": 4,
+  "device": "cuda:0",
+  "cpu_baselines": [
+    "vader",
+    "ridge",
+    "last_value"
+  ],
+  "min_ridge_examples": 1,
+  "versions": {
+    "timestral": "49b26409ac87b5935539a5d8ffe7f397b720db47",
+    "chronos2": "29ec3766d36d6f73f0696f85560a422f50e8498c",
+    "roberta": "3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7",
+    "vader": "3.3.2",
+    "qwen": "2fc06364715b967f1860aea9cf38778875588b17"
   },
-  "sensitivity":[{"threshold":20,"target":12},{"threshold":12,"target":8}],
-  "primary":"paired MAE reduction","secondary":["RMSE","relative MAE","MAE/target SD"],
-  "bootstrap":{"unit":"UTC day","draws":10000,"ci":0.95},
-  "hac_hours":24,"min_inference_days":7,"holm":"family over topics and contrasts",
-  "qwen_gate":{"min_macro_f1":0.529,"min_posts_per_second":1.0}
+  "sensitivity": [
+    {
+      "threshold": 20,
+      "target": 12
+    },
+    {
+      "threshold": 12,
+      "target": 8
+    }
+  ],
+  "primary": "paired MAE reduction",
+  "secondary": [
+    "RMSE",
+    "relative MAE",
+    "MAE/target SD"
+  ],
+  "bootstrap": {
+    "unit": "UTC day",
+    "draws": 10000,
+    "ci": 0.95
+  },
+  "hac_hours": 24,
+  "min_inference_days": 7,
+  "holm": "family over topics and contrasts",
+  "qwen_gate": {
+    "min_macro_f1": 0.529,
+    "min_posts_per_second": 1.0
+  }
 }

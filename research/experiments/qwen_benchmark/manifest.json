@@ -1,0 +1,44 @@
+{
+  "git_commit": "65790aafcd48c6e3f79731fb194256da7e34c04f",
+  "config_sha256": "f715916144d892fb1f64ea63425862039c9f28cf42a4c833767d17b11685a9e0",
+  "utc": "2026-12-17T10:26:41.620465+00:00",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "runtime": "13.0",
+    "hardware_capability": [
+      12,
+      0
+    ],
+    "peak_allocated_bytes": 4085985792
+  },
+  "packages": {
+    "numpy": "2.3.5",
+    "pandas": "3.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.25.1",
+    "chronos-forecasting": "2.3.2",
+    "timestral": "1.0.0",
+    "vaderSentiment": "3.3.2",
+    "matplotlib": "3.10.8",
+    "huggingface-hub": "2.5.0"
+  },
+  "lock_sha256": "a8aa58553cc1e81814f7de724d3f278f533797b6ffa368a47fb188237c2c3464",
+  "python": "3.12.16",
+  "system": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+  "seed": 42,
+  "limitation": "Bluesky targets are classifier outputs, not human judgments.",
+  "sha256": {
+    "agreement.csv": "4f68ddbca94bb27e763aaa9af243dd8fbb757666e7e5dcd6ad0bd7233dd0b47b",
+    "annotation_instructions.md": "28c58000fb9fa7c83a9cdc4a8581b3ee907c3820ec110efc6f9caadbb3db7a05",
+    "decision.json": "14439306cb8340294d4438ed50ce2e31b93cac5f04b68ad4f4d8e5a85c78e0fe",
+    "label_counts.csv": "740665ca82934f8df09a8a50e58be443882d03c46ab558b97d5547b7195cea0f",
+    "metrics.json": "6cb73f29f1bdd64be9d2ca87ef135c86eb2b81499f7d391f94ad977f21be21db",
+    "qwen_predictions.csv": "f4b10c8e5d409470255f9eedd3f4e83a05eb8a6a3f22a1484cda00337fe76c1a"
+  },
+  "prompt_sha256": "543f8544c2e78ad28a4d3ebe57bb75a2ac3abfc672dbf21dbb33061668c567b5",
+  "scope": "TweetEval test plus exploratory Bluesky agreement",
+  "timing": "CUDA-synchronized per batch, including tokenization and transfers, excluding startup and warmup."
+}

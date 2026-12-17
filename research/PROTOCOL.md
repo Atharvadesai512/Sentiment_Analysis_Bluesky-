@@ -1,16 +1,16 @@
 # Does increasing the number of input posts improve one-hour sentiment forecasts on Bluesky?
 
-**DRAFT · No freeze or confirmatory results.** This file and the machine-readable JSON subset of YAML must be finalized together after B and C. Only a Git commit with the exact subject PROTOCOL FREEZE can authorize fresh collection. The work from December 4–7, 2026 is exploratory throughout.
+**Final protocol · 17 December 2026 UTC.** Read with [the configuration](protocol_config.yaml). No confirmatory results are available at registration. Only a Git commit with the exact subject PROTOCOL FREEZE can authorize fresh collection. The work from December 4–7, 2026 is exploratory throughout.
 
 ## Pilot outcome
 
-The six provisional topic strings are weather, news, game, work, life and art. Life and art qualified on hours but had zero complete pilot windows. Their results will be reported even if the new period provides no estimates. The classifier roster and UTC dates remain pending the full benchmark and freeze. See [the coverage table](experiments/pilot_coverage/coverage.csv).
+The six frozen topic strings are weather, news, game, work, life and art. Life and art qualified on hours but had zero complete pilot windows. Their results will be reported even if the new period provides no estimates. The fixed classifiers are VADER and Twitter RoBERTa. Qwen failed the macro F1 threshold (0.44141 versus 0.529) and is excluded from all new forecast comparisons. The [benchmark decision](experiments/qwen_benchmark/decision.json) precedes the freeze. See [the coverage table](experiments/pilot_coverage/coverage.csv).
 
 ## Population, selection and time
 
 The estimand is the mean change in absolute forecast error among eligible sampled topic-hours, conditional on the classifier and forecaster. The task predicts a model-generated label average, not independently measured human sentiment. These samples do not represent the full hour or platform.
 
-Select by coverage alone using [pilot_config.json](pilot_config.json) and [DECISIONS.md](DECISIONS.md). Require weather and 3–5 other passing queries. Give each topic its own results and report zero-origin topics. The planned 21 consecutive days start at midnight UTC after the freeze, end exclusive. Use only this period, including the first 24 hours as warm-up and the first complete 25-hour example for ridge initialization. No prior-period outcomes enter training. At a rolling origin t predict the sampled minute starting at t from t−24 through t−1. This is a replay of information indexed by creation time. Search results might arrive later in real time.
+Select by coverage alone using [pilot_config.json](pilot_config.json) and [DECISIONS.md](DECISIONS.md). Require weather and 3–5 other passing queries. Give each topic its own results and report zero-origin topics. The 21-day interval begins at 00:00 UTC on 18 December 2026 and ends immediately before 00:00 UTC on 8 January 2027. It contains 504 sampled hours per topic. No forecast is run until the coverage checkpoint has been recorded and reported. Use only this period, including the first 24 hours as warm-up and the first complete 25-hour example for ridge initialization. No prior-period outcomes enter training. At a rolling origin t predict the sampled minute starting at t from t−24 through t−1. This is a replay of information indexed by creation time. Search results might arrive later in real time.
 
 ## Sampling and scoring
 

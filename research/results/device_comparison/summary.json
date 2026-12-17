@@ -1,0 +1,17 @@
+{
+  "matched_rows": 10656,
+  "matched_batch_size": 8,
+  "batches": 1332,
+  "same_label": 10656,
+  "different_label": 0,
+  "agreement": 1.0,
+  "cpu_median_batch_s": 4.044673599999896,
+  "gpu_median_batch_s": 0.22051435000321318,
+  "median_time_ratio": 18.34199724390254,
+  "cpu_recorded_seconds": 9444.68961410016,
+  "gpu_recorded_seconds": 295.5815685998163,
+  "all_gpu_rows": 12284,
+  "all_gpu_posts_per_second": 36.02177176062495,
+  "all_gpu_seconds": 341.0159855997839,
+  "cpu_batches_above_60s": 3
+}
