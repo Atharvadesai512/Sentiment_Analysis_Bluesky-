@@ -1,7 +1,7 @@
 param([Parameter(Mandatory=$true)][string]$Stage,[switch]$Follow)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
-$runtime = Get-ChildItem -Path 'C:\Program Files\WindowsApps' -Filter 'OpenAI.CodexPrimaryRuntime*' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
+$runtime = Get-ChildItem -Path (Join-Path $env:ProgramFiles 'WindowsApps') -Filter 'OpenAI.CodexPrimaryRuntime*' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
 if (-not $runtime) { $runtime = Get-AppxPackage -Name '*CodexPrimaryRuntime*' | Select-Object -First 1 -ExpandProperty InstallLocation }
 if ($env:STUDY_PYTHON) { $python = $env:STUDY_PYTHON }
 elseif ($runtime) { $python = Join-Path $runtime 'dependencies\python\python.exe' }

@@ -3,7 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const runtime = process.env.ARTIFACT_RUNTIME;
-const skill = "C:/Users/Atharva/.codex/plugins/cache/openai-primary-runtime/presentations/26.1105.12137/skills/presentations";
+const skill = process.env.PRESENTATION_SKILL ?? path.join("tools","presentations");
 const { Presentation, PresentationFile } = await import(pathToFileURL(
   path.join(runtime, "node/node_modules/@oai/artifact-tool/dist/artifact_tool.mjs")).href);
 const { finalizePresentation, applyPresentationChartFont } = await import(pathToFileURL(

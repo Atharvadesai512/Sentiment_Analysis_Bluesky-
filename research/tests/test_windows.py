@@ -22,7 +22,13 @@ class TestWindows(unittest.TestCase):
             ridge_at(y,y,ix,24)
 
     def test_same_target(self):
-        posts = [{"uri":str(i)} for i in range(17)]
+        posts = [{"uri":f"{i:02}", "created_at":self.t[0]+pd.Timedelta(seconds=(16-i)//2)} for i in range(17)]
+        twelve=ranked(posts[::-1])[:12]
+        self.assertEqual([p["uri"] for p in twelve[:6]],["15","16","13","14","11","12"])
+        self.assertEqual(ranked(posts)[:6],twelve[:6])
+        observed=[(int(p["uri"])%3)-1 for p in twelve]
+        self.assertEqual(scores(observed)["actual"],np.mean(observed))
+        self.assertEqual(scores(observed)["six"],np.mean(observed[:6]))
         self.assertEqual(ranked(posts),ranked(posts[::-1]))
         labels = [-1]*6+[1]*6+[0]*5
         data = scores(labels)

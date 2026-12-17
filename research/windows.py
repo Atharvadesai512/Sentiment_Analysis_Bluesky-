@@ -1,5 +1,4 @@
 """One-hour samples, nested arms and a single target per classifier."""
-from hashlib import sha256
 import numpy as np
 import pandas as pd
 
@@ -8,7 +7,12 @@ def ranked(posts: list[dict]) -> list[dict]:
     uris = [p["uri"] for p in posts]
     if len(uris) != len(set(uris)):
         raise ValueError("Deduplicate before ranking")
-    return sorted(posts, key=lambda p: sha256(p["uri"].encode()).digest())
+    def order(p):
+        stamp=pd.Timestamp(p["created_at"])
+        if stamp.tzinfo is None or pd.isna(stamp):
+            raise ValueError("A valid timezone-aware creation timestamp is required")
+        return stamp.tz_convert("UTC"),p["uri"]
+    return sorted(posts,key=order)
 
 
 def scores(ordered_labels, target_n: int = 12) -> dict:

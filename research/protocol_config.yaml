@@ -31,7 +31,7 @@
   ],
   "threshold": 12,
   "target": 12,
-  "selection": "SHA256(uri) ascending",
+  "selection": "UTC created_at ascending then URI ascending",
   "ridge_alpha": 10,
   "methods": [
     "timestral",
@@ -58,15 +58,32 @@
   },
   "sensitivity": [
     {
+      "name": "strict20",
       "threshold": 20,
       "target": 12
     },
     {
+      "name": "target8",
       "threshold": 12,
       "target": 8
+    },
+    {
+      "name": "target16",
+      "threshold": 16,
+      "target": 16
+    },
+    {
+      "name": "no_holidays",
+      "threshold": 12,
+      "target": 12
+    },
+    {
+      "name": "no_backfill",
+      "threshold": 12,
+      "target": 12
     }
   ],
-  "primary": "paired MAE reduction",
+  "primary": "Joint Timestral max-|t| test: pooled VADER d, pooled RoBERTa d, normalized paired contrast",
   "secondary": [
     "RMSE",
     "relative MAE",
@@ -75,13 +92,45 @@
   "bootstrap": {
     "unit": "UTC day",
     "draws": 10000,
-    "ci": 0.95
+    "ci": 0.95,
+    "block_lengths": [
+      12,
+      24,
+      48
+    ]
   },
   "hac_hours": 24,
-  "min_inference_days": 7,
-  "holm": "family over topics and contrasts",
+  "min_inference_days": 10,
+  "holm": "Across all planned secondary cells within each stated family",
   "qwen_gate": {
     "min_macro_f1": 0.529,
     "min_posts_per_second": 1.0
-  }
+  },
+  "amendment": 1,
+  "original_freeze": "ca9c1f5767e69ef113943f134aea11286d09ddef",
+  "min_inference_windows": 100,
+  "min_target_sd": 0.02,
+  "alpha": 0.05,
+  "backfill_delay_minutes": 60,
+  "history_contiguous": true,
+  "uri_rule": "First eligible retained occurrence per topic ordered by UTC hour",
+  "holidays": [
+    "2026-12-24",
+    "2026-12-25",
+    "2026-12-26",
+    "2026-12-31",
+    "2027-01-01"
+  ],
+  "noise": {
+    "draws": 1000,
+    "seed": 42,
+    "reference": "unit gain on prior-hour post sampling deviations"
+  },
+  "validation": {
+    "per_topic": 80,
+    "random": 40,
+    "disagreement": 40,
+    "seed": 42
+  },
+  "ethics": "No review required for public collection and analysis, confirmed by researcher, 2026-12-17"
 }
