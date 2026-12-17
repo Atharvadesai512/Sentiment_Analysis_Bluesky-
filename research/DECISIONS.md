@@ -79,3 +79,8 @@ The primary test uses fixed matched-hour scales. Sensitivities are separate. Syn
 ## 2026-12-17 11:08 UTC · code lock receipt
 
 LOCK AMENDED ANALYSIS is 964440fed494ae9d0ed3ae905b4a8579b261cd01. It implements e112193cc9e3c0b1a145bd887260e1c958dc8bc8 without further changes to the protocol or configuration. The earlier original freeze remains in history.
+## 2026-12-17 11:12 UTC · operational checks
+
+The local collector started at 11:08 UTC from 34b0eb66b349e29cfc77f9fb5bd441723c8b2eb2. Its heartbeat and empty preflight verified 3,024 future topic-hours, zero due and zero raw snapshots. The first request is due at 00:05 UTC on 18 December. A device-only, read-only check is scheduled daily at 06:30 India time through 8 January. It can summarize coverage and report an interruption. It cannot restart a stopped machine, edit code, issue a receipt or score data. The earlier broad recurring editing job remains unscheduled.
+
+A clean Git source export using the original Git history and installed packages passed 23 tests with GNU Make 4.4.1, including the synthetic report. The first export test lacked the environment's SciPy and scikit-learn path. Adding the existing dependencies resolved that issue. Collection and coverage-only reports ran with nothing due. Early checkpoint, score, forecast, analyze and validate calls failed closed. No real prospective scoring was run. Portable Make is in the ignored cache. Two downloads returned HTML instead of the requested zip and were rejected by the checksum check. Only the verified MSYS2 build was used. This verifies the command paths and guards, not a new installation from scratch or real-world coverage.

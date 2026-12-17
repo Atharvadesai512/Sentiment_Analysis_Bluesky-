@@ -1,4 +1,4 @@
-# How Sentiment Models and Post Sampling Affect Short-Term Forecasts on Bluesky
+# Does Doubling the Input Sample Improve Hourly Sentiment Forecasts on Bluesky?
 
 *Working manuscript · exploratory evidence only · 17 December 2026 UTC*
 
@@ -38,7 +38,7 @@ We also evaluate saved classifier outputs on 12,284 human-labeled TweetEval sent
 
 ### 4.2 Shared-target experiment
 
-Within topic and sampled hour t, sort post URIs by SHA-256. Let s(c,t,k) denote the mean of the first k labels from classifier c. The two histories contain s(c,t−j,k) for j from 1 through 24 and k equal to 6 or 12. Both are scored against y(c,t) = s(c,t,12). The target-hour count and labels are unavailable to both forecasters. Only membership in the evaluation cohort depends on target-hour availability.
+In the archived experiment we ordered posts by SHA-256 of the URI within each topic and sampled hour t. The prospective experiment uses ascending UTC creation time with ties broken by URI, following deduplication. This amendment changes which posts enter the nested histories. Let s(c,t,k) denote the mean of the first k labels from classifier c. The two histories contain s(c,t−j,k) for j from 1 through 24 and k equal to 6 or 12. Both are scored against y(c,t) = s(c,t,12). No forecaster receives target-hour counts or labels. Only membership in the evaluation cohort depends on target-hour availability.
 
 ![Figure 1. Historical inputs and the common outcome.](../results/figures/exploratory/main/fig1_pipeline.png)
 
@@ -50,7 +50,27 @@ Last value uses the previous observed score. Ridge regression uses standardized 
 
 For each hour the paired difference is the six-post absolute error minus the twelve-post absolute error. Positive differences favor twelve inputs. We divide the mean difference by six-post MAE to express a percent reduction. RMSE gives larger errors more weight. We report target variance, MAE divided by target standard deviation and MAE relative to the same arm's persistence baseline to help interpret different target scales. We omit inference for the four-day exploratory sample. The prospective [protocol](../PROTOCOL.md) specifies UTC-day resampling, multiplicity adjustment and secondary checks before collection.
 
-## 5. Experiments and results
+### 4.5 Prospective analysis specified before scoring
+
+The [pre-scoring amendment](../PROTOCOL.md) replaces the original multiple primary comparisons with one joint test for Timestral. For each classifier c and matched topic-hour i, let d(c,i) equal absolute error with six inputs minus absolute error with twelve. Let σ(c,q) denote the sample standard deviation of the common outcome for classifier c and topic q across evaluated hours. We test whether the following three means jointly equal zero.
+
+| Component | Contribution of one matched topic-hour | Interpretation of a positive mean |
+|---|---|---|
+| VADER | d(V,i) | Lower VADER error with twelve inputs |
+| Twitter RoBERTa | d(R,i) | Lower RoBERTa error with twelve inputs |
+| Standardized contrast | d(V,i)/σ(V,q) − d(R,i)/σ(R,q) | Greater standardized reduction for VADER |
+
+Each eligible topic-hour has equal weight. A topic qualifies with at least 100 matched windows on at least ten distinct UTC target dates after initialization. Both target SDs must be at least 0.02. We retain descriptive results for excluded topics. Without an eligible topic pair, the primary result is unavailable.
+
+We draw 10,000 samples of target dates with replacement using seed 42. All topics and paired forecasts on a date move together. The maximum absolute standardized statistic across components is compared with its centered bootstrap distribution. We report one two-sided p-value at 0.05, simultaneous 95% intervals and marginal percentile intervals, keeping the original SDs fixed. Degenerate standard errors preclude a joint test. Secondary families use Holm correction over the planned cells. The joint statistic alone cannot establish improvement for both classifiers.
+
+We check sensitivity with overlapping calendar blocks of 12, 24 and 48 hours, signed ranks of daily means, leave-one-date-out estimates, 10% trimmed means and shares of positive days. Other runs separately remove Christmas and New Year periods, raise coverage to 20, use shared targets of eight or sixteen posts, and remove delayed retrievals. We rebuild histories and training examples for each run. Missing hours stay on the UTC grid.
+
+### 4.6 How much improvement could averaging explain?
+
+At evaluated target minutes, we compare the two disjoint groups of six labels using correlation and mean absolute difference. For each preceding minute we resample valid labels with replacement 1,000 times, retaining the same post indexes across classifiers. The first six draws are nested within twelve. We compare each sample mean with the full observed mean and add the resulting deviations separately to each forecaster’s fixed twelve-input prediction. The difference in simulated absolute errors measures the change expected under an additive unit response. A close match to the observed reduction would be compatible with sampling noise alone under this assumption. We report the gap descriptively. This diagnostic cannot establish how a model internally combines its lags.
+
+## 5. Benchmark, exploratory results and prospective status
 
 ### 5.1 Classifier benchmark
 
@@ -81,7 +101,7 @@ December 4, 5, 6 and 7 contributed 12, 4, 19 and 9 matched hours, respectively. 
 
 ![Figure 3. Weather MAE by model and sample size.](../results/figures/exploratory/main/fig3_weather.png)
 
-### 5.3 Coverage extension and confirmatory replication
+### 5.3 Coverage pilot
 
 A retrospective [coverage pilot](../experiments/pilot_coverage/coverage.csv) sampled twelve search terms for the five complete UTC dates December 11–15, 2026. The 1,440 requests returned 24,497 records before cleaning, including three partial game responses. A language-check correction accepted regional English tags consistently across all terms. The original diagnostic is archived separately. No pilot forecasts were evaluated.
 
@@ -89,7 +109,15 @@ News, game, work, weather, life and art met the 70% hourly threshold. They respe
 
 ![Figure 4. Pilot coverage by UTC hour for every candidate term.](../results/figures/exploratory/main/fig4_coverage.png)
 
-The design was frozen on December 17, 2026 (Git ca9c1f5) for sampling from December 18 through January 7, 2027 inclusive, UTC. The new test has no results yet. No exploratory score is carried into a confirmatory results table. Reporting will include excluded dates, insufficient-history counts, all frozen configurations and the predefined eight-target and stricter-coverage checks.
+### 5.4 Confirmatory results pending
+
+We froze the original design on December 17, 2026 (ca9c1f5), committed the pre-scoring amendment (e112193) and locked its implementation (964440f) before the first scheduled observation. The six fixed queries are weather, news, game, work, life and art. The period runs from December 18, 2026 through January 7, 2027 inclusive, UTC. The first 24 hours supply history. The first complete example initializes ridge and is excluded for every forecaster. Thus the upper bound is 479 evaluated windows per query. A partial response, a missing hour or an invalid required label breaks the common sequence. We preserve the first usable occurrence of each URI within a query and remove exact stripped-text repeats within the minute. Retrieval at least an hour after the sampled hour starts is flagged as backfilled.
+
+No confirmatory score, replication conclusion or inference is available. Coverage will be reported first, including queries with zero windows. The initial decision will use coverage only. Classifier validity and variance will determine final eligibility. Neither a shortfall nor a null result will trigger topic replacement.
+
+### 5.5 Human validation pending
+
+The planned audit draws up to 80 distinct posts per topic with an initial random stratum and a second stratum emphasizing disagreement. Two independent raters will receive separately shuffled sheets containing only ID, text and a blank label. We will report pre-adjudication agreement, skips, class support, three-class macro F1, recall and confusion matrices by topic and overall. The random subset will be reported separately from the enriched sample. Human validation remains pending. See the [annotation guide](annotation_guidelines.md) and [governance record](data_governance.md).
 
 ## 6. Discussion
 
@@ -99,7 +127,7 @@ The sample variance of the weather target was 0.05187 for VADER and 0.00806 for 
 
 ## 7. Limitations and future work
 
-A single query contributes all matched forecast hours. Search ranking, delayed indexing, automated reporting, English filtering, the sampled minute and the sustained-activity requirement all affect inclusion. Repeated analysis of these dates makes the results exploratory. Multiple hours share most of their input histories. The targets encode classifier behavior, and simple post counts need not represent independent authors. The sample-size intervention is conditional on a high-coverage cohort and one fixed URI ordering. The [limitations register](limitations.md) and [reproduction guide](reproducibility.md) specify the remaining checks.
+A single query contributes all matched forecast hours. Search ranking, delayed indexing, automated reporting, English filtering, the sampled minute and the sustained-activity requirement all affect inclusion. Repeated analysis of these dates makes the results exploratory. Multiple hours share most of their input histories. The targets encode classifier behavior, and simple post counts need not represent independent authors. The prospective sample spans a holiday period of only 21 days. The six terms, platform changes, first-minute selection and differences in classifier scale limit generalization. The low historical agreement and a single Qwen setup limit classifier conclusions. The [limitations register](limitations.md) and [reproduction guide](reproducibility.md) specify the remaining checks.
 
 ## 8. Conclusion
 

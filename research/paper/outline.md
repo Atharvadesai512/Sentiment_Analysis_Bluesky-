@@ -2,14 +2,14 @@
 
 ## Manuscript order
 
-1. Abstract. Identify the fixed target, number of independent dates, excluded music windows and exploratory status.
-2. Introduction. Motivate a fixed outcome at two collection budgets. State the estimand and three hypotheses.
+1. Abstract. Identify the fixed target, number of observed UTC dates, excluded music windows and exploratory status.
+2. Introduction. Motivate a fixed outcome at two collection budgets. State the paired estimand and one joint Timestral hypothesis.
 3. Related work. Distinguish sentiment measurement, sparse reconstruction, event prediction and the present nested comparison.
 4. Data and sampling. Define the returned minute, language filter, historical differences, duplicate accounting and pilot.
-5. Methods. Define labels, exact ordering, shared outcome, complete histories, rolling training and multiplicity families.
-6. Experiments. Present TweetEval, optional annotation, historical comparison and later replication separately.
-7. Results. Show every cell and missing day, coverage and effect sizes before interpreting any hypothesis.
-8. Discussion. Contrast observed changes with persistence, explain scale and test dependence on individual days.
+5. Methods. Define labels, historical hash and prospective time ordering, shared outcome, complete histories, rolling training and multiplicity families.
+6. Experiments. Present TweetEval, pending independent annotation, historical comparison and later replication separately.
+7. Results. Show every cell and missing day, provisional coverage, final eligibility, joint intervals, corrected secondary tests and descriptive nulls.
+8. Discussion. Compare gains with persistence and the unit-response noise simulation. Discuss the normalized contrast, holidays, backfills and sensitivity to individual dates.
 9. Limitations. Address generalizability, platform changes and model-generated targets.
 10. Conclusion and bibliography. State the bounded finding and link to a reproducible record.
 
