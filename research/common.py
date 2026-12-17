@@ -75,3 +75,7 @@ def manifest(folder: Path, config: Path = CONFIG, **extra):
     payload = {**metadata(config), "sha256": files, **extra}
     (folder / "manifest.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
     return payload
+def export(frame,path,meta,**extra):
+    """Keep published rows attributable even after separation from the manifest."""
+    keys=("git_commit","config_sha256","seed","limitation","lock_sha256")
+    frame.assign(**{k:meta[k] for k in keys},**extra).to_csv(path,index=False)

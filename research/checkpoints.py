@@ -77,6 +77,11 @@ def check_snapshots(cfg: dict, start, end) -> None:
             raise ValueError("Mismatched raw protocol")
         if "error" in payload:
             continue
+        delayed=pd.Timestamp(payload["fetched"])>=h+pd.Timedelta(hours=1)
+        if payload.get("backfilled")!=delayed or any(r.get("backfilled")!=delayed for r in payload["posts"]):
+            raise ValueError("Backfill flag mismatch")
+        if path!=RAW/"confirmatory"/topic/(h.strftime("%Y%m%dT%H")+".json"):
+            raise ValueError("Unexpected snapshot path")
         expected=dict(q=topic,lang=cfg["language"],sort=cfg["sort"],limit=cfg["limit"],
                       since=h.isoformat(),until=(h+pd.Timedelta(minutes=1)).isoformat())
         if payload["query"]!=expected:

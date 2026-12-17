@@ -13,8 +13,6 @@ $env:PYTHONPATH='.cache/timestral-package;.cache/chronos-env/Lib/site-packages'
 if ($Stage -ne 'reproduce') { $env:PYTHONPATH='.cache/gpu-torch;' + $env:PYTHONPATH }
 $env:PYTHONUTF8='1'
 if ($Stage -eq 'test') { & $python -m unittest discover -s research/tests -v }
-elseif ($Stage -eq 'reproduce') { & $python -m research.reproduce }
-elseif ($Stage -eq 'refresh-pilot') { & $python -c 'from research.sampling import coverage,PILOT; coverage(PILOT)' }
 elseif ($Follow) { & $python -m research.run $Stage --follow }
 else { & $python -m research.run $Stage }
 exit $LASTEXITCODE

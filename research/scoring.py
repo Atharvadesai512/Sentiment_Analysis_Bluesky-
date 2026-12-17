@@ -4,7 +4,7 @@ import json
 import sqlite3
 import numpy as np
 import pandas as pd
-from research.common import CONFIG, EXP, ROOT, R, manifest, sha, metadata
+from research.common import CONFIG, EXP, ROOT, R, manifest, sha, metadata, export
 from research.classifiers import MODELS
 from research.windows import ranked,scores
 from research.guard import verify
@@ -19,6 +19,8 @@ def fingerprint(p):
 
 
 def cached_labels(posts, name, config=CONFIG):
+    if config==CONFIG:
+        verify(True)
     cls=MODELS[name]
     PROC.mkdir(exist_ok=True,parents=True)
     version=cls.version+"@"+cls.prompt_hash
@@ -58,6 +60,8 @@ def aggregate(samples, names,config=CONFIG):
             data=scores(y,12)
             row.update({name+"_"+key:v for key,v in data.items()})
             row[name+"_target8"]=scores(y,8)["actual"]
+            row[name+"_target16"]=scores(y,16)["actual"]
+            row[name+"_labels"]=json.dumps(y)
             row[name+"_invalid"]=sum(v is None for v in y)
         rows.append(row)
     return pd.DataFrame(rows)
@@ -67,26 +71,5 @@ def main():
     cfg,commit=verify(True)
     samples=[pair for t in cfg["topics"] for pair in read_samples(cfg,t)]
     df=aggregate(samples,cfg["classifiers"])
-    df.to_csv(PROC/"hourly.csv",index=False)
+    export(df,PROC/"hourly.csv",metadata())
     manifest(PROC,freeze=commit,scope="confirmatory")
-
-
-def historical_qwen():
-    """Reconstruct original weather windows, including all earlier ridge examples."""
-    cfg,_=verify(True)
-    if "qwen" not in cfg["classifiers"]:
-        return None
-    h=pd.read_csv(R/"timestral_fresh_period/hourly_series.csv")
-    h=h[h.topic=="weather"].reset_index(drop=True)
-    h["hour"]=pd.to_datetime(h.hour_utc,utc=True)
-    h["usable"]=h["count"].where(h.usable,0)
-    complete=h.usable.ge(12).rolling(25).sum().eq(25)
-    needed={h.hour.iloc[j] for i in np.flatnonzero(complete) for j in range(i-24,i+1)}
-    with sqlite3.connect((ROOT/"data/forecast_extension/topic_samples.sqlite").as_uri()+"?mode=ro",uri=True) as db:
-        p=pd.read_sql_query("SELECT uri,created_at,text FROM posts WHERE topic='weather'",db)
-    p["hour"]=pd.to_datetime(p.created_at,format="ISO8601",utc=True).dt.floor("h")
-    p=p[p.text.str.strip().str.len().ge(10)&p.hour.isin(needed)]
-    byhour={t:ranked(g[["uri","text"]].to_dict("records"))[:12] for t,g in p.groupby("hour")}
-    samples=[(dict(topic="weather",hour=x.hour,usable=x.usable,day=str(x.hour.date())),byhour.get(x.hour,[]))
-             for x in h.itertuples()]
-    return aggregate(samples,["qwen"],R/"qwen_config.json")

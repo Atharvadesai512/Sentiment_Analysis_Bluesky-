@@ -100,21 +100,23 @@ def fetch(cfg,topic,hour,meta):
         try:
             with urlopen(url,timeout=25) as response:
                 data=json.load(response)
-            if not isinstance(data.get("posts"),list):
+            if not isinstance(data,dict) or not isinstance(data.get("posts"),list):
                 raise ValueError("Missing posts array")
+            stamp=utc()
+            backfilled=pd.Timestamp(stamp)>=hour+timedelta(hours=1)
             rows=[]
             for item in data["posts"]:
                 rec=item.get("record",{})
-                rows.append(dict(uri=item.get("uri"),created_at=rec.get("createdAt"),text=rec.get("text"),
+                rows.append(dict(backfilled=backfilled,uri=item.get("uri"),created_at=rec.get("createdAt"),text=rec.get("text"),
                                  langs=rec.get("langs"),repost=rec.get("$type")=="app.bsky.feed.repost"
                                  or item.get("reason",{}).get("$type","").endswith("reasonRepost")))
             partial=bool(data.get("cursor")) or len(rows)>=cfg["limit"]
-            payload=dict(topic=topic,hour=hour.isoformat(),query=params,fetched=utc(),posts=rows,
+            payload=dict(topic=topic,hour=hour.isoformat(),query=params,fetched=stamp,backfilled=backfilled,posts=rows,
                          partial=partial,provenance=meta)
             write_once(path,payload)
             return "partial" if partial else "success"
-        except (OSError,ValueError,HTTPError) as exc:
-            issue=str(exc)[:200]
+        except (OSError,ValueError,HTTPError,TypeError,AttributeError) as exc:
+            issue=type(exc).__name__+str(getattr(exc,"code",""))
             retry=2**(attempt+1)
             if isinstance(exc,HTTPError) and exc.code==429:
                 reset=exc.headers.get("Retry-After","")
@@ -134,6 +136,10 @@ def collect(config, follow=False):
         frozen,_=verify()
         if cfg!=frozen or D.exists():
             raise RuntimeError("Collector requires the open frozen period")
+    else:
+        raise RuntimeError("Pilot is archived")
+    from research.monitor import heartbeat,alert
+    last_report=None
     meta=metadata(config)
     logs=R/"results/logs"
     logs.mkdir(exist_ok=True,parents=True)
@@ -144,12 +150,10 @@ def collect(config, follow=False):
                 return
             if sha(config)!=meta["config_sha256"]:
                 raise RuntimeError("Collection config changed")
+            if follow:
+                heartbeat(HEALTH,meta)
             if now<pd.Timestamp(cfg["start"]):
                 print("Waiting for first scheduled minute",cfg["start"],flush=True)
-                if not follow:
-                    return
-                time.sleep(min(900,(pd.Timestamp(cfg["start"])-now).total_seconds()+300))
-                continue
         work=[(topic,h) for h in grid(cfg) if h+pd.Timedelta(minutes=5)<=now
               for topic in cfg["topics"] if not key(cfg,topic,h).exists()]
         print(cfg["scope"],len(work),"requests due",flush=True)
@@ -162,14 +166,19 @@ def collect(config, follow=False):
                 log.flush()
                 if i%60==0 or result.startswith("failed"):
                     print(i,t,h,result,flush=True)
-        if work or not follow or now>=pd.Timestamp(cfg["end"]):
+        if work or not follow or now>=pd.Timestamp(cfg["end"]) or last_report!=now.date():
             coverage(config)
+            last_report=now.date()
         if not follow or now>=pd.Timestamp(cfg["end"]):
             break
-        time.sleep(900)
+        now=pd.Timestamp.now(tz="UTC")
+        next_check=min(now.floor("h")+pd.Timedelta(minutes=5) + pd.Timedelta(hours=int(now.minute>=5)),pd.Timestamp(cfg["end"]))
+        time.sleep(max(1,min(900,(next_check-now).total_seconds())))
 
 
 def read_samples(cfg,topic):
+    from research.reuse import Reuse
+    raw,kept=Reuse(),Reuse()
     seen=set()
     for hour in grid(cfg):
         path=key(cfg,topic,hour)
@@ -178,6 +187,7 @@ def read_samples(cfg,topic):
         posts=[]
         records=[]
         fetched=""
+        delayed=False
         if path.is_file():
             snap=json.loads(path.read_text(encoding="utf-8"))
             if snap["topic"]!=topic or pd.Timestamp(snap["hour"])!=hour:
@@ -187,58 +197,14 @@ def read_samples(cfg,topic):
             status="partial" if snap["partial"] else "complete"
             records=snap["posts"]
             fetched=snap["fetched"]
+            delayed=snap.get("backfilled",False)
         posts,counts=clean(records,hour,cfg["min_chars"],seen)
         usable=len(posts) if status=="complete" else 0
         yield dict(topic=topic,hour=hour,day=str(hour.date()),hour_utc=hour.hour,status=status,errors=fails,
+                   backfilled=delayed,raw_reuse=raw.observe(hour,records),kept_reuse=kept.observe(hour,posts),
                    fetched_at=fetched,returned=len(records),cleaned=len(posts),usable=usable,**counts), posts
 
 
 def coverage(config):
-    cfg=json.loads(config.read_text())
-    folder=EXP/"pilot_coverage" if cfg["scope"]=="pilot" else HEALTH
-    folder.mkdir(parents=True,exist_ok=True)
-    df=pd.DataFrame([row for t in cfg["topics"] for row,_ in read_samples(cfg,t)])
-    df["six"]=df.usable>=6
-    df["twelve"]=df.usable>=12
-    df["attempted"]=df.status.ne("missing")
-    df["collected"]=df.status.isin(["complete","partial"])
-    df["complete"]=df.status.eq("complete")
-    df["valid_window"]=False
-    summary=[]
-    for topic,g in df.groupby("topic"):
-        ix=eligible(g.hour,[g.twelve.to_numpy()])
-        df.loc[g.index[ix],"valid_window"]=True
-        total=int(g.returned.sum())
-        duplicates=int(g.duplicate_uri.sum()+g.duplicate_text.sum())
-        summary.append(dict(topic=topic,hours=len(g),attempted=int(g.attempted.sum()),collected=int(g.collected.sum()),
-                        errors=int(g.status.eq("error").sum()),partial=int(g.status.eq("partial").sum()),
-                        missing=int(g.status.eq("missing").sum()),six=int(g.six.sum()),twelve=int(g.twelve.sum()),
-                        share12=g.twelve.mean(),windows=len(ix),possible=len(g)-24,share25=len(ix)/(len(g)-24),
-                        returned=total,duplicates=duplicates,duplicate_rate=duplicates/total if total else None,
-                        reposts=int(g.repost.sum()),short=int(g.short.sum()),unknown_language=int(g.unknown_language_kept.sum())))
-    tbl=pd.DataFrame(summary).sort_values(["windows","twelve","topic"],ascending=[False,False,True])
-    daily=df.groupby(["topic","day"]).agg(attempted=("attempted","sum"),collected=("collected","sum"),
-        complete=("complete","sum"),six=("six","sum"),twelve=("twelve","sum"),windows=("valid_window","sum"),
-        errors=("errors","sum")).reset_index()
-    daily["missing"]=24-daily.collected
-    by_hour=df.groupby(["topic","hour_utc"]).agg(attempted=("attempted","sum"),twelve=("twelve","sum"),
-        share12=("twelve","mean"),mean_posts=("usable","mean")).reset_index()
-    for name,data in [("hourly",df),("daily",daily),("time_of_day",by_hour),("coverage",tbl)]:
-        data.to_csv(folder/f"{name}.csv",index=False)
-    selected=[]
-    if cfg["scope"]=="pilot":
-        passing=tbl.loc[tbl.share12>=cfg["minimum_share"],"topic"].tolist()
-        if "weather" in passing and len(passing)>=cfg["min_topics"] and df.attempted.all():
-            selected=["weather"]+[t for t in passing if t!="weather"][:cfg["max_topics"]-1]
-        (folder/"selection.json").write_text(json.dumps(dict(passing=passing,selected=selected),indent=2)+"\n")
-    else:
-        (folder/"daily_report.md").write_text("# UTC collection health\n\n"+utc()+"  \n"+CAVEAT+
-            "\n\nMissing includes future hours before collection ends. Errors count failed attempts.\n\n```\n"+
-            daily.to_string(index=False)+"\n```\n",encoding="utf-8")
-    manifest(folder,config,scope=cfg["scope"],selected=selected)
-    print(tbl.to_string(index=False),selected,flush=True)
-    return df
-
-
-if __name__=="__main__":
-    collect(PILOT)
+    from research.monitor import health
+    return health(config)

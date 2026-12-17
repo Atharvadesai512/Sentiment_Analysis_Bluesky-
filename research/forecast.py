@@ -2,14 +2,14 @@
 import json
 import numpy as np
 import pandas as pd
-from research.common import R, EXP, CONFIG, sha, manifest
+from research.common import R, EXP, CONFIG, sha, manifest, metadata, export
 from research.guard import verify
-from research.scoring import PROC,historical_qwen
+from research.scoring import PROC
 from research.windows import eligible,ridge_at,history_matrix
 from research.analysis.make_tables import NEW,OLD,aligned
 from research.forecasters import Forecasters
 
-COLUMNS=["topic","day","hour","classifier","method","posts","prediction","actual","ae","se"]
+COLUMNS=["topic","day","hour","classifier","method","posts","prediction","actual","ae","se","window_id","backfilled"]
 
 
 def run_series(df,names,model,threshold=12,target=12,cutoff=None):
@@ -18,7 +18,9 @@ def run_series(df,names,model,threshold=12,target=12,cutoff=None):
         g=g.sort_values("hour").reset_index(drop=True)
         times=pd.to_datetime(g.hour,utc=True)
         masks=[g.usable.ge(threshold).to_numpy()]
-        key="actual" if target==12 else "target8"
+        delayed=g["backfilled"] if "backfilled" in g else pd.Series(False,index=g.index)
+        affected=delayed.rolling(25,min_periods=1).max().astype(bool)
+        key="actual" if target==12 else f"target{target}"
         for c in names:
             masks.append(np.isfinite(g[[f"{c}_{v}" for v in ("six","twelve",key)]].to_numpy()).all(axis=1))
         all_ix=eligible(times,masks)
@@ -42,7 +44,7 @@ def run_series(df,names,model,threshold=12,target=12,cutoff=None):
                 reason="ridge initialization"
             else:
                 reason="incomplete history"
-            exclusions.append(dict(topic=topic,day=str(h.date()),hour=h,reason=reason))
+            exclusions.append(dict(topic=topic,day=str(h.date()),hour=h,reason=reason,backfilled=affected[i]))
         if not len(ix):
             continue
         counts=history_matrix(g.usable.to_numpy(),ix)
@@ -57,7 +59,7 @@ def run_series(df,names,model,threshold=12,target=12,cutoff=None):
                 for method,values in preds.items():
                     for i,v in zip(ix,values,strict=True):
                         ae=abs(float(v)-actual[i])
-                        raw.append((topic,str(times[i].date()),str(times[i]),c,method,arm,float(v),actual[i],ae,ae**2))
+                        raw.append((topic,str(times[i].date()),str(times[i]),c,method,arm,float(v),actual[i],ae,ae**2,topic+"@"+times[i].isoformat(),affected[i]))
     f=pd.DataFrame(raw,columns=COLUMNS)
     aligned(f,names)
     if len(f)!=sum(t["forecast_windows"] for t in totals)*len(names)*8:
@@ -73,28 +75,18 @@ def main():
     f=pd.read_csv(PROC/"hourly.csv")
     check_calendar(f,cfg)
     models=Forecasters()
-    for mode,minimum,n in [("main",12,12),("strict20",20,12),("target8",12,8)]:
+    for spec in [dict(name="main",threshold=12,target=12),*cfg["sensitivity"]]:
+        mode=spec["name"]
+        series=f.copy()
+        if mode in ("no_holidays","no_backfill"):
+            remove=series.day.isin(cfg["holidays"]) if mode=="no_holidays" else series.backfilled
+            series.loc[remove,"usable"]=0
+            series.loc[remove,"status"]=mode
         folder=NEW/mode
         folder.mkdir(exist_ok=True,parents=True)
-        pred,counts,reasons=run_series(f,cfg["classifiers"],models,minimum,n)
-        pred.to_csv(folder/"predictions.csv",index=False)
-        counts.to_csv(folder/"eligibility.csv",index=False)
-        reasons.to_csv(folder/"inclusion.csv",index=False)
+        pred,counts,reasons=run_series(series,cfg["classifiers"],models,spec["threshold"],spec["target"])
+        meta=metadata()
+        for name,frame in dict(predictions=pred,eligibility=counts,inclusion=reasons).items():
+            export(frame,folder/(name+".csv"),meta,variant=mode)
         manifest(folder,freeze=freeze,scope="confirmatory" if mode=="main" else "exploratory sensitivity",
                  hourly_sha256=sha(PROC/"hourly.csv"))
-    old=historical_qwen()
-    if old is not None:
-        out=EXP/"qwen_exploratory"
-        out.mkdir(exist_ok=True,parents=True)
-        q,_,_=run_series(old,["qwen"],models,cutoff=pd.Timestamp("2026-12-03T15:00Z"))
-        base=pd.read_csv(OLD/"predictions.csv")
-        common=set(q.hour)&set(base.hour)
-        merged=pd.concat([base[base.hour.isin(common)],q[q.hour.isin(common)]],ignore_index=True)
-        merged["ae"]=(merged.prediction-merged.actual).abs()
-        merged["se"]=merged.ae**2
-        aligned(merged,cfg["classifiers"])
-        merged.to_csv(out/"predictions.csv",index=False)
-        from research.analysis.make_tables import calculate
-        for name,t in calculate(merged,["music","weather"],cfg["classifiers"]).items():
-            t.to_csv(out/(name+".csv"),index=False)
-        manifest(out,scope="exploratory December",matched=len(common),excluded_from_44=44-len(common))

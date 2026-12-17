@@ -8,7 +8,7 @@ from research.classifiers.qwen import PROMPT, SPEC
 FILES=["research/protocol_config.yaml","research/PROTOCOL.md","research/qwen_config.json",
  "research/pilot_config.json","research/requirements.lock","research/classifiers","research/forecasters",
  "research/analysis","research/experiments/pilot_coverage/selection.json",
- "research/experiments/qwen_benchmark/decision.json",":(glob)research/*.py","sentiment/forecast_sampled_28days.py","research/Makefile","Makefile"]
+ "research/experiments/qwen_benchmark/decision.json",":(glob)research/*.py","sentiment/forecast_sampled_28days.py","research/launch.ps1","research/Makefile","Makefile"]
 PILOT=EXP/"pilot_coverage/selection.json"
 DECISION=EXP/"qwen_benchmark/decision.json"
 D=R/"data/coverage/checkpoint_D.json"
@@ -45,9 +45,17 @@ def verify(require_d=False):
         raise RuntimeError("Prospective study locked. Complete checkpoints B and C and commit the protocol first.")
     if (cfg["topics"],cfg["classifiers"])!=decisions():
         raise RuntimeError("Decision mismatch")
-    commit=git("log","-1","--format=%H","--grep=^PROTOCOL FREEZE$")
-    if not commit or commit not in (R/"DECISIONS.md").read_text(encoding="utf-8"):
-        raise RuntimeError("Missing recorded PROTOCOL FREEZE commit")
+    log=(R/"DECISIONS.md").read_text(encoding="utf-8")
+    amend="e112193cc9e3c0b1a145bd887260e1c958dc8bc8"
+    original=cfg["original_freeze"]
+    commit=git("log","-1","--format=%H","--grep=^LOCK AMENDED ANALYSIS$")
+    for ref,title in [(original,"PROTOCOL FREEZE"),(amend,"PRE-SCORING AMENDMENT 1"),(commit,"LOCK AMENDED ANALYSIS")]:
+        if not ref or ref not in log or git("show","-s","--format=%s",ref)!=title:
+            raise RuntimeError("Missing study record for "+title)
+    git("merge-base","--is-ancestor",original,amend)
+    git("merge-base","--is-ancestor",amend,commit)
+    if git("diff","--name-only",amend,"--",*FILES[:2]):
+        raise RuntimeError("Protocol changed after amendment")
     if git("diff","--name-only",commit,"--",*FILES) or git("ls-files","--others","--exclude-standard","--",*FILES):
         raise RuntimeError("Research code or config changed since freeze. Record amendment and analyze as exploratory.")
     start,end=[datetime.fromisoformat(cfg[k]) for k in ("start","end")]
@@ -56,9 +64,13 @@ def verify(require_d=False):
     if start.utcoffset().total_seconds() or start.time().isoformat()!="00:00:00":
         raise RuntimeError("Use UTC midnight")
     if require_d:
+        if not D.is_file() or not any(line.endswith("Checkpoint D reported "+sha(D)) for line in log.splitlines()):
+            raise RuntimeError("Locked until checkpoint D coverage has been reported and recorded")
         checkpoint=json.loads(D.read_text())
         if datetime.now(timezone.utc)<end or checkpoint["freeze"]!=commit or checkpoint["config_sha256"]!=sha(CONFIG):
             raise RuntimeError("Checkpoint D has not closed this study")
+        if any(sha(D.parent/name)!=digest for name,digest in checkpoint["coverage"].items()):
+            raise RuntimeError("Coverage changed after checkpoint D")
         if checkpoint["inputs"]!=raw_hashes():
             raise RuntimeError("Raw data changed since checkpoint D")
     return cfg,commit
@@ -70,19 +82,21 @@ def raw_hashes():
 
 
 def close():
-    from research.sampling import coverage, manifest, HEALTH
+    from research.sampling import coverage, manifest, HEALTH, write_once
     from research.checkpoints import check_snapshots
     cfg,commit=verify()
     if datetime.now(timezone.utc)<datetime.fromisoformat(cfg["end"]):
         raise RuntimeError("Do not close an unfinished period")
     if D.exists():
-        verify(True)
+        print("Checkpoint D already prepared",sha(D))
         return
     check_snapshots(cfg,datetime.fromisoformat(cfg["start"]),datetime.fromisoformat(cfg["end"]))
     df=coverage(CONFIG)
     if not df.attempted.all():
         raise RuntimeError("Unattempted hours. Resume collection.")
     from research.common import metadata
-    D.write_text(json.dumps(dict(**metadata(),freeze=commit,inputs=raw_hashes()),indent=2))
+    write_once(D,dict(**metadata(),freeze=commit,inputs=raw_hashes(),
+                      coverage={name:sha(HEALTH/name) for name in ("daily_report.md","coverage.csv","daily.csv","hourly.csv","time_of_day.csv")}))
+    print("Receipt SHA256",sha(D))
     manifest(HEALTH,scope="confirmatory coverage",freeze=commit)
     print("Checkpoint D complete. Report coverage before continuing.")
