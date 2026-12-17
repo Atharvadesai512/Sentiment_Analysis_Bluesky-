@@ -1,0 +1,18 @@
+{
+  "Qwen": {
+    "device": "cuda:0",
+    "synthetic_batch": 3
+  },
+  "Roberta": {
+    "device": "cuda:0",
+    "synthetic_batch": 3
+  },
+  "Timestral": {
+    "device": "cuda:0",
+    "verified_layer": "Linear"
+  },
+  "Chronos-2": {
+    "device": "cuda:0",
+    "verified_layer": "Linear"
+  }
+}

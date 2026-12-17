@@ -1,0 +1,55 @@
+{
+  "git_commit": "1217849ad7643b4aa7db5e57b64bc737850895ed",
+  "config_sha256": "de32931be747694863efa5611e17b5de9eea98288492fb15cb3e79ef8a9f50e7",
+  "utc": "2026-12-17T10:20:06.703476+00:00",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "runtime": "13.0",
+    "hardware_capability": [
+      12,
+      0
+    ],
+    "peak_allocated_bytes": 3524338688
+  },
+  "packages": {
+    "numpy": "2.3.5",
+    "pandas": "3.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.25.1",
+    "chronos-forecasting": "2.3.2",
+    "timestral": "1.0.0",
+    "vaderSentiment": "3.3.2",
+    "matplotlib": "3.10.8",
+    "huggingface-hub": "2.5.0"
+  },
+  "lock_sha256": "a8aa58553cc1e81814f7de724d3f278f533797b6ffa368a47fb188237c2c3464",
+  "python": "3.12.16",
+  "system": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+  "seed": 42,
+  "limitation": "Bluesky targets are classifier outputs, not human judgments.",
+  "sha256": {
+    "devices.json": "ed4206568e3674dbf89e1d0b5af1bf8efcc7c0ae3e4dd089ab06e0be729a9dc5"
+  },
+  "scope": "Synthetic CUDA checks only",
+  "verified": {
+    "Qwen": {
+      "device": "cuda:0",
+      "synthetic_batch": 3
+    },
+    "Roberta": {
+      "device": "cuda:0",
+      "synthetic_batch": 3
+    },
+    "Timestral": {
+      "device": "cuda:0",
+      "verified_layer": "Linear"
+    },
+    "Chronos-2": {
+      "device": "cuda:0",
+      "verified_layer": "Linear"
+    }
+  }
+}
