@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS snapshots (
+ slot INTEGER PRIMARY KEY CHECK(slot >= 0 AND slot < 432),
+ run TEXT NOT NULL UNIQUE,
+ fetched TEXT NOT NULL,
+ post_count INTEGER NOT NULL,
+ partial INTEGER NOT NULL,
+ backfilled INTEGER NOT NULL,
+ encrypted TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS retries (
+ slot INTEGER PRIMARY KEY CHECK(slot >= 0 AND slot < 432),
+ attempts INTEGER NOT NULL,
+ retry_after INTEGER NOT NULL,
+ last_status INTEGER NOT NULL,
+ failed_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS incidents (
+ run TEXT PRIMARY KEY,
+ slot INTEGER NOT NULL,
+ status INTEGER NOT NULL,
+ encrypted TEXT NOT NULL
+);
