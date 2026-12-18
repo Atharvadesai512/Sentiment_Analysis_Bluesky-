@@ -10,6 +10,12 @@ Use the original computer and a Cloudflare Free account. Open [Cloudflare](https
 .\research\independent\manage.ps1 start
 ~~~
 
+If the laptop browser keeps repeating verification, use [Wrangler device login](https://developers.cloudflare.com/changelog/post/2026-08-04-wrangler-login-device-flow/) instead. Sign in to the Cloudflare dashboard in your phone browser first. Then run the command below in a private terminal on the laptop. Open https://dash.cloudflare.com/oauth2/device on the phone and enter the temporary code shown on the laptop. Only approve your own request. Keep the code private and leave the terminal open through deployment. You can also use the device page in the browser where you already signed in on your laptop.
+
+~~~powershell
+.\research\independent\manage.ps1 start -Device
+~~~
+
 Review Wrangler's requested permissions for account and user lookup, Workers scripts, and D1. Credentials use the Windows keychain. The start command signs in and then deploys if authorization succeeds. If already authorized, use the deploy stage instead. The script creates a dedicated D1 database and Worker named sentiment-72h-107eae7e. It does not activate paid services. Use only the intended account. If the CLI reports an error, verify the deployment before relying on the schedule.
 
 Cloudflare documents [up to 15 minutes for trigger changes](https://developers.cloudflare.com/workers/configuration/cron-triggers/). After propagation, check the scheduled events in Workers & Pages and confirm that the count or latest UTC time advances at two different checks while there are gaps.

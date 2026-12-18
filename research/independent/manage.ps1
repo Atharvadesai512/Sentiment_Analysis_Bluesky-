@@ -1,5 +1,6 @@
 param(
-    [Parameter(Mandatory=$true)][ValidateSet('login','check','deploy','status','export','start')][string]$Stage
+    [Parameter(Mandatory=$true)][ValidateSet('login','check','deploy','status','export','start')][string]$Stage,
+    [switch]$Device
 )
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
@@ -14,7 +15,9 @@ if (!(Test-Path -LiteralPath $wr) -or !(Test-Path -LiteralPath (Join-Path $tools
 $env:WRANGLER_LOG_PATH=(Resolve-Path -LiteralPath $tools).Path
 $env:npm_config_prefix=(Resolve-Path -LiteralPath $tools).Path
 if ($Stage -in 'login','start') {
-    & $wr login --scopes account:read user:read workers_scripts:write d1:write --use-keyring
+    $loginOptions=@()
+    if ($Device) { $loginOptions=@('--device','--browser=false') }
+    & $wr login --scopes account:read user:read workers_scripts:write d1:write --use-keyring @loginOptions
     if ($LASTEXITCODE -or $Stage -eq 'login') {exit $LASTEXITCODE}
     $Stage='deploy'
 }
