@@ -1,0 +1,252 @@
+# Backup for bluesky-72h.yml at a437738. Use the same lock, query, key and receipt format.
+name: Bluesky automatic recovery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/bluesky-recovery.yml']
+  schedule:
+    - cron: '31,51 * 18-20 12 *'
+    - cron: '37 0-11 21 12 *'
+  workflow_dispatch:
+permissions:
+  actions: read
+concurrency:
+  group: bluesky-72h-20261218
+  cancel-in-progress: false
+jobs:
+  sample:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 23
+    steps:
+      - name: Check saved batches and encrypt missing samples
+        id: sample
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLIC_PEM: |
+            -----BEGIN PUBLIC KEY-----
+            MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAtQCEJ/PyyezSsHy5Cgyl
+            pSMBQNXvNVkoEvXH2OmQU4rWuIKmKD+XF3TxbRkWM1xqAQG0F+/myEE5ogfPeSPI
+            CxDAqlGwWURA1cGDNt2wuN9Blu2Nwh71j7NiSw8l7gStVFhG1gvpmc6ST28e143l
+            lOxXlwTNtYLiUkWOXDZP+vjfCgIPqD/C0/lVjxIHBR0V0swin3atA3AbioV8m5ze
+            KcBRXcbrcFtQHAVqTD49b6m5PObvGfJ7spweaOuQx3WpzgiTYrpBXzj7UO7uDYP0
+            uQoVQ7pDfktN+TaMK/bDtJ4ogGMTJ2ZotpjU4d8oPIKAY85LRjrehPHBKkukkObd
+            V8HftAziG/aCwEFm8WoCybfO+CBGrWj6+R/mOe9yeKOfUzbKoqEE0J+c9MKfrbA/
+            9ZSVRel0y7iSwJqsWIzmbB1b/DkPGx/xfmRvbVj9d/M/2kews3c043VDK25G6bHB
+            4YcrGR1UiQiHmIF4Lq7p1NY9K/Ru5yXQZNT9MPHe9wSZAgMBAAE=
+            -----END PUBLIC KEY-----
+        shell: bash
+        run: |
+          /usr/bin/python3 - <<'PY'
+          """Runs embedded in a single GitHub workflow. No checkout, secrets or plaintext files."""
+          import gzip
+          import io
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import time
+          from datetime import datetime,timedelta,timezone
+          from urllib.request import Request,urlopen
+          from urllib.parse import urlencode
+          from urllib.error import HTTPError
+          import zipfile
+
+          import cryptography
+          from cryptography.hazmat.primitives import hashes,serialization
+          from cryptography.hazmat.primitives.asymmetric import padding
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+          START=datetime(2026,12,18,tzinfo=timezone.utc)
+          END=START+timedelta(hours=72)
+          TOPICS=["weather","news","game","work","life","art"]
+          DIGEST="107eae7edb9e27caf4eabe1461f49b3bfba22f6084ebb5fc1de8ccde24b93726"
+          PREFIX="bsky72-"+DIGEST[:8]+"-"
+          MAGIC=b"BSKY72-1"
+          HOST="https://api.bsky.app/xrpc/app.bsky.feed.searchPosts"
+
+
+          def now():
+              return datetime.now(timezone.utc)
+
+
+          def seal(batch,public):
+              key=AESGCM.generate_key(bit_length=256)
+              nonce=os.urandom(12)
+              rsa=serialization.load_pem_public_key(public)
+              wrapped=rsa.encrypt(key,padding.OAEP(mgf=padding.MGF1(hashes.SHA256()),algorithm=hashes.SHA256(),label=MAGIC))
+              plain=gzip.compress(json.dumps(batch,ensure_ascii=False).encode())
+              return MAGIC+wrapped+nonce+AESGCM(key).encrypt(nonce,plain,MAGIC)
+
+
+          def get_artifact(path):
+              for attempt in range(4):
+                  try:
+                      return read_artifact(path)
+                  except OSError as exc:
+                      if attempt==3 or getattr(exc,"code",0) in (401,403,404):
+                          raise
+                      retry=getattr(exc,"headers",{}).get("Retry-After","")
+                      time.sleep(max(2**(attempt+1),int(retry) if retry.isdigit() else 0))
+
+
+          def read_artifact(path):
+              api="https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/actions/artifacts"
+              req=Request(api+path)
+              req.add_unredirected_header("Authorization","Bearer "+os.environ["GH_TOKEN"])
+              with urlopen(req,timeout=30) as response:
+                  return response.read(16000000)
+
+
+          def inventory():
+              batches=[]
+              for page in range(1,11):
+                  records=json.loads(get_artifact("?per_page=100&page="+str(page)))["artifacts"]
+                  for item in records:
+                      match=re.fullmatch(PREFIX+r"([0-9a-f]{108})-[0-9]+-[0-9]+",item["name"])
+                      if match and not item["expired"] and item["workflow_run"]["head_branch"]=="main":
+                          batches.append((item["id"],int(match[1],16)))
+                  if len(records)<100:
+                      break
+              return sorted(batches)
+
+
+          def fetch(slot,meta):
+              topic=TOPICS[slot%6]
+              hour=START+timedelta(hours=slot//6)
+              args=dict(q=topic,lang="en",sort="latest",limit=100,since=hour.isoformat(),
+                        until=(hour+timedelta(minutes=1)).isoformat())
+              result=[]
+              for attempt in range(4):
+                  time.sleep(.4)
+                  try:
+                      with urlopen(HOST+"?"+urlencode(args),timeout=20) as f:
+                          data=json.load(f)
+                      if not isinstance(data.get("posts"),list):
+                          raise ValueError()
+                      stamp=now()
+                      delayed=stamp>=hour+timedelta(hours=1)
+                      rows=[]
+                      for p in data["posts"]:
+                          record=p.get("record",{})
+                          rows.append(dict(uri=p.get("uri"),created_at=record.get("createdAt"),text=record.get("text"),
+                              langs=record.get("langs"),repost=record.get("$type")=="app.bsky.feed.repost"
+                              or p.get("reason",{}).get("$type","").endswith("reasonRepost"),backfilled=delayed))
+                      result.append(dict(topic=topic,hour=hour.isoformat(),query=args,fetched=stamp.isoformat(),
+                                   posts=rows,partial=bool(data.get("cursor")) or len(rows)>=100,
+                                   backfilled=delayed,provenance=meta))
+                      return result
+                  except (OSError,ValueError,TypeError,AttributeError) as exc:
+                      code=getattr(exc,"code",0)
+                      result.append(dict(topic=topic,hour=hour.isoformat(),attempt=attempt+1,fetched=now().isoformat(),
+                                  error=type(exc).__name__+str(code),provenance=meta))
+                      delay=2**(attempt+1)
+                      if isinstance(exc,HTTPError) and code==429:
+                          val=exc.headers.get("Retry-After","")
+                          delay=max(delay,int(val) if val.isdigit() else 60)
+                      if attempt<3 or code==429:
+                          time.sleep(delay)
+              return result
+
+
+          def due(stamp,mask):
+              return [i for i in range(432) if not (mask>>i)&1 and START+timedelta(hours=i//6,minutes=5)<=stamp]
+
+
+          def main():
+              public=os.environ["PUBLIC_PEM"].encode()
+              stamp=now()
+              run=os.environ["GITHUB_RUN_ID"]+"-"+os.environ["GITHUB_RUN_ATTEMPT"]
+              meta=dict(git_commit=os.environ["GITHUB_SHA"],config_sha256=DIGEST,seed=42,utc=stamp.isoformat(),
+                        run=run,limitation="Model-generated targets. Coverage only.",crypto=cryptography.__version__)
+              if stamp>=END+timedelta(hours=12):
+                  print("Closed. No requests.")
+                  return
+              previous=inventory()
+              mask=0
+              for _,bits in previous:
+                  mask|=bits
+              if stamp<START:
+                  assert seal([{"self_test":True}],public).startswith(MAGIC)
+                  print("Encryption and inventory OK. Waiting for December 18 UTC. No posts requested.")
+                  return
+              pending=due(stamp,mask)
+              expected=len(due(stamp,0))
+              print("Already saved",mask.bit_count(),"due",expected,"missing",len(pending))
+              if not pending and expected<432:
+                  print("All due slots covered. No Bluesky requests.")
+                  with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as log:
+                      print("All",expected,"due responses saved out of 432 planned topic-hours.",file=log)
+                  return
+              out=Path("sealed")
+              out.mkdir(exist_ok=True)
+              batch=[]
+              bits=0
+              for i in sorted(pending,key=lambda i:-(i//6)):
+                  if (now()-stamp).total_seconds()>850:
+                      break
+                  records=fetch(i,meta)
+                  batch.extend(records)
+                  if "posts" in records[-1]:
+                      bits|=1<<i
+              if batch:
+                  (out/(run+".bin")).write_bytes(seal(batch,public))
+              count=(mask|bits).bit_count()
+              print("UTC",stamp.isoformat(),"fetched",bits.bit_count(),"total",count,"of 432, failures",
+                    sum("error" in p for p in batch))
+              with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as log:
+                  print("### Coverage as of",stamp.isoformat(),file=log)
+                  print("Responses",count,"of",expected,"due across 432 planned topic-hours.",file=log)
+                  print("Previously saved",mask.bit_count(),"/ new",bits.bit_count(),
+                        "/ still missing",expected-count,"/ backfilled this pass",
+                        sum(r.get("backfilled",False) for r in batch),file=log)
+                  print("New responses count as saved only after a successful encrypted upload.",file=log)
+              with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+                  print("batch="+PREFIX+format(bits,"0108x")+"-"+run if batch else "batch=",file=f)
+              # As soon as all slots exist, prepare a recovery bundle even before midnight.
+              # A later pass can retry packaging if the first upload failed.
+              if count==432 or stamp>=END:
+                  if not batch:
+                      recent=json.loads(get_artifact("?per_page=100"))["artifacts"]
+                      if any(a["name"].startswith("bsky72-final-"+str(count)+"-") and
+                             not a["expired"] and a["workflow_run"]["head_branch"]=="main" for a in recent):
+                          print("Bundle already available for",count,"responses.")
+                          return
+                  merged=Path("bundle")
+                  merged.mkdir(exist_ok=True)
+                  for artifact,_ in previous:
+                      with zipfile.ZipFile(io.BytesIO(get_artifact("/"+str(artifact)+"/zip"))) as z:
+                          for entry in z.infolist():
+                              if re.fullmatch(r"[0-9]+-[0-9]+\.bin",entry.filename) and entry.file_size<15000000:
+                                  (merged/entry.filename).write_bytes(z.read(entry))
+                  for file in out.glob("*.bin"):
+                      (merged/file.name).write_bytes(file.read_bytes())
+                  if len(list(merged.glob("*.bin")))!=len(previous)+int(bool(batch)):
+                      raise ValueError("Some encrypted batches did not transfer")
+                  if any(merged.glob("*.bin")):
+                      with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+                          print("bundle=bsky72-final-"+str(count)+"-"+run,file=f)
+              if count<expected:
+                  print("::warning::Some due slots are missing. The next pass retries missing requests.")
+
+
+          if __name__=="__main__":
+              main()
+          PY
+      - name: Store ciphertext only
+        if: always() && steps.sample.outputs.batch != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ steps.sample.outputs.batch }}
+          path: sealed/*.bin
+          if-no-files-found: error
+          retention-days: 12
+          compression-level: 0
+      - name: Bundle the encrypted batches for a single download
+        if: steps.sample.outputs.bundle != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ steps.sample.outputs.bundle }}
+          path: bundle/*.bin
+          retention-days: 12
+          compression-level: 0
