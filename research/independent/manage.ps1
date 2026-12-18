@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory=$true)][ValidateSet('login','check','deploy','status','export')][string]$Stage
+    [Parameter(Mandatory=$true)][ValidateSet('login','check','deploy','status','export','start')][string]$Stage
 )
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
@@ -7,15 +7,16 @@ $env:WRANGLER_SEND_METRICS='false'
 $env:WRANGLER_HIDE_BANNER='true'
 $tools='.cache/bluesky-cf'
 $wr=Join-Path $tools 'node_modules/.bin/wrangler.cmd'
-if (!(Test-Path -LiteralPath $wr)) {
+if (!(Test-Path -LiteralPath $wr) -or !(Test-Path -LiteralPath (Join-Path $tools "node_modules/@napi-rs/keyring/index.js"))) {
     npm install --prefix $tools --no-fund --no-audit --save-exact wrangler@4.176.0 '@napi-rs/keyring@1.3.0'
     if ($LASTEXITCODE) {throw "Install failed"}
 }
 $env:WRANGLER_LOG_PATH=(Resolve-Path -LiteralPath $tools).Path
 $env:npm_config_prefix=(Resolve-Path -LiteralPath $tools).Path
-if ($Stage -eq 'login') {
+if ($Stage -in 'login','start') {
     & $wr login --scopes account:read user:read workers_scripts:write d1:write --use-keyring
-    exit $LASTEXITCODE
+    if ($LASTEXITCODE -or $Stage -eq 'login') {exit $LASTEXITCODE}
+    $Stage='deploy'
 }
 $database='sentiment-72h-107eae7e'
 $dest='research/data/processed/private/cloud'
@@ -34,7 +35,7 @@ function Invoke-StudyWrangler {
 function Write-StudyConfig([string]$id,[string]$file) {
     $settings=[ordered]@{
         name=$database
-        main='../../../../independent/collector.mjs'
+        main='../../../../independent/entry.mjs'
         compatibility_date='2026-06-01'
         workers_dev=$false
         preview_urls=$false
@@ -47,7 +48,7 @@ function Write-StudyConfig([string]$id,[string]$file) {
 if ($Stage -eq 'check') {
     $mock=Join-Path $dest 'dry-run.json'
     Write-StudyConfig '00000000-0000-4000-8000-000000000000' $mock
-    Invoke-StudyWrangler deploy --dry-run --config $mock --outdir .cache/bluesky-cf/build
+    Invoke-StudyWrangler deploy --dry-run --config $mock --outdir (Join-Path (Resolve-Path $tools).Path 'build')
     exit 0
 }
 if ($Stage -eq 'deploy') {
