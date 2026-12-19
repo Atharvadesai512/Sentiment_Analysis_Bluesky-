@@ -1,0 +1,18 @@
+A. Algaba, D. Ardia, K. Bluteau, S. Borms, and K. Boudt, “Econometrics meets sentiment: An overview of methodology and applications,” J. Econ. Surveys, vol. 34, no. 3, pp. 512–547, 2020.|10.1111/joes.12370
+A. Moreo and F. Sebastiani, “Tweet sentiment quantification: An experimental re-evaluation,” PLOS ONE, vol. 17, no. 9, Art. no. e0263449, 2022.|10.1371/journal.pone.0263449
+M. Pellert, H. Metzler, M. Matzenberger, and D. Garcia, “Validating daily social media macroscopes of emotions,” Sci. Rep., vol. 12, Art. no. 11236, 2022.|10.1038/s41598-022-14579-y
+A. Failla and G. Rossetti, “‘I’m in the Bluesky Tonight’: Insights from a year worth of social data,” PLOS ONE, vol. 19, no. 11, Art. no. e0310330, 2024.|10.1371/journal.pone.0310330
+C. J. Hutto and E. Gilbert, “VADER: A parsimonious rule-based model for sentiment analysis of social media text,” in Proc. Int. AAAI Conf. Web Soc. Media, vol. 8, no. 1, 2014, pp. 216–225.|10.1609/icwsm.v8i1.14550
+F. Barbieri, J. Camacho-Collados, L. Espinosa Anke, and L. Neves, “TweetEval: Unified benchmark and comparative evaluation for tweet classification,” in Findings of EMNLP, 2020, pp. 1644–1650.|10.18653/v1/2020.findings-emnlp.148
+Cardiff NLP, “Twitter RoBERTa base sentiment latest,” model card, Hugging Face. Accessed Dec. 19, 2026.|https://huggingface.co/cardiffnlp/twitter-roberta-base-sentiment-latest
+A. Ushio and J. Camacho-Collados, “A systematic analysis on the temporal generalization of language models in social media,” in Proc. WASSA, 2024, pp. 52–62.|10.18653/v1/2024.wassa-1.5
+M. U. Sattar, R. Hasan, S. Palaniappan, S. Mahmood, and H. W. Khan, “Beyond polarity: Forecasting consumer sentiment with aspect- and topic-conditioned time series models,” Information, vol. 16, no. 8, Art. no. 670, 2025.|10.3390/info16080670
+F. Man et al., “Context-aware sentiment forecasting via LLM-based multi-perspective role-playing agents,” in Proc. ACL, 2025, pp. 2687–2703.|10.18653/v1/2025.acl-long.136
+C. Su, P. Cheng, Y. Tian, and Y. Song, “SURGE: An event-centric social media sentiment time series benchmark with interaction structure,” arXiv:2605.21198, preprint, 2026.|10.48550/arXiv.2605.21198
+S. Stan et al., “Causal reconstruction of sentiment signals from sparse news data,” arXiv:2603.23568, preprint, 2026.|10.48550/arXiv.2603.23568
+A. F. Ansari et al., “Chronos-2: From univariate to universal forecasting,” arXiv:2510.15821, preprint, 2025.|10.48550/arXiv.2510.15821
+A. Petralia et al., “Timestral,” arXiv:2610.37585, preprint, 2026.|10.48550/arXiv.2610.37585
+H. Hewamalage, K. Ackermann, and C. Bergmeir, “Forecast evaluation for data scientists: Common pitfalls and best practices,” Data Min. Knowl. Discov., vol. 37, pp. 788–832, 2023.|10.1007/s10618-022-00894-5
+R. J. Hyndman and A. B. Koehler, “Another look at measures of forecast accuracy,” Int. J. Forecast., vol. 22, no. 4, pp. 679–688, 2006.|10.1016/j.ijforecast.2006.03.001
+Bluesky, “app.bsky.feed.searchPosts,” AT Protocol search API specification. Accessed Dec. 19, 2026.|https://docs.bsky.app/docs/api/app-bsky-feed-search-posts
+Qwen Team, “Qwen3.5-0.8B,” model card, Hugging Face, 2026. Accessed Dec. 19, 2026.|https://huggingface.co/Qwen/Qwen3.5-0.8B
