@@ -1,6 +1,6 @@
 # IEEE submission options
 
-Publisher guidance reviewed 16–17 December 2026. All choices are provisional. None guarantees acceptance.
+We rechecked the first two sets of formatting instructions on December 25, 2026. The supplied six-page manuscript uses the IEEE conference class. Each journal below needs a separate format. A short empirical study of forecast evaluation is a better starting point for a workshop than for a claim of general model superiority. All choices are provisional. None guarantees acceptance.
 
 | Venue and scope | Fit for this study | Submission format |
 |---|---|---|
@@ -8,4 +8,4 @@ Publisher guidance reviewed 16–17 December 2026. All choices are provisional. 
 | [IEEE Access](https://ieeeaccess.ieee.org/) publishes multidisciplinary applied work. | A reproducible study of forecast reliability and sampling cost may fit, including a well-supported null result. Check funding before submission. | The [submission guidelines](https://ieeeaccess.ieee.org/authors/submission-guidelines/) require the Access template, single-spaced double columns, matching Word or LaTeX source and PDF. Under 20 pages is recommended. |
 | [IEEE Transactions on Big Data](https://www.computer.org/digital-library/journals/bd/cfp-ieee-transactions-on-big-data) addresses methods and applications for large-scale data. | A weaker fit given the short observation period. The contribution would need to address data processing or coverage at a broader scale. | The linked publisher call describes 12 double-column pages inclusive for regular papers and up to 18 with charges. **The call is historical. Current portal limits remain unverified.** |
 
-Select one venue after reviewing coverage, validation and uncertainty. Before uploading, verify the current templates, charges, anonymization, author consent, AI-assistance disclosure, references, data permissions and institutional requirements. No submission has been made.
+No journal was selected. The evidence comes from a short replay, with no independent validation of Bluesky labels. Before uploading, verify the current templates, charges, anonymization, author consent, AI-assistance disclosure, references, data permissions and institutional requirements. No submission has been made.

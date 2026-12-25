@@ -1,13 +1,25 @@
-# How Sentiment Models and Post Sampling Affect Short-Term Forecasts on Bluesky
+# Bluesky sentiment forecasting
 
-**Interim results · 17 December 2026 UTC**  
-[Manuscript](paper/draft.md) · [Audit](AUDIT.md) · [Decisions](DECISIONS.md) · [Frozen protocol](PROTOCOL.md) · [Reproduction guide](paper/reproducibility.md)
+**Completed 25 December 2026.** [Explore the results](paper/final/Results.html) · [IEEE manuscript](paper/final/Bluesky-IEEE.pdf) · [Dissertation](paper/final/Bluesky-Dissertation.docx) · [Viva](paper/final/Bluesky-Viva.pptx) · [Audit instructions](paper/final/README.md)
 
-## Three-day extension · scheduled, no results yet
+## December 18–20 experiment
 
-The [second amendment](PROTOCOL.md) at 1bd131d replaces the earlier period with 18–20 December 2026 UTC. The [GitHub workflow](https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/actions/workflows/bluesky-72h.yml) can run while the laptop is off. Only the workflow and its embedded public key were published from this update. Encrypted batches stay separate from the code. The [local health report](data/coverage/daily_report.md) reflects imported data and is not a cloud status feed.
+The collector recovered all 432 scheduled responses. Cleaning retained 10,118 topic-post records. Of 405 usable topic-hours, 87 ended a complete 25-hour window. Each topic's first example initialized ridge. News supplied 47 cases, work 29 and game eight. Weather, art and life supplied none. On December 19 there were 49 cases and on December 20 there were 35. Every test window included delayed retrieval.
 
-The six-query extension deliberately keeps the same history, warm-up and evidence thresholds. At most 47 matched hours on two target dates are possible per query, so the original joint test is unavailable. Retain all topics, including failures. Compare each forecaster's paired errors with the sampling-noise simulation, report changes of sign and highlight missing data. Human-label validation stays pending. Follow the [recovery steps](paper/reproducibility.md#cloud-recovery) before analysis.
+Mean absolute error below gives each of the 84 cases equal weight. Compare models within a column. Lower is better. Both historical samples forecast the same twelve-post target.
+
+| Forecaster | VADER 6 | VADER 12 | RoBERTa 6 | RoBERTa 12 |
+|---|---:|---:|---:|---:|
+| Last value | 0.36806 | 0.28373 | 0.26587 | 0.25000 |
+| Ridge | 0.22727 | 0.23398 | 0.17420 | 0.17499 |
+| Chronos-2 | 0.22932 | 0.20748 | 0.17774 | 0.17641 |
+| Timestral | 0.22027 | 0.20489 | 0.17249 | 0.17068 |
+
+Timestral led by case-weighted MAE. Extra inputs helped persistence most proportionally. With equal topic weights, Timestral's RoBERTa MAE rose from 0.19068 to 0.19699. This additional check changes the answer for a typical topic. All four RoBERTa forecasts favored six inputs on December 19 and twelve on December 20. Changes in the topic mix complicate the comparison.
+
+The eight-post target retained 84 cases, the sixteen-post target retained three news cases and the twenty-post threshold or removal of delayed data left none. The noise calculation approximated the improvement for last value on RoBERTa news but overestimated the Timestral gain. The main comparison is descriptive. No query met the inference thresholds. The paper forecasts classifier outputs without independently verifying Bluesky sentiment. No real-time or population claim follows.
+
+[Cases by topic and date](paper/final/by_topic_day.csv) · [All variants](paper/final/coverage_audit.csv) · [Protocol](PROTOCOL.md) · [Reproduction](paper/reproducibility.md)
 
 ## Exploratory weather results
 
@@ -51,14 +63,10 @@ The location of gaps matters. Work and weather differed by one qualifying hour b
 
 ![Five-day pilot](results/figures/exploratory/main/fig4_coverage.png)
 
-## Classifier benchmark and remaining work
+## Classifier benchmark
 
 [Recomputed TweetEval scores](results/tables/exploratory/main/table2.csv) use 12,284 labeled examples. VADER macro F1 is 0.529 and Twitter RoBERTa is 0.724. RoBERTa was fine-tuned on TweetEval. [Per-class metrics](results/tables/exploratory/main/per_class.csv) and [confusion matrices](results/tables/exploratory/main/confusion.csv) include both archived training baselines. Qwen3.5-0.8B produced **0.441 macro F1** (48.56% accuracy, zero invalid answers). It recovered 306 of 5,937 neutral tweets. The frozen 0.529 minimum was missed, so Qwen is excluded from forecasting. The fixed protocol uses VADER and Twitter RoBERTa. This is a finding about this particular zero-shot setup, not a general judgment of all Qwen models.
 
 [CUDA verification](results/gpu_check/manifest.json) confirmed all four neural models on an NVIDIA RTX 5050 Laptop GPU. The [full benchmark](experiments/qwen_benchmark/metrics.json) took 341.02 timed seconds at 36.02 posts/s. The [paired timing comparison](results/device_comparison/summary.json) found median times of 4.045 seconds on CPU and 0.221 seconds on GPU for eight posts. This is an 18.34-fold ratio across 1,332 matched batches. All 10,656 overlapping predictions agreed. The original CPU run was interrupted and used a different PyTorch build. Only CUDA measurements enter the new decision.
 
 [Bluesky agreement](experiments/qwen_benchmark/agreement.csv) on 150 weather and 150 music posts yielded Cohen’s κ of 0.252 for VADER and RoBERTa, 0.261 for VADER and Qwen and 0.237 for RoBERTa and Qwen. [Label counts](experiments/qwen_benchmark/label_counts.csv) show striking differences on weather. Agreement does not establish which model is correct. The archived sample is separate from the planned blinded audit.
-
-The original 21-day protocol at ca9c1f5 was superseded before sampling by the three-day exploratory plan at 1bd131d. The six queries are weather, news, game, work, life and art. No confirmatory hours were used at registration. The coverage checkpoint must be reported before scoring or forecasting. No CEO performance numbers, statistical confirmation, publication guarantee or classifier accuracy claim for Bluesky is warranted.
-
-[Limitations](paper/limitations.md) · [University outline](paper/outline.md) · [IEEE options](paper/venues.md) · [Executive brief status](paper/ceo_brief.md)

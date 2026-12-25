@@ -1,9 +1,22 @@
 # Bluesky sentiment forecasting
 
-**18 December 2026 · Three-day cloud study.** The [hourly collector and recovery runs](https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/actions) share a single inventory. The first scheduled run saved 36 topic-hour responses. Two extra checks per hour cover late starts. The public [collector](https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/actions/workflows/bluesky-72h.yml) passed its [encryption preflight](https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/actions/runs/50041373119). The scheduled dates are December 18–20 UTC. The previous 21-day run was canceled before it started. No new forecast results are available. Six topics × 72 hours = 432 requested topic-hours. Each topic can contribute at most 47 matched forecasts. All conclusions will be exploratory.
+**Completed 25 December 2026.** [Explore the results](research/paper/final/Results.html) · [IEEE manuscript](research/paper/final/Bluesky-IEEE.pdf) · [Dissertation](research/paper/final/Bluesky-Dissertation.docx) · [Viva](research/paper/final/Bluesky-Viva.pptx) · [Audit instructions](research/paper/final/README.md)
 
-[December 21 recovery and completion checklist](research/paper/reproducibility.md#cloud-recovery) · [Three-day design](research/PROTOCOL.md). Keep the private decryption key on the original computer. Local health tables cover only imported snapshots.
+## December 18–20 experiment
 
-The exploratory weather rerun matched all 704 predictions on 44 hours. Doubling historical inputs reduced last-value error by about 26% within both classifier series. For Twitter RoBERTa the Timestral change was small and sensitive to day omission, while ridge error rose slightly. Music supplied no matched windows. These targets are model-generated labels. Human sentiment accuracy and replication remain unresolved.
+The collector recovered all 432 scheduled responses. Cleaning retained 10,118 topic-post records. Of 405 usable topic-hours, 87 ended a complete 25-hour window. Each topic's first example initialized ridge. News supplied 47 cases, work 29 and game eight. Weather, art and life supplied none. On December 19 there were 49 cases and on December 20 there were 35. Every test window included delayed retrieval.
 
-[Full results and open questions](research/README_RESULTS.md) · [Working manuscript](research/paper/draft.md) · [Reproduction and release gates](research/paper/reproducibility.md) · [Decision log](research/DECISIONS.md) · [CEO brief](research/paper/ceo_brief.md)
+Mean absolute error below gives each of the 84 cases equal weight. Compare models within a column. Lower is better. Both historical samples forecast the same twelve-post target.
+
+| Forecaster | VADER 6 | VADER 12 | RoBERTa 6 | RoBERTa 12 |
+|---|---:|---:|---:|---:|
+| Last value | 0.36806 | 0.28373 | 0.26587 | 0.25000 |
+| Ridge | 0.22727 | 0.23398 | 0.17420 | 0.17499 |
+| Chronos-2 | 0.22932 | 0.20748 | 0.17774 | 0.17641 |
+| Timestral | 0.22027 | 0.20489 | 0.17249 | 0.17068 |
+
+Timestral led by case-weighted MAE. Extra inputs helped persistence most proportionally. With equal topic weights, Timestral's RoBERTa MAE rose from 0.19068 to 0.19699. This additional check changes the answer for a typical topic. All four RoBERTa forecasts favored six inputs on December 19 and twelve on December 20. Changes in the topic mix complicate the comparison.
+
+The eight-post target retained 84 cases, the sixteen-post target retained three news cases and the twenty-post threshold or removal of delayed data left none. The noise calculation approximated the improvement for last value on RoBERTa news but overestimated the Timestral gain. The main comparison is descriptive. No query met the inference thresholds. The paper forecasts classifier outputs without independently verifying Bluesky sentiment. No real-time or population claim follows.
+
+[Cases by topic and date](research/paper/final/by_topic_day.csv) · [All variants](research/paper/final/coverage_audit.csv) · [Protocol](research/PROTOCOL.md) · [Reproduction](research/paper/reproducibility.md)

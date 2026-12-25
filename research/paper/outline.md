@@ -1,17 +1,13 @@
-# Manuscript and dissertation map
+# Dissertation and paper guide
 
-## Manuscript order
+The [completed manuscript](final/Bluesky-Dissertation.docx) and [conference paper](final/Bluesky-IEEE.pdf) share one source. The paper separates development observations, feasibility checks and the later evaluation.
 
-1. Abstract. Identify the fixed target, number of observed UTC dates, excluded music windows and exploratory status.
-2. Introduction. Motivate a fixed outcome at two collection budgets. State the paired estimand and the reason the original Timestral hypothesis cannot be tested.
-3. Related work. Distinguish sentiment measurement, sparse reconstruction, event prediction and the present nested comparison.
-4. Data and sampling. Define the returned minute, language filter, historical differences, duplicate accounting and pilot.
-5. Methods. Define labels, historical hash and prospective time ordering, shared outcome, complete histories, rolling training and multiplicity families.
-6. Experiments. Present TweetEval, pending independent annotation, historical comparison and later replication separately.
-7. Results. Show every cell and missing day, provisional coverage, final eligibility, descriptive differences, unavailable inference and reversals.
-8. Discussion. Compare gains with persistence and the unit-response noise simulation. Discuss the normalized contrast, short time span, backfills and sensitivity to individual dates.
-9. Limitations. Address generalizability, platform changes and model-generated targets.
-10. Conclusion and bibliography. State the bounded finding and link to a reproducible record.
+1. The introduction asks whether extra historical labels help against the same future posts.
+2. The literature review connects quantification, social sentiment forecasts and time-series evaluation to the gap in controlling the target and reporting coverage.
+3. The methods specify two nested budgets, the shared outcome, early training, time alignment, exclusion rules and noise simulation.
+4. Results distinguish the archived weather observations from the later game, news and work comparisons. Tables 4.6–4.8 explain coverage, error and topic weight sensitivity.
+5. Limitations address delays, date overlap, classifier validity and incomplete topics. No confirmatory analysis was possible.
+6. The conclusion separates the ranking of models from the return on processing more labels.
 
 ## Mithibai M.Sc. Data Science and AI
 

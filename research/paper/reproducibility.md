@@ -14,7 +14,7 @@ make verify
 make test
 ~~~
 
-On this machine, a portable [GNU Make build](https://packages.msys2.org/packages/mingw-w64-x86_64-make) in the ignored cache was used for command checks. It is separate from the study dependencies. The existing Windows installation can run the same stages with the PowerShell launcher, which adds the local package caches. Use STUDY_PYTHON for a custom interpreter or run python -m research.run STAGE in an activated standalone environment. A clean source export passed the tests and exercised the collection gates using existing installed dependencies and the canonical repository's history. No fresh dependency installation or real prospective inference was tested.
+On December 25 a clean local checkout at fb51405 ran GNU Make 4.4.1 using the original installed environment, private snapshots, verified coverage receipt and cached weights. The command was `make verify test collect health score forecast analyze report`. The closed collection and health stages made no new requests. All 30 tests passed. A new score cache was built. All 2,736 predictions matched the first run exactly across the main and sensitivity conditions. This verifies the current machine and installed dependencies. A fresh dependency installation and collection from the live API have not been tested. The Windows launcher also supports individual stages using `./research/launch.ps1 STAGE`.
 
 The pilot, benchmark and original reproduction are archived. Their rerun targets are disabled to preserve evidence. GPU benchmark timing includes tokenization, transfers, model inference and synchronization. It excludes startup, warm-up and SQLite writes. The interrupted CPU trial and the independently timed saved baselines do not yield a controlled speed comparison.
 
@@ -33,58 +33,14 @@ Use official Hugging Face snapshots at these exact revisions. The study uses no 
 
 Qwen weights SHA-256 is 04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696. The frozen prompt file is under classifiers/prompts. The earlier 300-post comparison is separate from the new human validation study.
 
-## Cloud recovery
+## Completed cloud recovery
 
-The [public GitHub workflow](https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/actions/workflows/bluesky-72h.yml) at a43773816ad86eef3c9faa870a1d1ba2d8b99df6 runs independently of the laptop. The [preflight](https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/actions/runs/50041373119) checked encryption and artifact inventory without querying posts. GitHub documents [free standard runners for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions) and [possible delays or dropped schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). No paid services or billing changes were requested.
+The encrypted bundle from [run 50736427767](https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/actions/runs/50736427767) passed SHA-256 verification. Artifact 17410541562 supplied 432 responses, 11 failed attempts and no missing slots. No extra collection is needed. See [the decision log](../DECISIONS.md) for the receipt and [the aggregate audit](final/README.md) for offline reproduction.
 
-| India time | Expected milestone |
-|---|---|
-| December 18, 05:41 | First scheduled pass over the 00:00 UTC minute. |
-| December 21, 04:41 | Last regular pass over December 20 at 23:00 UTC. |
-| December 21, 05:47, 08:47 and 11:47 | Retry missing slots and bundle the encrypted batches. No new target dates. |
-| December 21 afternoon | Restore on the original computer, verify coverage and report Checkpoint D. |
-| December 22–23 | After D, run scoring, forecasts, diagnostics and figures. |
-| December 24–26 | Review changes by topic, write up the short study and check the final paper. Keep human validation pending unless independent ratings have returned. |
-
-On December 18 the first run started at 10:43 IST and covered the first six hours. The [automatic recovery workflow](https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/actions/workflows/bluesky-recovery.yml) adds checks at minutes 31 and 51 UTC to the original minute 11. Both read the same encrypted batch inventory. The backup can package a complete set once the final slot is due. Additional checks at 37 minutes past each UTC hour on December 21 stop before noon UTC. They can retry missing requests from the original three dates only. Inspect both workflows under [Actions](https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/actions). Count unique topic-hours across artifacts. Do not add cumulative totals or interpret a green check as evidence that each response contains usable data.
-
-Schedule times are approximate. Each cloud pass checks prior artifact names and retries due slots without successful responses. The workflow calendar syntax has no year field. A UTC date guard prevents future collection outside this study. The UTC guard prevents new queries beyond the approved recovery period in both workflows. The reminder is device-only and needs the device online to run. The cloud collector does not depend on it.
-
-1. Sign into GitHub and check successful runs of both workflows on December 21. Select the final artifact beginning with bsky72-final-, prioritizing the highest successful response count, ideally 432. A response can still be partial or contain too few usable posts. Save the encrypted zip in research/data/processed/private/cloud as final.zip. Keep the locally generated recipient.pem file in that directory. Never send it, commit it or replace it. Download promptly within the requested 12-day retention period.
-2. Run these commands from the original repository. The local checks require full Git history including the second amendment 1bd131d. The bundle is authenticated and decrypted locally. Imported plaintext and the private key stay outside Git.
-
-~~~powershell
-.\research\launch.ps1 verify
-.\research\launch.ps1 restore -Bundle .\research\data\processed\private\cloud\final.zip
-.\research\launch.ps1 health
-~~~
-
-If the bundled export is absent, import individual batch zips with the same restore command. Reimporting identical snapshots is safe. Use only files from the two approved workflows. After import, if requests remain missing, use the single-pass collect stage to retry just those slots, preserving all backfill flags. No new dates are requested. The local coverage report only reflects imported or locally retrieved hours.
-
-3. After December 20 UTC, run the checkpoint stage. It refuses unattempted slots, a premature close or conflicting snapshots. Report coverage.csv, daily.csv and daily_report.md under research/data/coverage, including each term, exclusions, backfills, reuse and the reason no topic can be confirmatory. **Stop until Checkpoint D is delivered.**
-4. After actual delivery, append a dated line to research/DECISIONS.md ending with the exact words “Checkpoint D reported” followed by one space and the lowercase SHA-256 of checkpoint_D.json printed by the checkpoint stage. Commit the receipt. The gate rechecks the locked raw and coverage hashes. Run the following only after release.
-
-~~~powershell
-.\research\launch.ps1 score
-.\research\launch.ps1 validate
-.\research\launch.ps1 forecast
-.\research\launch.ps1 analyze
-.\research\launch.ps1 report
-~~~
-
-Repeat validate only when returning labels or adjudications. Keep the two independently shuffled sheets and their key private in research/data/processed/private/validation. Human labels do not train the forecasts. RoBERTa, Timestral and original Chronos-2 require CUDA. VADER, ridge, last value and statistics run on CPU. See the [annotation guide](annotation_guidelines.md).
+The study was frozen at 1bd131d84f0256dfbc3321f0b1ebf12008bc6603. The application verified the receipt and snapshot hashes before scoring. CUDA ran Twitter RoBERTa, Chronos-2 and Timestral. The CPU ran VADER, ridge, persistence and reporting. We used seed 42. The original checked-out revision for inference was 2e118808d8930db5c3b44fc9f15f3a1597298c5a. The output manifests include file hashes and versions.
 
 ## Reading the results
 
-| Location under research | Contents |
-|---|---|
-| experiments/shared_target_short_exploratory | One folder per run. Predictions, errors, window IDs, inclusion reasons, backfill flags and counts. The posts column is the arm, method is the forecaster, actual is the fixed model-generated target, ae and se are absolute and squared error. |
-| results/tables/short_exploratory/main | topic_status lists all six terms. primary records that inference is unavailable. Tables 1–4 report coverage, the independent TweetEval benchmark, model errors and paired changes. Read split_half and noise_comparison with the uncertainty diagnostics. |
-| results/tables/sensitivity | strict20, target8, target16 and no_backfill. Interpret only as checks of robustness. |
-| results/figures | Separate short-study and sensitivity diagrams, daily changes, normalized MAE and coverage heatmaps. |
-| results/tables/validation | Allocation, agreement, classifier metrics and confusion matrices when human labels are available. |
-| results/tables/exploratory | Archived weather and pilot analyses. These observations cannot contribute to the prospective test. |
+Start with [the dashboard](final/Results.html) and [case-weighted scorecard](final/scorecard.csv). The forecast archive contains only aggregates and model outputs. Table 3 in the main results folder lists the 48 model and input settings by topic. Table 4 gives the paired contrasts. Empty inferential fields mean the protocol thresholds failed. Zero rows for strict20 and no_backfill mean that neither variant had any qualifying cases. [The replay audit](final/verify_extension.py) checks each variant from its manifest, calendar and predictions. A fresh download of search results cannot recreate the frozen collection.
 
-At Checkpoint F report every eligible and excluded topic, why inference was unavailable, forecaster-specific changes, comparisons with the noise proxy and contradictions of the original pattern. Report negligible differences or reversals explicitly. Do not infer equivalence or human accuracy.
-
-New result directories receive checksum manifests with Git commit, configuration hash, seed, versions, UTC timestamp and target caveat. Derived CSVs include provenance columns. PNGs contain metadata. Blinded sheets use a private sidecar so annotators see only ID, text and label. Keep local text private and apply the [release rules](data_governance.md).
+Never commit the local private key, post text, labels database or raw snapshots. Running the full pipeline requires those protected inputs, the Git history and cached weights. The extracted report can verify forecast errors without these dependencies.

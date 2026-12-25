@@ -1,0 +1,291 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb,graphicx,booktabs,url}
+% Use TeX Gyre Termes under XeLaTeX. Standard IEEEtran defaults apply under pdfLaTeX.
+\ifdefined\XeTeXversion
+\usepackage{fontspec}
+\setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]
+\fi
+\urlstyle{same}
+\emergencystretch=1.5em
+\begin{document}
+\title{Does Doubling the Input Sample Improve Hourly Sentiment Forecasts on Bluesky?}
+\author{\IEEEauthorblockN{Anonymous manuscript for review}}
+\maketitle
+\begin{abstract}Does classifying more posts each hour improve a forecast of the same future sentiment score? We compare six and twelve posts per historical hour against a common twelve-post outcome. We evaluate persistence, ridge regression, Chronos-2 and Timestral with VADER and Twitter RoBERTa labels. An archived weather series supplied 44 matched hours. In a separate three-day Bluesky study, 405 of 432 topic-hours met the post threshold, yet only news, work and game supported complete forecasts. Across their 84 test cases, Timestral had the lowest mean absolute error at both budgets for each classifier. Doubling the inputs reduced its error by 6.99\% for VADER and 1.05\% for RoBERTa. The small RoBERTa gain reversed when we weighted the three topics equally. Persistence gained the most proportionally, while ridge error increased for both classifiers. Every test window contained delayed observations. The findings describe a replay of classifier scores on two target dates. They establish neither live performance nor the accuracy of human sentiment measurement.\end{abstract}
+\begin{IEEEkeywords}sentiment analysis, sampling, time series forecasting, Bluesky, forecast evaluation\end{IEEEkeywords}
+\section{Introduction}
+A monitoring team can afford to classify six posts from a search result each hour. Would classifying twelve improve its next forecast? A comparison of two independently constructed time series cannot answer that question cleanly. Once the larger sample also defines the outcome, a difference in error can arise even if the additional history contains little useful information.
+
+Consider a minute with six neutral posts followed by six positive ones. A forecast of zero is exact against the first six labels and has absolute error 0.5 against all twelve. The prediction has stayed fixed. Only the choice of outcome changed. Aggregation is a modeling decision~\cite{r1}, and the evaluation must specify which part of that decision varies.
+
+We compare two forecasts of exactly the same next-hour quantity. One uses six labels in each past hour and the other uses twelve. We match the dates, posts used in the outcome, classifier and forecaster. This comparison measures the benefit of processing additional historical posts when sufficient material is available. It does not measure the effect of buying twice as many API requests.
+
+\subsection{Research questions}
+RQ1. How does doubling the number of historical labels change one-hour-ahead absolute error when the outcome and evaluation hours remain fixed?
+
+RQ2. Does the direction or magnitude of this change persist across two sentiment classifiers, four forecasting methods and alternative weightings of the evaluation dates?
+
+RQ3. How much usable forecast coverage remains after imposing a complete history, and which topics contribute no comparisons?
+
+\section{Literature Review and Research Gap}
+\subsection{From individual labels to an aggregate}
+Algaba et al.~\cite{r1} distinguish choices about the documents, weights and time units that define a sentiment indicator. Moreo and Sebastiani~\cite{r2} study quantification, where the goal is to estimate class prevalence in a collection. In our three-class encoding, the mean equals the predicted positive fraction minus the predicted negative fraction. Two collections with very different degrees of disagreement can have the same mean. A lower forecast error on that mean cannot establish better classification of individual posts.
+
+Pellert et al.~\cite{r3} compared daily online indicators with survey responses, giving their aggregate an external criterion. Failla and Rossetti~\cite{r4} documented a large Bluesky corpus with interaction histories. A first-minute keyword search has a different sampling frame from either study. Our unit is the returned topic-minute, and our outcome is the score that a specified classifier assigns to its selected posts. The design supports no estimate of population opinion.
+
+\subsection{Classifier choice and transfer}
+VADER applies lexical and contextual rules designed for social media~\cite{r5}. TweetEval supplies a common labeled benchmark~\cite{r6} and is also the fine-tuning setting of the Twitter RoBERTa checkpoint used here~\cite{r7}. That overlap makes its benchmark score relevant to its intended task but limits its value as evidence of transfer. Ushio and Camacho-Collados~\cite{r8} found task-dependent effects of temporal shift, with no significant deterioration for sentiment in their setting. Transfer to Bluesky remains an empirical question because platform and time both change.
+
+\subsection{What earlier forecasting studies vary}
+Sattar et al.~\cite{r9} use aspect and topic information as external predictors of consumer sentiment. Man et al.~\cite{r10} model responses to unfolding events through role-playing agents at individual and aggregate levels. These approaches enrich the information available to a model. They motivate a complementary resource question. How much can a forecaster gain simply by classifying more observations of the same kind?
+
+The SURGE preprint~\cite{r11} constructs event-centered series and reports that local persistence is difficult to surpass under absolute error. We therefore evaluate last value at both input sizes. Stan et al.~\cite{r12} examine reconstruction under sparse, redundant news observations. Reconstruction can improve continuity, but it introduces another estimator into the history. We instead keep missing clock hours visible and quantify the loss of comparisons.
+
+\subsection{Forecast models and evaluation}
+Chronos-2~\cite{r13} supports covariate-informed forecasting. Timestral~\cite{r14} provides a second pretrained forecasting family. We evaluate frozen versions against a locally fitted linear model and persistence. The four configurations differ in training, inputs and inductive assumptions. The comparison concerns the configurations as deployed. It cannot isolate the effect of model size.
+
+Hewamalage et al.~\cite{r15} describe how temporal leakage, weak baselines and unsuitable test designs distort comparisons. Hyndman and Koehler~\cite{r16} discuss the dependence of accuracy measures on scale. We use rolling origins, compare errors within a classifier and report a same-budget baseline. A relative reduction is computed from aggregate errors because individual signed sentiment targets can equal zero.
+
+\subsection{Specific gap and testable contribution}
+The reviewed work leaves a narrow design question open. In a sparse hourly search stream, does adding six more labels to each historical observation improve a forecast of the same future posts, and does the conclusion depend on how sentiment is measured? An informative comparison needs three controls together. Target posts must match, forecast hours must match, and low-volume failures must remain visible. We implement these controls and separate the change in error from the number of hours on which it can be measured.
+
+\section{Research Methodology}
+\subsection{Design and sampling frame}
+We use two forecast periods and an intervening coverage pilot. We examined the earlier period during development. We fixed the later queries, model settings and eligibility rules before collecting the second sample. We report these periods separately because the ranking rule and training histories differ. Both comparisons are exploratory.
+
+The historical evaluation spans 90 hourly samples per term from 15:00 UTC on December 3 to just before 09:00 UTC on December 7, 2026. Earlier observations provide training histories. The collector queried the first minute of each UTC hour for weather and music using an English filter. It retained distinct post identifiers by topic, assigned posts by creation time and removed texts shorter than ten characters after trimming. The archive lacks the original language and explicit repost fields. Historical posts within each hour were ordered by a deterministic hash of the post identifier.
+
+\subsection{Collection and quality control for the extension}
+The extension covers December 18--20, 2026 UTC. The queries are weather, news, game, work, life and art. Six terms over 72 hours define 432 planned topic-hours. Each request to Bluesky search~\cite{r17} specifies English, latest order, a limit of 100 and a one-minute interval beginning on the hour. The first request becomes due five minutes later. The collector encrypts responses and retries missing slots. Retrieval at least 60 minutes after the start of a sampled hour marks a delayed response. We retain the first successful snapshot and record its retrieval time.
+
+We recheck creation times, allow English regional tags, retain missing language metadata as unknown and exclude explicit reposts, malformed items and texts shorter than ten trimmed characters. We remove repeated identifiers within a topic and identical trimmed texts within a minute. A missing required score invalidates the matched hour. The new ordering uses ascending creation time with identifier tie-breaking. This change from hash order can favor early posts, so we report the two periods separately.
+
+\subsection{Sentiment measurement}
+Each post receives a label of $-$1, 0 or +1. VADER maps compound scores at or below $-$0.05 to negative and at or above 0.05 to positive. Twitter RoBERTa uses the highest-scoring class with a 128-token limit. We compare classifiers on 12,284 human-labeled TweetEval test items. Accuracy is the fraction correctly labeled. Macro F1 is the unweighted mean of the three class F1 scores. We also report the saved logistic regression and bidirectional long short-term memory (BiLSTM) baselines.
+
+A zero-shot Qwen3.5-0.8B candidate~\cite{r18} had to meet both macro F1 of 0.529 and throughput of one post per second. It chose among three constrained single-token answers. This benchmark informed model selection and cannot serve as an independent final test of the selected pipeline. We use no manual labels for the new Bluesky posts.
+
+\subsection{Nested inputs and the common target}
+Let z(c,t,r) be the label from classifier c at hour t and rank r within a topic. Define the hourly score for budget k as the mean of the first k labels. The main target uses twelve posts in that hour. All sentiment inputs come from the preceding 24 hours.
+
+\begin{equation}s_{c,t,k}=\frac{1}{k}\sum_{r=1}^{k}z_{c,t,r},\quad y_{c,t}=s_{c,t,12}.\end{equation}
+Each six-post set is a subset of its twelve-post counterpart. For each target, a complete response with at least twelve retained posts is required at every hour from t$-$24 through t. The target volume is used only for determining eligibility. Neither the target count nor a future sentiment label enters the prediction. Both budgets therefore face the same evaluation hours. This condition restricts the estimate to hours in which both budgets are feasible.
+
+\subsection{Forecasting procedures}
+Persistence copies the last score for the corresponding budget. Ridge regression uses lags 1, 2, 3, 6, 12 and 24 and trailing means over three and six hours. At each origin we standardize features using earlier complete training examples only, fit separate regressions to the common twelve-post outcome, leave the intercept unpenalized and clip predictions to the interval [$-$1, 1].
+
+\begin{equation}\min_{b,w}\sum_{i\in T}(y_i-b-w^\top x_i)^2 +10\lVert w\rVert_2^2,\end{equation}
+Here b is the intercept, w the coefficient vector, x the standardized feature vector and T the set of earlier eligible origins. The penalty is 10. For the new period only, training starts within the study and the first complete example initializes ridge. We remove that example from every method's evaluation. At most 47 comparisons remain per topic.
+
+Chronos-2 and Timestral-28M receive the 24 scores and the corresponding cleaned post counts as past covariates. These counts are identical across budgets. Both return one-step medians without task-specific fine-tuning. We disable cross-series learning in Chronos-2 and nonnegative clipping in Timestral. A comparison against ridge or persistence also changes access to historical counts, which limits architectural interpretations.
+
+\subsection{Paired outcomes and uncertainty}
+For a fixed topic, classifier and model, let e(k,t) denote the absolute error at budget k. We report mean absolute error (MAE), root mean squared error (RMSE) and the mean paired error reduction over N matched target hours.
+
+\begin{equation}d_t=e_{6,t}-e_{12,t},\qquad\Delta=N^{-1}\sum_{t=1}^{N}d_t.\end{equation}
+Positive values favor twelve posts. The relative reduction is 100 times the paired reduction divided by six-post MAE when that denominator is positive. We report error relative to persistence at the same budget and inspect the standard deviation of each target before interpreting differences across classifiers.
+
+As a post hoc check on the archive, we also average the four daily mean differences with equal weights, omit each date in turn and count wins, ties and losses using an absolute tolerance of 10$^{-12}$. Omitting a date removes its evaluation errors without refitting the models. Consecutive origins share observations. We treat the dates as descriptive groups and report no significance tests.
+
+For the extension we summarize each topic and then give each eligible topic-hour equal weight. A post hoc check assigns each contributing topic one third of the weight. A second summary groups cases by UTC date. We also rebuilt the rolling histories and ridge fits under four planned changes, one at a time. These required twenty posts throughout, used a common eight-post outcome at the original threshold, used a sixteen-post outcome at a threshold of sixteen, or removed delayed slots.
+
+We compared the two disjoint six-post halves of each target. To examine sampling noise, we drew 1,000 nested samples of six and twelve with replacement from all retained labels in the previous hour, using seed 42. For each draw we added the deviation from that hour's full mean to the fixed twelve-input forecast. We compared the resulting mean absolute error reduction with the observed reduction. This diagnostic assumes a unit response to the most recent hour and cannot represent the full model dynamics.
+
+\section{Results and Discussion}
+\subsection{Classification and agreement}
+Twitter RoBERTa attained macro F1 of 0.724 on TweetEval. Qwen processed 36.02 posts per second but achieved macro F1 of 0.441, below the required 0.529. It correctly identified only 306 of 5,937 neutral tweets. We excluded it from forecasting under the specified rule. This result applies to the tested prompt and checkpoint.
+
+On a separate archived sample of 300 Bluesky posts, balanced between weather and music, Cohen's kappa between VADER and RoBERTa was 0.252. Among the 150 weather posts, RoBERTa labeled 140 neutral and VADER labeled 41 neutral. This disagreement affects the constructed series. Without human reference labels on these posts, agreement cannot tell us which classifier was correct.
+
+\subsection{How coverage limits the comparison}
+In the archived test period, weather supplied 89 hours with sufficient posts and 44 matched forecast hours. Music supplied 62 sufficient hours but no matched forecast. The absence of a music estimate is a coverage result. The historical model comparison therefore concerns weather only.
+
+The December 11--15 pilot screened twelve terms, retaining the six with at least 84 of 120 qualifying hours. We examined all three overlapping 72-hour slices beginning at midnight, restarting the history in each. The pilot provides a separate check on this selection effect. Weather met the threshold in 68 of 72 hours in each of the first two three-day periods. After reserving one training example, the first period supported zero comparisons and the next supported sixteen. Thus even identical hourly availability can lead to different forecast coverage. News supported all 47 potential comparisons in each period. Table I reports the full comparison. Fig. 1 shows the placement of the gaps.
+
+\begin{table}[!ht]
+\centering\caption{Potential comparisons per overlapping pilot period in December 2026}
+\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+Topic & Dec 11--13 & Dec 12--14 & Dec 13--15\\\midrule
+News & 47 & 47 & 47\\
+Game & 43 & 47 & 47\\
+Work & 30 & 6 & 0\\
+Weather & 0 & 16 & 16\\
+Life & 0 & 0 & 0\\
+Art & 0 & 0 & 0\\
+\bottomrule\end{tabular*}
+\par\smallskip\raggedright Each period allows at most 47 comparisons after initialization. Overlapping slices reuse pilot records.
+\end{table}
+\begin{figure}[!ht]\centering
+\includegraphics[width=\columnwidth]{coverage.png}
+\caption{Weather in the pilot. Each upper strip shows 72 hours in order. The lower marks show complete windows. The first initializes ridge.}
+\end{figure}
+\subsection{Effect of doubling historical inputs}
+The archive contains 704 prediction records. They represent 44 common hours, two classifiers, four forecasters and two sampling budgets. We verified the recorded outcomes matched across methods and budgets within each hour and classifier. Recomputing all sixteen MAEs from these records reproduced the archived summaries within a tolerance of 10$^{-12}$.
+
+\begin{table}[!ht]
+\centering\caption{Weather MAE on the same 44 hours per comparison}
+\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrrr@{}}\toprule
+Classifier & Model & Six & Twelve & Gain (\%) & W/T/L\\\midrule
+VADER & Timestral & 0.18946 & 0.16732 & 11.69 & 26/0/18\\
+VADER & Chronos-2 & 0.19192 & 0.16861 & 12.15 & 27/0/17\\
+VADER & Ridge & 0.19356 & 0.18121 & 6.38 & 25/0/19\\
+VADER & Last value & 0.27841 & 0.20644 & 25.85 & 23/7/14\\
+RoBERTa & Timestral & 0.05680 & 0.05631 & 0.87 & 23/0/21\\
+RoBERTa & Chronos-2 & 0.06009 & 0.06008 & 0.01 & 21/0/23\\
+RoBERTa & Ridge & 0.06052 & 0.06057 & $-$0.07 & 21/0/23\\
+RoBERTa & Last value & 0.10795 & 0.07955 & 26.32 & 17/21/6\\
+\bottomrule\end{tabular*}
+\par\smallskip\raggedright Gain is the percentage reduction from six-post MAE using unrounded values. W/T/L counts hours when twelve posts won, tied or lost.
+\end{table}
+Table II reports both budgets for all four models. Timestral had the lowest observed MAE for each classifier at both budgets. Persistence benefited most in relative terms. Its error fell by 25.85\% for VADER and 26.32\% for RoBERTa. The corresponding Timestral reductions were 11.69\% and 0.87\%. With twelve inputs, VADER MAE differed by only 0.00129 between Timestral and Chronos-2. Four dates cannot establish a reliable ranking between them.
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=\columnwidth]{daily.png}
+\caption{Weather error reduction by date and model. Each cell shows the mean of six-post error minus twelve-post error in thousandths. Color intensity saturates at 70.}
+\end{figure}
+The change for persistence under RoBERTa illustrates why mean error and frequency of improvement should be reported together. Twelve posts reduced error in 17 hours, tied in 21 and increased error in six. The 26.32\% reduction in mean error therefore coexisted with no change in nearly half of the hours. Chronos-2 improved in only 21 of 44 RoBERTa hours. Its average reduction was about 0.000006 score units.
+
+\subsection{Sensitivity to date weighting}
+Fig. 2 shows the daily pattern. December 4, 5, 6 and 7 contributed 12, 4, 19 and 9 matched hours, respectively. December 6 accounted for 43\% of the observations. Timestral's error increased that day under both classifiers. Giving each date equal weight raised its VADER reduction from 0.02214 to 0.03777 score units. For RoBERTa, the corresponding values were 0.00049 and 0.00272.
+
+\begin{table}[!ht]
+\centering\caption{Paired MAE reduction by weighting and date omission}
+\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrrr@{}}\toprule
+Classifier & Model & Hourly & Daily & Min. & Max.\\\midrule
+VADER & Timestral & 0.02214 & 0.03777 & 0.00827 & 0.04203\\
+VADER & Chronos-2 & 0.02331 & 0.01840 & 0.00569 & 0.02975\\
+VADER & Ridge & 0.01234 & 0.02009 & 0.00734 & 0.01867\\
+VADER & Last value & 0.07197 & 0.07514 & 0.05238 & 0.09000\\
+RoBERTa & Timestral & 0.00049 & 0.00272 & $-$0.00091 & 0.00190\\
+RoBERTa & Chronos-2 & 0.00001 & 0.00108 & $-$0.00067 & 0.00115\\
+RoBERTa & Ridge & $-$0.00004 & 0.00083 & $-$0.00075 & 0.00069\\
+RoBERTa & Last value & 0.02841 & 0.04374 & 0.02083 & 0.03667\\
+\bottomrule\end{tabular*}
+\par\smallskip\raggedright Hourly gives each target equal weight. Daily gives each date equal weight. Min. and max. omit one date at a time. Positive values favor twelve posts.
+\end{table}
+Table III compares weighting and omission checks. Removing a single date changed the sign of the RoBERTa effect for each learned model across the four omissions. All four VADER ranges remained positive. In particular, Timestral's VADER reductions ranged from 0.00827 to 0.04203. Its RoBERTa reductions ranged from $-$0.00091 to 0.00190. These ranges describe the observed dates only. They are not confidence intervals.
+
+\subsection{Sensitivity to the error measure}
+Table IV shows the effect of changing the loss. RMSE gives more weight to large errors. With six VADER inputs, ridge achieved the lowest RMSE (0.23221), ahead of Chronos-2 (0.23688) and Timestral (0.23835). The MAE ordering among these methods was the reverse. With twelve VADER inputs, Timestral and Chronos-2 differed by just 0.00026 in RMSE. Under RoBERTa, ridge MAE rose slightly while RMSE fell from 0.09586 to 0.09209. These choices matter when unusually large misses cost more than small deviations.
+
+\begin{table}[!ht]
+\centering\caption{Weather RMSE and MAE relative to persistence}
+\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrrr@{}}\toprule
+Classifier & Model & RMSE 6 & RMSE 12 & Ratio 6 & Ratio 12\\\midrule
+VADER & Timestral & 0.23835 & 0.21653 & 0.681 & 0.811\\
+VADER & Chronos-2 & 0.23688 & 0.21679 & 0.689 & 0.817\\
+VADER & Ridge & 0.23221 & 0.22752 & 0.695 & 0.878\\
+VADER & Last value & 0.37584 & 0.28785 & 1.000 & 1.000\\
+RoBERTa & Timestral & 0.09094 & 0.08771 & 0.526 & 0.708\\
+RoBERTa & Chronos-2 & 0.09348 & 0.09280 & 0.557 & 0.755\\
+RoBERTa & Ridge & 0.09586 & 0.09209 & 0.561 & 0.761\\
+RoBERTa & Last value & 0.16235 & 0.14213 & 1.000 & 1.000\\
+\bottomrule\end{tabular*}
+\par\smallskip\raggedright Each ratio divides model MAE by persistence MAE for the same classifier and input budget. Values below one favor the model.
+\end{table}
+\subsection{Interpretation for a monitoring system}
+Persistence passes variation in the latest estimate directly into the next prediction. Averaging additional posts could reduce that variation. Models that combine several time points may depend less on the last observation. We cannot separate smoothing, changes in sample composition and learned dynamics from the archived comparison alone.
+
+The VADER and RoBERTa target variances were 0.05187 and 0.00806, respectively. A concentrated series gives less room for absolute error. For RoBERTa, Timestral's MAE as a fraction of persistence MAE rose from 0.526 to 0.708 when the budget doubled. Its own error fell slightly while persistence improved substantially. A decision about spending more on classification should therefore compare models at the intended budget.
+
+\subsection{Three-day extension and coverage}
+Table V gives the coverage by topic. We recovered all 432 topic-hours after 11 unsuccessful attempts that the collector retried. Of 10,443 returned rows, we excluded 162 outside the target minute, 59 short texts and 104 duplicate texts. This left 10,118 topic-post records. No response was partial. Twenty-seven hours contained fewer than twelve posts. Of 405 qualifying hours, only 87 ended a complete 25-hour window. Reserving the first such window for each contributing topic left 84 cases.
+
+\begin{table}[!ht]
+\centering\caption{Coverage by topic in the three-day extension}
+\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Query & Usable & Valid & Cases & Dec 19 & Dec 20\\\midrule
+News & 72 & 48 & 47 & 23 & 24\\
+Work & 71 & 30 & 29 & 23 & 6\\
+Game & 70 & 9 & 8 & 3 & 5\\
+Weather & 68 & 0 & 0 & 0 & 0\\
+Life & 63 & 0 & 0 & 0 & 0\\
+Art & 61 & 0 & 0 & 0 & 0\\
+\bottomrule\end{tabular*}
+\par\smallskip\raggedright Usable counts hours out of 72. Valid counts complete windows before initialization. The last two columns split the test cases by UTC date.
+\end{table}
+News supplied 47 cases, work 29 and game eight. Weather, life and art supplied none. The 1,344 prediction rows are repeated evaluations of the same 84 cases. We independently reconstructed the calendar and checked that all sixteen predictions per case used the same target within each classifier. Of the 432 snapshots, 288 arrived at least an hour late. All 84 cases contained at least one such snapshot in their history or target.
+
+\subsection{Forecast errors in the later period}
+Table VI summarizes the later period. Timestral had the lowest case-weighted MAE for each classifier at both budgets. Persistence showed the largest relative reduction. Ridge error increased under both classifiers. With twelve RoBERTa inputs, ridge had the lowest RMSE (0.21357), followed by Timestral (0.21823). The small MAE advantage for Timestral therefore depends on the loss function.
+
+\begin{table}[!ht]
+\centering\caption{MAE for 84 matched topic-hours in the extension}
+\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrrr@{}}\toprule
+Classifier & Model & Six & Twelve & Gain (\%) & W/T/L\\\midrule
+VADER & Last value & 0.36806 & 0.28373 & 22.91 & 46/12/26\\
+VADER & Ridge & 0.22727 & 0.23398 & $-$2.95 & 43/3/38\\
+VADER & Chronos-2 & 0.22932 & 0.20748 & 9.52 & 49/0/35\\
+VADER & Timestral & 0.22027 & 0.20489 & 6.99 & 53/0/31\\
+RoBERTa & Last value & 0.26587 & 0.25000 & 5.97 & 38/18/28\\
+RoBERTa & Ridge & 0.17420 & 0.17499 & $-$0.45 & 35/3/46\\
+RoBERTa & Chronos-2 & 0.17774 & 0.17641 & 0.75 & 40/0/44\\
+RoBERTa & Timestral & 0.17249 & 0.17068 & 1.05 & 44/0/40\\
+\bottomrule\end{tabular*}
+\par\smallskip\raggedright Each case has equal weight. A positive gain favors twelve. W/T/L counts lower, equal and higher absolute errors at twelve inputs.
+\end{table}
+\subsection{Topic composition and date sensitivity}
+Table VII shows the effect of topic weighting. The average conceals reversals. At twelve inputs, Chronos-2 had the lowest VADER MAE for news (0.21190), narrowly ahead of Timestral (0.21281). Timestral led on work and game under VADER. For RoBERTa, Timestral led on news, while ridge led on work and game. With RoBERTa, all four methods had higher error on game at twelve inputs. Only eight cases support that observation.
+
+\begin{table}[!ht]
+\centering\caption{MAE reduction by query and with equal topic weights}
+\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrrr@{}}\toprule
+Classifier & Model & News & Work & Game & Equal\\\midrule
+VADER & Last value & 0.1028 & 0.0374 & 0.1458 & 0.0953\\
+VADER & Ridge & $-$0.0066 & 0.0007 & $-$0.0341 & $-$0.0133\\
+VADER & Chronos-2 & 0.0241 & 0.0130 & 0.0406 & 0.0259\\
+VADER & Timestral & 0.0104 & 0.0146 & 0.0475 & 0.0242\\
+RoBERTa & Last value & 0.0372 & $-$0.0115 & $-$0.0104 & 0.0051\\
+RoBERTa & Ridge & $-$0.0021 & 0.0013 & $-$0.0006 & $-$0.0005\\
+RoBERTa & Chronos-2 & 0.0098 & $-$0.0003 & $-$0.0422 & $-$0.0109\\
+RoBERTa & Timestral & 0.0101 & $-$0.0044 & $-$0.0247 & $-$0.0063\\
+\bottomrule\end{tabular*}
+\par\smallskip\raggedright Reduction equals six-input MAE minus twelve-input MAE. Equal gives the same weight to each of the three queries with forecasts. This is a post hoc check.
+\end{table}
+News contributes 56\% of the available cases. For RoBERTa, the Timestral MAE reduction of 0.00180 per case became an increase of 0.00631 when each contributing topic had equal weight. Chronos-2 moved from a reduction of 0.00133 to an increase of 0.01092. At twelve RoBERTa inputs, equal weighting put ridge first (0.19500) and Timestral second (0.19699). A service choosing a budget for a typical monitored topic can therefore reach a different decision from one optimizing the average available forecast.
+
+December 19 contributed 49 cases and December 20 contributed 35. All four RoBERTa configurations favored six inputs on the first day and twelve on the second. Timestral's paired reductions were $-$0.00664 and 0.01362. The topic mix also changed. Work contributed 23 cases on the first day and only six on the second. These two dates cannot separate calendar effects from topic composition.
+
+\subsection{Measurement noise and alternative outcomes}
+For news, the correlation between the two disjoint six-post means was $-$0.083 for VADER and 0.019 for RoBERTa. Resampling the previous hour reduced mean absolute deviation from 0.1830 to 0.1297 for RoBERTa. On that query the unit-response calculation predicted a persistence gain of 0.0366, close to the observed 0.0372. For Timestral the same calculation predicted 0.0417, while the observed gain was 0.0101. Reduced sampling noise alone does not describe each model's response equally well.
+
+Changing the common outcome to eight posts preserved all 84 cases. With RoBERTa, ridge then improved from 0.18025 to 0.17751 and narrowly beat Timestral (0.17811) at twelve inputs. The sixteen-post condition retained only three news cases. Requiring twenty posts or excluding delayed responses left no test cases. These missing estimates reflect insufficient coverage.
+
+\section{Limitations and Future Work}
+Only one historical topic contributed errors. Complete histories select for sustained activity. Keyword search, the first-minute restriction, late indexing and repeated or automated content can affect who appears. Distinct posts need not come from independent users. Our estimate applies to the observed label series on qualifying hours. We do not measure live availability, population sentiment or the opinions of a representative sample.
+
+Before sampling we shortened the extension from 21 days to three. No topic reached the planned minimum of 100 forecasts over ten dates. All comparisons remain descriptive. The pre-Christmas period, changes in indexing, short ridge training history and ordering by creation time limit transfer. The absence of an evaluation without delayed data rules out a real-time performance claim. No independent human audit of Bluesky labels took place.
+
+\section{Conclusion}
+Doubling the input sample helped persistence most in proportional terms in the weather archive and in the later average over available cases. Timestral had the lowest case-weighted MAE at both budgets for each classifier. The effect of the extra labels depended on which topics received weight. With RoBERTa, the apparent Timestral improvement changed sign under equal topic weights. Reporting which topics survive the history requirement is therefore part of answering whether additional posts help.
+
+\section*{Acknowledgment}
+OpenAI ChatGPT (Codex) assisted with drafting and revising all sections, organizing the literature review, writing analysis and reporting code, and producing tables and figures from the project outputs. The estimates are derived from stored project records. No generated text serves as a human sentiment label.
+\begin{thebibliography}{99}
+\bibitem{r1} A. Algaba, D. Ardia, K. Bluteau, S. Borms, and K. Boudt, ``Econometrics meets sentiment: An overview of methodology and applications,'' J. Econ. Surveys, vol. 34, no. 3, pp. 512--547, 2020. doi: \url{10.1111/joes.12370}.
+\bibitem{r2} A. Moreo and F. Sebastiani, ``Tweet sentiment quantification: An experimental re-evaluation,'' PLOS ONE, vol. 17, no. 9, Art. no. e0263449, 2022. doi: \url{10.1371/journal.pone.0263449}.
+\bibitem{r3} M. Pellert, H. Metzler, M. Matzenberger, and D. Garcia, ``Validating daily social media macroscopes of emotions,'' Sci. Rep., vol. 12, Art. no. 11236, 2022. doi: \url{10.1038/s41598-022-14579-y}.
+\bibitem{r4} A. Failla and G. Rossetti, ```I'm in the Bluesky Tonight': Insights from a year worth of social data,'' PLOS ONE, vol. 19, no. 11, Art. no. e0310330, 2024. doi: \url{10.1371/journal.pone.0310330}.
+\bibitem{r5} C. J. Hutto and E. Gilbert, ``VADER: A parsimonious rule-based model for sentiment analysis of social media text,'' in Proc. Int. AAAI Conf. Web Soc. Media, vol. 8, no. 1, 2014, pp. 216--225. doi: \url{10.1609/icwsm.v8i1.14550}.
+\bibitem{r6} F. Barbieri, J. Camacho-Collados, L. Espinosa Anke, and L. Neves, ``TweetEval: Unified benchmark and comparative evaluation for tweet classification,'' in Findings of EMNLP, 2020, pp. 1644--1650. doi: \url{10.18653/v1/2020.findings-emnlp.148}.
+\bibitem{r7} Cardiff NLP, ``Twitter RoBERTa base sentiment latest,'' model card, Hugging Face. Accessed Dec. 19, 2026. [Online]. Available: \url{https://huggingface.co/cardiffnlp/twitter-roberta-base-sentiment-latest}.
+\bibitem{r8} A. Ushio and J. Camacho-Collados, ``A systematic analysis on the temporal generalization of language models in social media,'' in Proc. WASSA, 2024, pp. 52--62. doi: \url{10.18653/v1/2024.wassa-1.5}.
+\bibitem{r9} M. U. Sattar, R. Hasan, S. Palaniappan, S. Mahmood, and H. W. Khan, ``Beyond polarity: Forecasting consumer sentiment with aspect- and topic-conditioned time series models,'' Information, vol. 16, no. 8, Art. no. 670, 2025. doi: \url{10.3390/info16080670}.
+\bibitem{r10} F. Man et al., ``Context-aware sentiment forecasting via LLM-based multi-perspective role-playing agents,'' in Proc. ACL, 2025, pp. 2687--2703. doi: \url{10.18653/v1/2025.acl-long.136}.
+\bibitem{r11} C. Su, P. Cheng, Y. Tian, and Y. Song, ``SURGE: An event-centric social media sentiment time series benchmark with interaction structure,'' arXiv:2605.21198, preprint, 2026. doi: \url{10.48550/arXiv.2605.21198}.
+\bibitem{r12} S. Stan et al., ``Causal reconstruction of sentiment signals from sparse news data,'' arXiv:2603.23568, preprint, 2026. doi: \url{10.48550/arXiv.2603.23568}.
+\bibitem{r13} A. F. Ansari et al., ``Chronos-2: From univariate to universal forecasting,'' arXiv:2510.15821, preprint, 2025. doi: \url{10.48550/arXiv.2510.15821}.
+\bibitem{r14} A. Petralia et al., ``Timestral,'' arXiv:2610.37585, preprint, 2026. doi: \url{10.48550/arXiv.2610.37585}.
+\bibitem{r15} H. Hewamalage, K. Ackermann, and C. Bergmeir, ``Forecast evaluation for data scientists: Common pitfalls and best practices,'' Data Min. Knowl. Discov., vol. 37, pp. 788--832, 2023. doi: \url{10.1007/s10618-022-00894-5}.
+\bibitem{r16} R. J. Hyndman and A. B. Koehler, ``Another look at measures of forecast accuracy,'' Int. J. Forecast., vol. 22, no. 4, pp. 679--688, 2006. doi: \url{10.1016/j.ijforecast.2006.03.001}.
+\bibitem{r17} Bluesky, ``app.bsky.feed.searchPosts,'' AT Protocol search API specification. Accessed Dec. 19, 2026. [Online]. Available: \url{https://docs.bsky.app/docs/api/app-bsky-feed-search-posts}.
+\bibitem{r18} Qwen Team, ``Qwen3.5-0.8B,'' model card, Hugging Face, 2026. Accessed Dec. 19, 2026. [Online]. Available: \url{https://huggingface.co/Qwen/Qwen3.5-0.8B}.
+\end{thebibliography}
+\end{document}
