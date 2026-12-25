@@ -1,0 +1,2 @@
+decision,reason,git_commit,config_sha256,seed,limitation,lock_sha256,variant,scope
+unavailable,No eligible topic pair,2e118808d8930db5c3b44fc9f15f3a1597298c5a,107eae7edb9e27caf4eabe1461f49b3bfba22f6084ebb5fc1de8ccde24b93726,42,"Bluesky targets are classifier outputs, not human judgments.",22fc5839fbde1010144d146f8aabba8bd3ad28bb0cff415ee006cefe0ad80832,main,short_exploratory

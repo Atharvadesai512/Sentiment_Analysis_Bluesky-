@@ -1,0 +1,38 @@
+{
+  "git_commit": "2e118808d8930db5c3b44fc9f15f3a1597298c5a",
+  "config_sha256": "107eae7edb9e27caf4eabe1461f49b3bfba22f6084ebb5fc1de8ccde24b93726",
+  "utc": "2026-12-25T13:41:06.590035+00:00",
+  "gpu": null,
+  "packages": {
+    "numpy": "2.3.5",
+    "pandas": "3.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.25.1",
+    "chronos-forecasting": "2.3.2",
+    "timestral": "1.0.0",
+    "vaderSentiment": "3.3.2",
+    "matplotlib": "3.10.8",
+    "huggingface-hub": "2.5.0"
+  },
+  "lock_sha256": "22fc5839fbde1010144d146f8aabba8bd3ad28bb0cff415ee006cefe0ad80832",
+  "python": "3.12.16",
+  "system": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+  "seed": 42,
+  "limitation": "Bluesky targets are classifier outputs, not human judgments.",
+  "sha256": {
+    "fig1_pipeline.png": "cd4308c76ea8f3ee694dd6bff118c8a8e6e7adc64794b02fcbb15ff3cd29ba62",
+    "fig2_game.png": "c576f507454995e9e10c3371ae2778e6f4b64d5f49899c188b27c9729a0ac40c",
+    "fig2_news.png": "edd2832ce79324cf308bbcb3e7f291eed3e76253bddc76c597dac63d1038c714",
+    "fig2_work.png": "d3a4e1c3e121e65d3a6bde9b328993fc2b35ea8e9b114efd16baac7e98d41810",
+    "fig3_game.png": "9b8701a2fe48a21b3dfcb188b0278d574fe915a5251dcf8e0cd4f5d05f6fc5c2",
+    "fig3_news.png": "146ff78211fd1cc546cde2d3e51e591e00e374a32bff2872044ebcde1afd0c22",
+    "fig3_work.png": "47f3936759b7ac8d03e812a71021d94aa19aa3ce6d3f4b4b4cd70972f6d5f2e7",
+    "fig4_coverage.png": "73dd4cac5d96c2b495ae083956f33a8e59ce6bcc3d706cdcd5e021ccb3500551"
+  },
+  "scope": "short_exploratory",
+  "variant": "main",
+  "coverage_config": "protocol_config.yaml"
+}
