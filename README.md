@@ -56,6 +56,10 @@ The check reconstructs case eligibility from hourly counts, verifies the archive
 
 Full inference requires the restricted snapshots, original Git history, model weights and a compatible CUDA environment. The [reproduction guide](research/paper/reproducibility.md) describes the RTX 5050 run and the [verification record](research/paper/final/VERIFICATION.md) documents the repeat run. The collection period is closed.
 
+## Understand and maintain the project
+
+Start with the [project guide](PROJECT_GUIDE.md) for a worked forecast, the backend flow, the file map and an editing exercise. Open `Project-Guide.html` locally for a searchable index. Run `python scripts/explain_results.py` to inspect the example and compare the saved forecasts with a fixed zero forecast. This additional descriptive check was developed after the main experiment and is separate from the four-method results above.
+
 ## Research materials
 
 | Resource | Contents |

@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bluesky Forecast Lab | Project guide</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:78px}body{margin:0;background:#f4f6fa;color:#1a2941;font:16px/1.64 "Segoe UI",sans-serif}a{color:#3645bb;text-underline-offset:3px}a:hover{color:#037e76}button,input{font:inherit}button{cursor:pointer}header{background:#111e39;color:white;position:sticky;top:0;z-index:2}header>div,main{width:min(1240px,94%);margin:auto;display:flex;align-items:center;gap:18px}header>div{height:60px}header a{color:white;text-decoration:none;font-size:14px}header a:hover{color:#bafff9}header b{margin-right:auto;letter-spacing:-.4px;font-size:18px}header i{font-style:normal;color:#a3b7e1;font-weight:400}header button{background:#32416a;border:none;border-radius:7px;font-size:13px;color:white;padding:6px 12px}
+main{align-items:flex-start;gap:30px;margin-top:25px}aside{position:sticky;top:78px;width:235px;max-height:calc(100vh - 90px);overflow:auto;padding:4px}nav a{display:flex;gap:11px;padding:6px 9px;font-size:14px;text-decoration:none;color:#334567;font-weight:550}nav a span{font-variant-numeric:tabular-nums;color:#647699;font-size:13px}nav a:hover,nav a.active{background:#e1e7fd;color:#243bb8;border-radius:6px}aside label,.eyebrow{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:#465888;font-weight:bold;margin-bottom:10px}input{border:1px solid #ccd5e6;padding:9px 11px;border-radius:7px;width:100%;font-size:14px;margin-bottom:9px}article{min-width:0;flex:1}section,.intro{background:#fff;border:1px solid #dce2ed;border-radius:15px;margin-bottom:20px;padding:clamp(18px,3vw,44px);overflow-wrap:anywhere}section>*:last-child,.intro>*:last-child{margin-bottom:0}h1,h2{line-height:1.18;margin:0 0 20px;letter-spacing:-.9px;color:#112045}h1{font-size:clamp(31px,3vw,44px);max-width:650px}h2{font-size:27px}p{margin:16px 0}li{margin:7px 0}li::marker{color:#384aca;font-weight:bold}ol,ul{padding-left:23px}code{font: .9em/1.55 Consolas,monospace;color:#363f94;padding:1px 3px;border-radius:4px;background:#f1f3fb}pre{overflow:auto;padding:20px;background:#132340;border-radius:10px}pre code{background:none;color:#d5f6ff;padding:0}.scroll{overflow:auto;margin:18px 0}table{border-collapse:collapse;font-size:14px;line-height:1.5;width:100%;min-width:540px}th,td{border-bottom:1px solid #e1e7f0;padding:11px;vertical-align:top}th{background:#ecf1fc;color:#283c64;text-align:left}td:first-child{font-weight:600}th[align=right],td[align=right]{text-align:right;font-variant-numeric:tabular-nums}tbody tr:hover{background:#f7f9fd}
+.badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.badges span{background:#edf0ff;font-weight:600;padding:6px 12px;border-radius:6px;font-size:13px;color:#3744b4}.badges span:last-child{background:#ddf6ee;color:#086357}#files ul{list-style:none;padding:0}#files li{padding:9px 0;border-bottom:1px solid #e5eaf5}#files a{font:14px Consolas,monospace}small{display:block;font-size:13px;color:#516991}#count{font-size:13px;color:#526485}#files{scroll-margin-top:6px}.tip{border-left:4px solid #118979;padding:10px 15px;background:#eff9f8}
+@media(max-width:860px){main{display:block;margin-top:16px}aside{position:static;width:auto;max-height:none;overflow:visible;margin-bottom:15px}nav{display:flex;overflow-x:auto;white-space:nowrap;padding-bottom:6px}header>div{gap:12px}header i{display:none}header b{font-size:16px}header a{font-size:12px}body{font-size:15px}h2{font-size:23px}}
+@media print{header,aside,#files{display:none}main,article{display:block;width:100%;margin:0}body{background:white;font:10pt/1.4 Arial}section,.intro{display:block!important;border:0;padding:0}section{break-before:page}tr,pre{break-inside:avoid}pre code{white-space:pre-wrap;color:black}pre{padding:8px;background:white}table{min-width:0;font-size:9pt}th,td{padding:5px}.scroll,pre{overflow:visible}a{color:inherit;text-decoration:none}}
+</style></head>
+<body><header><div><b>Bluesky <i>Forecast Lab</i></b><a href="research/paper/final/Results.html">Dashboard</a><a href="#files">File index</a><button id="print">Print</button></div></header>
+<main><aside><label for="q">Project guide</label><input type="search" id="q" placeholder="Find a topic or file" autocomplete="off">
+<nav><a href="#s01"><span>01</span>Start here</a><a href="#s02"><span>02</span>One real forecast</a><a href="#s03"><span>03</span>Repository map</a><a href="#s04"><span>04</span>Backend flow</a><a href="#s05"><span>05</span>Sampling & coverage</a><a href="#s06"><span>06</span>Sentiment scoring</a><a href="#s07"><span>07</span>Four forecasters</a><a href="#s08"><span>08</span>Metrics & results</a><a href="#s09"><span>09</span>Zero baseline</a><a href="#s10"><span>10</span>Dashboard & papers</a><a href="#s11"><span>11</span>Run & verify</a><a href="#s12"><span>12</span>Manual edits</a><a href="#s13"><span>13</span>Research priorities</a><a href="#s14"><span>14</span>Viva preparation</a><a href="#files"><span>↗</span>File index</a></nav>
+<div id="count" aria-live="polite"></div></aside>
+<article>
+<div class="intro" id="intro"><div class="eyebrow">M.Sc. Data Science and AI &nbsp; / &nbsp; Maintenance guide</div><h1>How the Bluesky forecasting project works</h1>
+<p>This is a reading and maintenance guide for the December 2026 study. It describes the analysis behind dashboard revision <code>7d2d1c3</code>, then adds a separate diagnostic you can run yourself. The study data and its four original forecast methods remain unchanged.</p>
+
+<div class="badges"><span>432 searches</span><span>84 topic-hours</span><span>1,344 predictions</span><span>Historical replay</span></div></div>
+<section id="s01"><div class="eyebrow">Chapter 01 / 14</div><h2>Start here</h2><p><strong>The question.</strong> If we label twelve posts every hour instead of six, do we get better forecasts of the next hour’s sentiment? The comparison keeps the future posts fixed. That is the central design choice you should be able to defend.</p>
+<p><strong>The result.</strong> In the three-day replay, doubling the input sample helped some model and topic combinations and hurt others. Timestral had the lowest pooled mean absolute error among the four original methods. For RoBERTa the gain from extra posts was small and sensitive to how we weighted topics. The new zero-forecast check in section 09 shows why the baseline matters too.</p>
+<p><strong>The project in one sentence.</strong> Python turns public search snapshots into numerical sentiment histories, runs four forecasters on identical test hours and saves their errors. A static browser dashboard reads those saved numbers and lets you explore the comparisons.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>If you have</th>
+<th>Do this</th>
+<th>You should be able to explain</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>5 minutes</td>
+<td>Open <a href="research/paper/final/Results.html">Results.html</a>, leave News, RoBERTa, Timestral and 12 selected. Read section 02.</td>
+<td>What each line and one dot mean</td>
+</tr>
+<tr>
+<td>20 minutes</td>
+<td>Read sections 03–08 with <a href="research/experiments/shared_target_short_exploratory/main/predictions.csv">predictions.csv</a> beside you.</td>
+<td>How a post becomes a forecast error</td>
+</tr>
+<tr>
+<td>45 minutes</td>
+<td>Run the commands in sections 09 and 11. Try a change in section 12.</td>
+<td>Which source to edit and how to catch mistakes</td>
+</tr>
+<tr>
+<td>Before a viva</td>
+<td>Read sections 13–14 and <a href="research/paper/final/REVIEW.md">REVIEW.md</a>.</td>
+<td>What the evidence supports and what remains open</td>
+</tr>
+</tbody></table></div>
+<p>All paths begin at the directory containing <a href="README.md">README.md</a>. Use <strong>Ctrl+P</strong> in VS Code to open a path, <strong>Ctrl+Shift+F</strong> to find a function across the repository and <strong>F12</strong> to follow a definition. The companion <a href="Project-Guide.html">offline reader</a> includes a searchable file index.</p>
+</section><section id="s02"><div class="eyebrow">Chapter 02 / 14</div><h2>Follow one real forecast</h2><p>Open <strong>Forecasts</strong> and inspect <strong>20 December 2026 at 14:00 UTC</strong> on News. The series uses RoBERTa to define sentiment. Timestral predicts that score one hour ahead. Here is how to trace the largest miss in this view.</p>
+<ol>
+<li>In <a href="research/paper/final/hour_counts.csv">hour_counts.csv</a>, the 14:00 search returned 44 records. Two fell outside the requested minute, leaving 42 usable records. This response arrived late. At 13:00 there were 28 usable records.</li>
+<li>The target uses the first twelve qualifying records from 14:00. Their signed labels sum to +3, so the observed score is +3 / 12 = <strong>+0.25000</strong>. Many combinations of label counts can give that same mean.</li>
+<li>For this target, the input spans 19 December 14:00 through 20 December 13:00 UTC inclusive. Each input hour has a six-post mean and a twelve-post mean. Both versions predict the same +0.25. No model receives the 42 target-hour posts as an input.</li>
+<li>In the <a href="research/experiments/shared_target_short_exploratory/main/predictions.csv">main forecast records</a>, filter <code>topic=news</code>, <code>hour=2026-12-20 14:00:00+00:00</code> and <code>classifier=roberta</code>. You should get eight rows.</li>
+</ol>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th align="right">Prediction with 6</th>
+<th align="right">Prediction with 12</th>
+<th align="right">Absolute error with 12</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Timestral</td>
+<td align="right">−0.14814</td>
+<td align="right">−0.17698</td>
+<td align="right">0.42698</td>
+</tr>
+<tr>
+<td>Chronos-2</td>
+<td align="right">−0.13846</td>
+<td align="right">−0.19120</td>
+<td align="right">0.44120</td>
+</tr>
+<tr>
+<td>Ridge</td>
+<td align="right">−0.11388</td>
+<td align="right">−0.12704</td>
+<td align="right">0.37704</td>
+</tr>
+<tr>
+<td>Last value</td>
+<td align="right">−0.16667</td>
+<td align="right">−0.08333</td>
+<td align="right">0.33333</td>
+</tr>
+</tbody></table></div>
+<p>Timestral’s signed error with twelve is −0.176983 − 0.250000 = <strong>−0.426983</strong>. The absolute error is 0.426983 and the squared error is about 0.182315. The teal forecast falls below the purple observation. The residual bar falls below zero. The absolute-error bar points upward because it measures size alone.</p>
+<p><strong>Why this example matters.</strong> Twelve inputs made Timestral worse at this hour even though its average error improved across news. The last-value row also reveals the previous hour’s two input means directly. You can check all eight rows with <code>python scripts/explain_results.py</code>.</p>
+</section><section id="s03"><div class="eyebrow">Chapter 03 / 14</div><h2>Find your way around the repository</h2><p>There are three generations of code. A common mistake is changing the earliest collector and expecting a different chart.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Role</th>
+<th>When to open it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="stream_monitor.py">stream_monitor.py</a>, <a href="config.py">config.py</a>, <a href="filters.py">filters.py</a>, <a href="db.py">db.py</a></td>
+<td>Original live monitor, filtering, runtime settings and SQLite writes</td>
+<td>Maintaining the older application</td>
+</tr>
+<tr>
+<td><a href="aggregate.py">aggregate.py</a>, <a href="backup.py">backup.py</a>, <a href="status.py">status.py</a>, <code>label*.py</code>, <a href="scripts/">scripts</a></td>
+<td>Earlier aggregation, local storage, labels and monitoring utilities. The two verification scripts in <code>scripts/</code> also serve the current release.</td>
+<td>Investigating an old run or checking current results</td>
+</tr>
+<tr>
+<td><a href="collections/">collections</a>, <a href="sentiment/">sentiment</a></td>
+<td>Historical download, cleaning, BiLSTM, benchmarks, sample-size studies, horizon tests, fine-tuning and model comparisons</td>
+<td>Understanding experiments that led to the final design. Ridge still imports one helper here.</td>
+</tr>
+<tr>
+<td><a href="research/">research</a></td>
+<td>Current study protocol, pipeline, model adapters, guards and analysis</td>
+<td>Tracing the backend</td>
+</tr>
+<tr>
+<td><a href="research/experiments/">research/experiments</a></td>
+<td>Saved pilot, model gate, old weather replay and three-day predictions</td>
+<td>Looking up an observation or checking an exclusion</td>
+</tr>
+<tr>
+<td><a href="research/results/">research/results</a></td>
+<td>Generated tables, figures and device comparison</td>
+<td>Checking study outputs and sensitivity results</td>
+</tr>
+<tr>
+<td><a href="research/paper/final/">research/paper/final</a></td>
+<td>Final paper sources, dissertation, slides, scorecards, dashboard builder and offline HTML</td>
+<td>Editing the presentation or inspecting published numbers</td>
+</tr>
+<tr>
+<td><a href="docs/index.html">docs/index.html</a></td>
+<td>Generated GitHub Pages dashboard</td>
+<td>Previewing the public build</td>
+</tr>
+<tr>
+<td><a href="research/publication/">research/publication</a>, <a href="research/submission/">research/submission</a>, <a href="research/paper/dec19/">research/paper/dec19</a></td>
+<td>Earlier writing, packaging and milestone versions</td>
+<td>Comparing history, never assuming the newest numbers are here</td>
+</tr>
+</tbody></table></div>
+<p><strong>Local storage.</strong> Root <code>data/</code>, <code>models/</code>, <code>logs/</code> and virtual environments belong to the local workspace. The original <code>data/sentiment.db</code> and old model CSVs are outside the final dashboard’s read path. The current restricted research inputs live under <code>research/data/</code>. The ignored <code>.cache/</code> contains dependencies, model weights and local working files. A fresh clone cannot reconstruct these private resources.</p>
+<p><strong>Three distinct samples.</strong> The coverage pilot selected topics. The <a href="research/experiments/shared_target_exploratory/">earlier archive</a> has 44 matched weather cases. The <a href="research/experiments/shared_target_short_exploratory/main/">three-day study</a> has 84 cases on news, work and game. Different sampling rules make a combined headline of 128 cases misleading. Historical fine-tuning results are also separate. The <a href="research/sample_size_6_vs_12/README.md">sample-size study</a>, <a href="research/sample_size_shared_target/README.md">shared-target revision</a>, <a href="research/chronos_count_finetune/README.md">Chronos count fine-tuning</a> and <a href="research/timestral_evaluation/README.md">Timestral evaluation</a> document how the design evolved.</p>
+</section><section id="s04"><div class="eyebrow">Chapter 04 / 14</div><h2>Trace the backend</h2><p>Read <a href="research/run.py">research/run.py</a> first. Its <code>execute</code> function dispatches one stage at a time. The <a href="Makefile">root Makefile</a> delegates to <a href="research/Makefile">research/Makefile</a>. <a href="research/launch.ps1">launch.ps1</a> handles Windows Python, local ML paths and offline model settings. The diagram shows how outputs from one stage feed the next.</p>
+<pre><code class="language-text">Coverage pilot + classifier benchmark
+                |
+     protocol + decision record
+                |
+GitHub collection and recovery -&gt; encrypted batches
+                |                    |
+                +--- private restore +
+                           |
+          raw snapshots -&gt; clean -&gt; coverage receipt
+                           |
+                labels.sqlite -&gt; hourly.csv
+                           |
+             valid windows + earlier training cases
+                           |
+             four models x two historical budgets
+                           |
+          predictions.csv + eligibility + inclusion
+             |                             |
+       research tables              independent audits
+             |                             |
+        paper sources          scorecard + hourly counts
+                                           |
+    predictions + benchmark + coverage -&gt; dashboard.py
+                                           |
+                          Results.html + docs/index.html
+</code></pre>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Read these functions</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Decisions</td>
+<td><a href="research/guard.py">guard.py</a> <code>decisions</code>, <code>verify</code>, <code>close</code> and <a href="research/checkpoints.py">checkpoints.py</a></td>
+<td>Confirm the pilot, classifier decision, protocol history, files and collection receipt before scoring</td>
+</tr>
+<tr>
+<td>Collect</td>
+<td><a href="research/cloud/worker.py">cloud/worker.py</a> <code>inventory</code>, <code>due</code>, <code>fetch</code>, <code>main</code> and <a href="research/cloud/restore.py">cloud/restore.py</a> <code>restore</code></td>
+<td>Schedule requests, recover gaps and restore checked snapshots privately</td>
+</tr>
+<tr>
+<td>Prepare</td>
+<td><a href="research/sampling.py">sampling.py</a> <code>grid</code>, <code>clean</code>, <code>read_samples</code>, <code>coverage</code></td>
+<td>Preserve each UTC slot and account for exclusions</td>
+</tr>
+<tr>
+<td>Score</td>
+<td><a href="research/scoring.py">scoring.py</a> <code>cached_labels</code> and <code>aggregate</code>, <a href="research/windows.py">windows.py</a> <code>ranked</code> and <code>scores</code></td>
+<td>Convert ordered posts into two histories and a common target per classifier</td>
+</tr>
+<tr>
+<td>Predict</td>
+<td><a href="research/forecast.py">forecast.py</a> <code>main</code> and <code>run_series</code>, <a href="research/forecasters/__init__.py">forecasters</a> <code>predict</code></td>
+<td>Construct only earlier inputs. Save a complete matched forecast grid.</td>
+</tr>
+<tr>
+<td>Analyze</td>
+<td><a href="research/analysis/make_tables.py">make_tables.py</a> <code>aligned</code>, <code>calculate</code>, <code>build</code> and <a href="research/analysis/extension.py">extension.py</a></td>
+<td>Check matching, compute metrics and decide whether inference is supported</td>
+</tr>
+<tr>
+<td>Report</td>
+<td><a href="research/analysis/make_figures.py">make_figures.py</a>, <a href="research/paper/final/verify_extension.py">verify_extension.py</a> and <a href="research/paper/final/dashboard.py">dashboard.py</a></td>
+<td>Create research figures, recompute published summaries and package aggregate data for the browser</td>
+</tr>
+</tbody></table></div>
+<p><a href="research/common.py">common.py</a> supplies shared paths, reproducibility settings, metadata, file digests and exports. The <a href="research/PROTOCOL.md">protocol</a> explains the design, the <a href="research/protocol_config.yaml">configuration</a> fixes its parameters and the <a href="research/DECISIONS.md">decision log</a> records amendments. The configuration uses JSON syntax in a file ending in <code>.yaml</code>. Some values, including the history length, ridge penalty and model list, also appear in code. Changing one setting alone cannot produce a valid new study.</p>
+</section><section id="s05"><div class="eyebrow">Chapter 05 / 14</div><h2>From search requests to eligible hours</h2><p><strong>Selection.</strong> The <a href="research/experiments/pilot_coverage/coverage.csv">coverage pilot</a> attempted 120 hours for each of twelve candidate terms. The gate required at least 84 hours with twelve usable posts. The rule kept weather and ranked other passing terms by complete windows, usable hours and then topic name. Six terms entered the short study. Search terms can overlap in meaning, so they do not define separate populations of people.</p>
+<p><strong>Sampling.</strong> From December 18 at 00:00 through December 20 at 23:00 UTC, each topic had 72 scheduled slots. A slot requests the first minute of the hour via Bluesky <code>app.bsky.feed.searchPosts</code> with the query, English language, latest sort and a limit of 100. The observed count represents this sampling rule. It cannot measure total platform traffic for the hour.</p>
+<p><strong>Recovery.</strong> <a href=".github/workflows/bluesky-72h.yml">The primary workflow</a> and <a href=".github/workflows/bluesky-recovery.yml">recovery workflow</a> share a concurrency group. Each pass checks earlier encrypted batch receipts, identifies missing slots and can collect several in one run. In the worker, slot <code>i</code> maps to hour <code>i // 6</code> and topic <code>i % 6</code>. Slots become due five minutes after the hour. A request fetched at or after the following hour is marked delayed. The fixed worker closes requests twelve hours after the study end. Green ticks count successful jobs. Coverage counts recovered slots.</p>
+<p>The final <a href="research/paper/final/VERIFICATION.md">verification record</a> identifies a GitHub archive. <a href="research/independent/">research/independent</a> contains a separate Cloudflare alternative. Its presence alone does not establish which data were used. <a href="research/cloud/build_workflow.py">build_workflow.py</a> packages the primary worker. Keep the private decryption key, restored records and receipt out of Git.</p>
+<p><strong>Cleaning in order.</strong> <code>read_samples</code> processes a topic chronologically. <code>clean</code> checks fields and timestamps, trims text, checks the actual creation minute, excludes reposts, rejects explicit non-English tags and removes text shorter than ten characters. Missing language tags can pass. The code removes repeated retained URIs within a topic across hours and identical stripped text within a topic-minute. It ranks the survivors by UTC creation time, then URI. A cursor or a full page can mark a response partial. Only complete responses supply usable counts.</p>
+<p><strong>Eligibility.</strong> The input needs 24 consecutive valid hours plus a valid target hour. Missing hours remain in the calendar. A gap can invalidate up to 25 windows. Each topic’s first complete example initializes ridge and is excluded from every method’s test set.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th align="right">Hours with at least 12</th>
+<th align="right">Complete windows</th>
+<th align="right">Tested Dec 19</th>
+<th align="right">Tested Dec 20</th>
+<th align="right">Total tested</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>News</td>
+<td align="right">72</td>
+<td align="right">48</td>
+<td align="right">23</td>
+<td align="right">24</td>
+<td align="right">47</td>
+</tr>
+<tr>
+<td>Work</td>
+<td align="right">71</td>
+<td align="right">30</td>
+<td align="right">23</td>
+<td align="right">6</td>
+<td align="right">29</td>
+</tr>
+<tr>
+<td>Game</td>
+<td align="right">70</td>
+<td align="right">9</td>
+<td align="right">3</td>
+<td align="right">5</td>
+<td align="right">8</td>
+</tr>
+<tr>
+<td>Weather</td>
+<td align="right">68</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Life</td>
+<td align="right">63</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Art</td>
+<td align="right">61</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Total</td>
+<td align="right">405</td>
+<td align="right">87</td>
+<td align="right">49</td>
+<td align="right">35</td>
+<td align="right">84</td>
+</tr>
+</tbody></table></div>
+<p>The recovered archive covers all 432 slots after 11 failed attempts. Of 10,443 returned records, 162 failed the time check, 59 were too short and 104 were duplicates. That left 10,118 topic-post records. Of the 432 responses, 288 arrived late. Every evaluated 25-hour window includes a delay somewhere. A target with an on-time response can still have delayed history. Use <a href="research/experiments/shared_target_short_exploratory/main/inclusion.csv">inclusion.csv</a> to diagnose each hour. Zero test cases means insufficient continuous coverage, never zero sentiment.</p>
+</section><section id="s06"><div class="eyebrow">Chapter 06 / 14</div><h2>From posts to numbers</h2><p>A <strong>classifier</strong> reads a post. A <strong>forecaster</strong> reads an ordered sequence of scores. Swapping a classifier changes the quantity you are trying to predict. Swapping the forecaster changes the prediction method while keeping that quantity fixed.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Classifier</th>
+<th>What happens</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="research/classifiers/vader.py">VADER</a></td>
+<td>CPU lexicon rules produce a compound score. At least +0.05 becomes +1, at most −0.05 becomes −1, otherwise 0.</td>
+<td>Main sentiment series</td>
+</tr>
+<tr>
+<td><a href="research/classifiers/roberta.py">Twitter RoBERTa</a></td>
+<td>A pinned local model tokenizes batches of 32, truncates at 128 tokens and maps the highest finite class logit to −1, 0 or +1.</td>
+<td>Main sentiment series on CUDA</td>
+</tr>
+<tr>
+<td><a href="research/classifiers/qwen.py">Qwen</a></td>
+<td>The zero-shot setup ran on 12,284 human-labeled TweetEval examples. Macro F1 was 0.44141 at 36.02 posts/second. The gate required F1 at least 0.529 and speed at least 1.</td>
+<td>Excluded by the <a href="research/experiments/qwen_benchmark/decision.json">recorded decision</a></td>
+</tr>
+<tr>
+<td>Linear and saved BiLSTM</td>
+<td>Additional entries in the <a href="research/results/tables/short_exploratory/main/table2.csv">classifier benchmark</a></td>
+<td>Context for classification only</td>
+</tr>
+</tbody></table></div>
+<p>TweetEval macro F1 was 0.72405 for RoBERTa and 0.52882 for VADER. RoBERTa had TweetEval fine-tuning. These figures cannot establish label quality on Bluesky. No independent human validation of the Bluesky outcomes was completed.</p>
+<p><strong>How the cache works.</strong> <code>research/data/processed/labels.sqlite</code> stores a label under a URI, text digest and classifier version. Missing keys are scored in batches. For the GPU classifiers the version also incorporates device and adapter code information. <code>aggregate</code> writes <code>research/data/processed/hourly.csv</code> with counts, status, ordered label arrays and sentiment means. Both files are private. The browser never opens them.</p>
+<p><strong>How the two budgets work.</strong> Imagine a qualifying minute with twelve ordered labels. This example is illustrative.</p>
+<pre><code class="language-text">First six    +1   0  +1  -1  +1   0     sum = +2
+Next six     -1   0   0  -1  +1   0     sum = -1
+Six-post mean      +2 / 6  = +0.3333
+Twelve-post mean   +1 / 12 = +0.0833
+</code></pre>
+<p>At target hour <code>t</code>, the two historical series stop at <code>t−1</code>. Both predict the mean of the first twelve qualifying labels at <code>t</code> under the selected classifier. For a given classifier the six labels always form a subset of the twelve. Changing the target alongside the input would mix two effects. A larger sample could make the outcome itself less noisy and make prediction look easier.</p>
+<p><strong>Cost interpretation.</strong> The implementation caches all eligible labels to enable retrospective comparisons and noise checks. Six versus twelve describes the inputs used to form each historical mean. The experiment did not directly measure a doubling of wall-clock cost or API requests.</p>
+</section><section id="s07"><div class="eyebrow">Chapter 07 / 14</div><h2>How the four models predict</h2><p>For every valid target, <code>history_matrix</code> slices <code>values[i-24:i]</code>. In Python the end index is excluded. For the pretrained models this becomes an array shaped <code>(number of windows, 1, 24)</code> with a matching array of past usable counts. Each input is a single topic, classifier and budget.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>What the code computes</th>
+<th>What it tests</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Last value</td>
+<td>Uses the previous hour’s six-post or twelve-post mean unchanged. No training.</td>
+<td>Whether a model beats simply repeating the last observation</td>
+</tr>
+<tr>
+<td>Ridge</td>
+<td>Fits a regularized linear regression on earlier eligible examples for this topic, classifier and budget.</td>
+<td>Whether learned linear combinations of lags help</td>
+</tr>
+<tr>
+<td>Chronos-2</td>
+<td>Uses the original model, 24 prior scores and counts, one-step 0.5 quantile, batch size 16, cross-learning off.</td>
+<td>Whether a pretrained forecaster transfers to short sentiment series</td>
+</tr>
+<tr>
+<td>Timestral-28M</td>
+<td>Uses 24 prior scores and counts and returns a one-step median with nonnegative clipping disabled.</td>
+<td>Whether a second pretrained architecture behaves differently</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ridge in detail.</strong> <a href="sentiment/forecast_sampled_28days.py">feat and ridge</a> use lags 1, 2, 3, 6, 12 and 24 plus the previous three-hour and six-hour means. The solver standardizes using earlier training rows, applies penalty 10 to the coefficients, leaves the intercept unpenalized and clips the result to [−1, 1]. At each origin it refits on earlier complete examples using their shared outcomes. At the first test hour it has only one training example. That makes cold-start behavior important.</p>
+<p><strong>Two fairness questions.</strong> Within a method the budget comparison holds its architecture and availability rule fixed. Across methods the pretrained models also receive historical counts. A ranking cannot isolate architecture from the value of these extra inputs. And earlier timestamps alone cannot guarantee a live forecast when a search was recovered later.</p>
+<p><strong>Hardware.</strong> The recorded deep-model runs used an RTX 5050 Laptop GPU. <a href="research/device.py">device.py</a> and the adapters check CUDA residency and local model files. VADER, ridge and last value run on CPU. Reading the dashboard, recalculating metrics and inspecting a forecast require no GPU. Earlier Chronos fine-tuning folders contain experiments outside this comparison.</p>
+</section><section id="s08"><div class="eyebrow">Chapter 08 / 14</div><h2>Read the files and reproduce the numbers</h2><p>The main experiment directory is <a href="research/experiments/shared_target_short_exploratory/main/">research/experiments/shared_target_short_exploratory/main</a>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Row or field meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>eligibility.csv</code></td>
+<td>One topic’s valid hours, complete windows, tests and evaluated dates</td>
+</tr>
+<tr>
+<td><code>inclusion.csv</code></td>
+<td>One topic-hour and its status, such as warm-up, too few posts, incomplete history, ridge initialization or evaluated</td>
+</tr>
+<tr>
+<td><code>predictions.csv</code></td>
+<td>One forecast per <code>topic + hour + classifier + method + posts</code>. The <code>posts</code> field is the historical budget.</td>
+</tr>
+<tr>
+<td><code>actual</code>, <code>prediction</code>, <code>ae</code>, <code>se</code></td>
+<td>Target, forecast, absolute error and squared error. The target repeats across eight rows for a given topic, hour and classifier.</td>
+</tr>
+<tr>
+<td><code>window_id</code>, <code>backfilled</code></td>
+<td>Topic and target timestamp identifier, and whether any of the 25 slots was delayed</td>
+</tr>
+<tr>
+<td><code>manifest.json</code> and metadata columns</td>
+<td>Input and output checksums, configuration, software and run provenance</td>
+</tr>
+</tbody></table></div>
+<p><strong>Count the right unit.</strong> There are 84 matched topic-hours × two classifiers × four models × two budgets = 1,344 rows. Adjacent hours share 23 historical inputs. Treating those rows as independent observations would substantially exaggerate the evidence.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Calculation</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Residual and bias</td>
+<td>Forecast minus actual, then its average</td>
+<td>Positive bias means overprediction. Errors of opposite signs can cancel.</td>
+</tr>
+<tr>
+<td>MAE</td>
+<td>Average of <code>ae</code></td>
+<td>Typical absolute miss in sentiment units. Lower is better.</td>
+</tr>
+<tr>
+<td>RMSE</td>
+<td>Square root of the mean of <code>se</code></td>
+<td>Penalizes large misses more heavily.</td>
+</tr>
+<tr>
+<td>Skill vs last value</td>
+<td><code>100 × (1 − model MAE / last-value MAE)</code></td>
+<td>Compare identical cases, classifier and budget. Undefined with zero baseline MAE.</td>
+</tr>
+<tr>
+<td>Benefit of extra posts</td>
+<td><code>MAE6 − MAE12</code>, optionally divided by MAE6 and multiplied by 100</td>
+<td>Positive favors twelve. Compute before rounding.</td>
+</tr>
+<tr>
+<td>Wins, ties, losses</td>
+<td>Compare the two absolute errors on the same hour with tolerance 10⁻¹²</td>
+<td>The dashboard counts a win for twelve. Section 09 uses a different reference.</td>
+</tr>
+<tr>
+<td>Spread, correlation, percentiles</td>
+<td>Sample standard deviations, Pearson r and interpolated quantiles of absolute error</td>
+<td>Check whether forecasts move with the outcome and how bad the largest misses are.</td>
+</tr>
+</tbody></table></div>
+<p><a href="research/paper/final/scorecard.csv">scorecard.csv</a> has eight pooled rows. <a href="research/paper/final/by_topic_day.csv">by_topic_day.csv</a> has 48 topic-day rows. <a href="research/paper/final/extension_audit.csv">extension_audit.csv</a> includes both margins and alternative rules. Avoid adding totals to their components.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Pooled MAE over 84 cases</th>
+<th align="right">VADER 6</th>
+<th align="right">VADER 12</th>
+<th align="right">RoBERTa 6</th>
+<th align="right">RoBERTa 12</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Timestral</td>
+<td align="right">0.22027</td>
+<td align="right">0.20489</td>
+<td align="right">0.17249</td>
+<td align="right">0.17068</td>
+</tr>
+<tr>
+<td>Chronos-2</td>
+<td align="right">0.22932</td>
+<td align="right">0.20748</td>
+<td align="right">0.17774</td>
+<td align="right">0.17641</td>
+</tr>
+<tr>
+<td>Ridge</td>
+<td align="right">0.22727</td>
+<td align="right">0.23398</td>
+<td align="right">0.17420</td>
+<td align="right">0.17499</td>
+</tr>
+<tr>
+<td>Last value</td>
+<td align="right">0.36806</td>
+<td align="right">0.28373</td>
+<td align="right">0.26587</td>
+<td align="right">0.25000</td>
+</tr>
+</tbody></table></div>
+<p><strong>Weighting matters.</strong> For Timestral with RoBERTa, giving each case equal weight yields a benefit of +0.00180 MAE. Each of the three contributing topics getting equal weight yields −0.00631. News supplies 47 of 84 cases, so its improvement has more influence in the first calculation. The second calculation gives the eight game cases collectively the same influence as the 47 news cases. Report both and describe the latter as exploratory.</p>
+</section><section id="s09"><div class="eyebrow">Chapter 09 / 14</div><h2>Try one stronger baseline now</h2><p><strong>Post hoc diagnostic.</strong> A model that stays near zero might beat last value simply because the observed hourly scores are noisy. To investigate, always forecast zero, the midpoint of the signed label scale. This rule needs no fitting or hidden test mean. An average of zero can also mean evenly mixed positive and negative posts. It does not establish that everyone felt neutral.</p>
+<p>Run <a href="scripts/explain_results.py">scripts/explain_results.py</a> from the project root. It uses only Python’s standard library, reads the existing matched records, checks their manifest and writes nothing. It groups the eight predictions for each classifier and case before counting the zero baseline once. It also checks the pooled model MAE against the published scorecard for both dates together.</p>
+<pre><code class="language-powershell">python scripts/explain_results.py
+python scripts/explain_results.py --list
+python scripts/explain_results.py --topic news --hour &quot;2026-12-20 14&quot; --classifier vader
+python scripts/explain_results.py --model ridge --posts 6 --day 19
+</code></pre>
+<p>The first three selection flags control the single-hour trace. The model, posts and day flags control a separate comparison across <strong>both</strong> classifiers and all contributing topics. Positive <code>zero MAE − model MAE</code> favors the model. A win in this script means a smaller error than zero’s error.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>All 84 cases, 12 inputs</th>
+<th align="right">Zero MAE</th>
+<th align="right">Timestral MAE</th>
+<th align="right">Zero minus model</th>
+<th align="right">Wins / ties / losses</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RoBERTa targets</td>
+<td align="right">0.16667</td>
+<td align="right">0.17068</td>
+<td align="right">−0.00402</td>
+<td align="right">40 / 0 / 44</td>
+</tr>
+<tr>
+<td>VADER targets</td>
+<td align="right">0.22917</td>
+<td align="right">0.20489</td>
+<td align="right">+0.02428</td>
+<td align="right">42 / 0 / 42</td>
+</tr>
+</tbody></table></div>
+<p><strong>What changed in the interpretation?</strong> Timestral beat the three other original methods on pooled MAE. Its advantage over a fixed zero forecast depends on how sentiment is measured. With RoBERTa it beat zero on news by 0.01917 MAE and lost on work by 0.02945 and game by 0.04800. With VADER it won exactly half of the cases and still achieved a lower average error because the sizes of wins and losses differ.</p>
+<p><strong>Does the result hold on both dates?</strong> For Timestral with twelve inputs, the pooled RoBERTa advantage over zero was −0.01910 on December 19 and +0.01711 on December 20. The VADER advantages were +0.03233 and +0.01301. The topic mix changed substantially between the two dates. These differences cannot be attributed to the date alone. Reproduce them with <code>python scripts/explain_results.py --day 19</code> and <code>--day 20</code>.</p>
+<p><strong>A second clue.</strong> On the 47 RoBERTa news cases with twelve posts, Timestral’s MAE was 29.27% below last value. Its forecast standard deviation was 0.0412 versus an observed 0.1448, and Pearson r was −0.270. A model can sit near a typical level while tracking individual spikes poorly. This motivates a new test of temporal information. It does not establish why the model behaved this way.</p>
+<p>Keep this diagnostic separate from the original four-model scorecard. It was chosen after looking at the results. A future test should specify the baseline before collecting or inspecting outcomes.</p>
+</section><section id="s10"><div class="eyebrow">Chapter 10 / 14</div><h2>How the dashboard and the research files connect</h2><p>The dashboard is a static HTML application. Python performs the offline build. JavaScript performs selection and aggregation in the browser. There is no always-running API, live database connection or automatic retraining behind a dropdown.</p>
+<ol>
+<li><a href="research/paper/final/dashboard.py">dashboard.py</a> reads <code>hour_counts.csv</code>, <code>coverage_audit.csv</code>, the main <code>predictions.csv</code> and <a href="research/results/tables/short_exploratory/main/table2.csv">table2.csv</a>. It checks the grid and compresses 1,344 records into 168 topic-hour-classifier points.</li>
+<li><code>render</code> replaces <code>@@DATA@@</code>, <code>@@BASE@@</code> and <code>@@REPO@@</code> in <a href="research/paper/final/dashboard.html.in">dashboard.html.in</a>. The offline version uses relative document links. The Pages build uses remote document links.</li>
+<li>A point starts with <code>[topic, classifier, hourOffset, actual]</code>. The remaining eight fields alternate six then twelve for Timestral, Chronos-2, ridge and last value. <code>pred</code> reads this order. The point offset starts at Dec 19 00:00. The coverage calendar starts a day earlier. To join them add 24 to the point offset.</li>
+<li><code>render</code> in JavaScript switches views by URL fragment. <code>selected</code> filters points, <code>stats</code> computes MAE, RMSE, bias and skill, and <code>pair</code> compares six versus twelve. <code>plot</code> draws the time series or residuals. <code>diagnose</code> makes the scatter plot and distribution summaries. <code>compare</code> handles the model, daily and topic comparisons. <code>coverage</code> draws the hourly grid. <code>methods</code> builds the glossary and benchmark.</li>
+<li>The chart preserves gaps between nonconsecutive hours. A missing forecast produces an empty state. The CSV button exports the current view. <strong>Save chart</strong> exports the time-series or residual chart as SVG.</li>
+</ol>
+<p><strong>Where the report numbers live.</strong> In <a href="research/results/tables/short_exploratory/main/">the main tables</a>, <code>table1.csv</code> covers availability, <code>table2.csv</code> reports the separate TweetEval benchmark, <code>table3.csv</code> gives model errors by input size, and <code>table4.csv</code> gives paired comparisons. See <code>topic_status.csv</code> for inference eligibility, <code>split_half.csv</code> for agreement between the first and second six posts and <code>noise_comparison.csv</code> for a sampling-noise check.</p>
+<p><strong>What the noise check does.</strong> <a href="research/analysis/extension.py">extension.py</a> compares the first six and next six target labels across hours. Separately it draws 1,000 nested samples with replacement from the preceding minute’s eligible labels, using matching indices across classifiers. It shifts the fixed twelve-input forecast by the centered sample deviations and measures how error changes. This assumes a one-for-one response to perturbing a single lag. It cannot establish the causal effect of sampling on a nonlinear 24-hour model.</p>
+<p><strong>Where to edit writing.</strong> <a href="research/paper/final/study.txt">study.txt</a> contains shared manuscript text, with extra dissertation material on lines starting with <code>+</code>. <a href="research/paper/final/references.txt">references.txt</a> holds the references. <a href="research/paper/final/build.py">build.py</a> writes figures, the Word dissertation and IEEE LaTeX source. The PDF exports, <a href="research/paper/final/Bluesky-Viva.pptx">slides</a> and LaTeX ZIP are separate deliverables. Updating the dashboard leaves them unchanged. Use <a href="research/paper/final/README.md">the final README</a> for the document build sequence and review the rendered PDFs before submission.</p>
+</section><section id="s11"><div class="eyebrow">Chapter 11 / 14</div><h2>Run it and verify your changes</h2><p>Open a PowerShell terminal at the repository root. If you are already there, skip the first line. Substitute your actual directory when moving the project.</p>
+<pre><code class="language-powershell">Set-Location -LiteralPath &quot;C:\Users\Atharva\Downloads\sentiment-monitor (3)\sentiment-monitor&quot;
+git status --short --branch
+python --version
+node --version
+python scripts/verify_results.py
+node scripts/check_dashboard.cjs
+python scripts/explain_results.py
+</code></pre>
+<p>The research environment used Python 3.12. I also verified the public audit with Python 3.14.10 and the dashboard checks with Node 26.13.1 on this laptop. Keep Python assertions enabled. The public audit uses the standard library. The dashboard test uses built-in Node modules. Neither downloads posts or runs the models. Opening <code>research/paper/final/Results.html</code> directly works without Python, Node, a server or a GPU.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>What a pass means</th>
+<th>What remains outside it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="scripts/verify_results.py">verify_results.py</a></td>
+<td>Rebuilds the pilot feasibility check, older 44-case audit, newer 84-case audit, five conditions and both HTML copies in a temporary directory. Checks document links and score text.</td>
+<td>It cannot rerun private labeling or prove that a post was visible live.</td>
+</tr>
+<tr>
+<td><a href="scripts/check_dashboard.cjs">check_dashboard.cjs</a></td>
+<td>Exercises 588 selections and 96 numerical audit rows in each dashboard, including empty cases and weighting.</td>
+<td>Its minimal browser simulation cannot check layout or touch gestures.</td>
+</tr>
+<tr>
+<td><a href=".github/workflows/verify-results.yml">verify-results.yml</a></td>
+<td>GitHub runs the first two checks on main pushes and pull requests.</td>
+<td>The new post hoc script is a separate local exercise.</td>
+</tr>
+<tr>
+<td><a href="research/tests/">research/tests</a></td>
+<td>Unit tests cover windows, guards, model handling, collection recovery and analysis in a suitable research environment.</td>
+<td>They have different dependencies from the public audit.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Full inference is a different operation.</strong> Read <a href="research/paper/reproducibility.md">reproducibility.md</a> and <a href="research/paper/final/VERIFICATION.md">VERIFICATION.md</a>. The private path needs the original Git history, snapshot files, checkpoint D receipt, local model weights and compatible versions from <a href="research/requirements.lock">requirements.lock</a>. The Windows launcher searches for a runtime or accepts <code>STUDY_PYTHON</code>. In a prepared research environment <code>python -m research.run status</code> and <code>python -m research.run verify</code> inspect state and protocol checks. The archived <code>reproduce</code>, <code>pilot</code> and <code>benchmark</code> entry points deliberately raise errors. The original collection has closed.</p>
+<p>The recorded full run used <code>score</code> → <code>forecast</code> → <code>analyze</code> → <code>report</code> after the collection gate. Those stages write files. Use a separate study workspace if you intend to run them again. The restricted files and decryption key cannot be recreated from the public clone. Do not replace missing records with fabricated rows, relax the checks or commit private inputs.</p>
+</section><section id="s12"><div class="eyebrow">Chapter 12 / 14</div><h2>Make your first manual edit</h2><p><strong>A safe first exercise.</strong> Change the chart title and confirm that every number stays identical. Start by checking the current branch and your existing edits. Keep the handover files in this folder.</p>
+<pre><code class="language-powershell">git status --short
+git switch -c dashboard-title-practice
+</code></pre>
+<ol>
+<li>Open <a href="research/paper/final/dashboard.html.in">dashboard.html.in</a>. Search for <code>Actual vs predicted sentiment</code>. Change the initial heading and the non-residual title assigned in <code>plot</code>. A change only in the initial HTML is overwritten on the first render.</li>
+<li>Save the template. Leave <code>Results.html</code> and <code>docs/index.html</code> alone. The builder regenerates both.</li>
+<li>Run the following commands. The first writes two dashboard copies. The next two check them.</li>
+</ol>
+<pre><code class="language-powershell">python research/paper/final/dashboard.py --pages
+python scripts/verify_results.py
+node scripts/check_dashboard.cjs
+git diff --stat
+git diff -- research/paper/final/dashboard.html.in
+</code></pre>
+<ol start="4">
+<li>Open <code>Results.html</code> locally. Verify the new title, toggle Residuals and return to Time series. RoBERTa news at twelve inputs should still give Timestral MAE <strong>0.1191</strong>. Switch to Game and check the gap between dates. Select Art and expect an empty state.</li>
+<li>Review and commit just your intended files. A local commit saves a version. Publishing to the live site is a separate decision.</li>
+</ol>
+<pre><code class="language-powershell">git add -- research/paper/final/dashboard.html.in research/paper/final/Results.html docs/index.html
+git diff --cached --stat
+git commit -m &quot;Clarify the observed sentiment chart title&quot;
+</code></pre>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Change you want</th>
+<th>Edit first</th>
+<th>Also check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Colors, spacing or phone layout</td>
+<td>CSS variables and media queries in <code>dashboard.html.in</code></td>
+<td>Desktop, narrow screens, contrast and chart colors defined in JavaScript</td>
+</tr>
+<tr>
+<td>New metric, such as median bias</td>
+<td>Browser calculation functions, view renderer and <code>methods</code> in the template</td>
+<td>Decide whether you mean median signed error or median absolute error. Add an independent value to <code>scripts/check_dashboard.cjs</code> and update the CSV export if needed.</td>
+</tr>
+<tr>
+<td>Add a follow-up baseline</td>
+<td>Start from <code>scripts/explain_results.py</code> and save separate outputs in a new experiment area</td>
+<td>Preserve the original model order. The stored grid, checks, renderer and selectors all assume four methods.</td>
+</tr>
+<tr>
+<td>New target size, date range, history, model, or classifier</td>
+<td>Write a new versioned protocol and implementation in a separate project area</td>
+<td>Check hard-coded 24/25-hour slices, minimum counts, topic lists, target indices, model cache versions, masks, training, tests and templates.</td>
+</tr>
+<tr>
+<td>Edit the paper</td>
+<td><code>study.txt</code> and <code>references.txt</code>, or an explicitly separate editable copy</td>
+<td>A rebuild can overwrite direct edits to generated DOCX or TeX. Preserve manual changes, update the slides and export PDFs again.</td>
+</tr>
+<tr>
+<td>Update this guide</td>
+<td><code>PROJECT_GUIDE.md</code></td>
+<td>Rebuild <code>Project-Guide.html</code> with <code>node scripts/build_project_guide.cjs</code>. The builder uses Git and the <code>marked</code> package, tested with Node 24 and marked 17.0.5. Reading the HTML requires neither.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Rebuild this reader after editing the Markdown.</strong> On this laptop a local copy of marked 17.0.5 is already present under the ignored folder <code>.cache/guide-tools/</code>. On a new checkout run the first command once if the package is missing. The second command rebuilds the reader and checks its local links. Keep the generated file in the repository root.</p>
+<pre><code class="language-powershell">npm.cmd install --prefix .cache/guide-tools --no-save --no-package-lock --ignore-scripts marked@17.0.5
+node scripts/build_project_guide.cjs
+</code></pre>
+<p><strong>Protect the frozen study.</strong> <a href="research/guard.py">guard.py</a> checks Git history and a list called <code>FILES</code>. It covers the protocol, configuration, all top-level <code>research/*.py</code>, cloud code, model adapters, analysis, the ridge helper and other inputs. Switching branches alone will not make those changes compatible with the old freeze. Keep exploratory code in a separate folder or script, record the inputs and evaluation rules, and give new results their own path.</p>
+<p><strong>Common failures</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Dashboard changes vanish</td>
+<td>Edit the template, regenerate with <code>--pages</code> and open the correct copy. Check the current branch and file timestamp.</td>
+</tr>
+<tr>
+<td>A checksum or research gate fails</td>
+<td>Inspect <code>git status</code> and the source manifest. Compare with a clean copy of the recorded revision. Preserve originals and investigate before proceeding.</td>
+</tr>
+<tr>
+<td>A model looks better in one view</td>
+<td>Match topic, date, classifier, budget, metric, baseline and weighting. The opening view has 47 cases. The pooled comparison has 84.</td>
+</tr>
+<tr>
+<td>A chart is blank</td>
+<td>Check <code>inclusion.csv</code>, coverage and the selected dates before assuming a JavaScript error.</td>
+</tr>
+<tr>
+<td>GPU, model file or checkpoint unavailable</td>
+<td>Use the aggregate audit if the goal is checking results. For a full replay, restore the authorized research environment using its recorded versions.</td>
+</tr>
+<tr>
+<td>Git shows many unrelated files</td>
+<td>Review <code>git diff --stat</code> and stage named files only. Keep raw text, databases, caches, key material and respondent information private.</td>
+</tr>
+</tbody></table></div>
+</section><section id="s13"><div class="eyebrow">Chapter 13 / 14</div><h2>What would make the study stronger?</h2><p><strong>Recommended next question.</strong> Does a time-series model predict hourly changes beyond a simple estimate of the usual sentiment level, and does that answer depend on sample size and sentiment classifier?</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Priority</th>
+<th>Work</th>
+<th>Deliverable and decision rule</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 · Available now</td>
+<td>Repeat the zero comparison by day, budget and model with the new script. Inspect the largest misses.</td>
+<td>Keep a separate exploratory table. If zero often wins, qualify any claim that the model learns useful changes.</td>
+</tr>
+<tr>
+<td>2 · Stronger controls</td>
+<td>Compare zero, last value, a trailing mean and a trailing median using only past observations. Use the same historical budget and target hours for every method.</td>
+<td>Use the approved hourly series for a full 24-hour history. The public predictions omit many history hours. Never silently fill them. Report matched MAE, bias, spread and per-topic changes.</td>
+</tr>
+<tr>
+<td>3 · Isolate the information source</td>
+<td>Run each pretrained model with and without past counts while holding the other inputs fixed. Compare ordered histories with a prespecified shuffled-history control that keeps score-count pairs together.</td>
+<td>Paired changes can show whether order and counts help. Shuffling also changes the input distribution, so interpret it as a diagnostic.</td>
+</tr>
+<tr>
+<td>4 · Test future performance</td>
+<td>Predefine a later evaluation and a strict as-of rule. Save actual forecast issue times, the last available input time and immutable predictions before seeing the target. Include a separate replay analysis.</td>
+<td>Track coverage alongside error. Keep every missed deadline visible. Only this design can directly measure performance under live availability.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Why more calendar time matters.</strong> The study’s inference rule requires at least 100 windows per topic, ten UTC target dates and target standard deviation of at least 0.02 under both classifiers. Three days permit at most 47 tests per topic after history and initialization. Even flawless collection could not meet those thresholds. Even with ten dates the comparison may still lack statistical power. Plan duration from expected gap rates and the comparison you want to detect before a new run.</p>
+<p><strong>Sensitivity already completed.</strong> The <a href="research/paper/final/coverage_audit.csv">coverage audit</a> shows 84 cases with the eight-post outcome and three with the sixteen-post outcome. Requiring twenty usable posts or excluding delayed responses leaves zero. Changing the outcome changes the question. The sixteen-post result also changes the case mix. Avoid treating empty cells as evidence of no difference.</p>
+<p><strong>Governance before any new work.</strong> The project’s <a href="research/paper/data_governance.md">governance note</a> and decision log record a researcher-reported clarification about public-data collection and analysis. The earlier project instructions reported pending review. The note documents a researcher statement. I could not independently verify an institutional letter. Reconcile that record with the department’s written determination before claiming clearance, starting new collection or arranging human annotation. Treat human annotation as a separate activity. The current walkthrough uses published aggregate records only.</p>
+</section><section id="s14"><div class="eyebrow">Chapter 14 / 14</div><h2>Explain it in your own words</h2><p><strong>A short presentation.</strong> “I studied whether doubling the number of labeled posts used to build a sentiment history improves a one-hour forecast. I kept the future sample fixed so that both input sizes faced the same target. The four models were compared on 84 shared topic-hours. Timestral gave the lowest pooled error among those four, but the benefit of more posts varied by topic and classifier. The study used delayed data, so I describe it as a historical replay. My next test would ask whether a forecasting model can consistently outperform simple level estimates on genuinely later data.”</p>
+<p><strong>Where is my contribution?</strong> You designed and audited a matched comparison of input sample size. You can explain why the future target is common, why the same hours matter and how weighting changes the conclusion. The models are existing methods. A worldwide novelty claim or guaranteed venue acceptance would require evidence beyond this repository.</p>
+<p><strong>What can I defend?</strong> You can trace a prediction, reproduce the aggregate errors, explain exclusions, distinguish a classification benchmark from forecast performance and identify conditions where additional labels hurt. You cannot infer population opinion, independent human accuracy on Bluesky, live forecasting reliability or a statistically established winner from this run.</p>
+<p><strong>Before you hand it in.</strong> Check your name, institutional requirements, approvals, disclosure of AI assistance and any required signed pages. Review the <a href="research/paper/final/Bluesky-IEEE.pdf">paper</a>, <a href="research/paper/final/Bluesky-Dissertation.docx">dissertation</a> and <a href="research/paper/final/Bluesky-Viva.pptx">slides</a> against the same scorecard. If you add section 09 to a future manuscript, describe it explicitly as a post hoc baseline check. Practice explaining the worked example in your own words.</p>
+</section>
+<section id="files"><div class="eyebrow">Project directory</div><h2>File index</h2><p>Find a tracked path, a Python function or a named dashboard function. Links open local files relative to the repository root. Private workspace folders are excluded. Keep the reader beside README.md when moving the project.</p>
+<input id="lookup" type="search" aria-label="Filter the file index" placeholder="Try run_series, eligibility.csv or dashboard" autocomplete="off">
+<small id="total" aria-live="polite"></small><ul><li><a href=".github/workflows/bluesky-72h.yml">.github/workflows/bluesky-72h.yml</a></li><li><a href=".github/workflows/bluesky-recovery.yml">.github/workflows/bluesky-recovery.yml</a></li><li><a href=".github/workflows/verify-results.yml">.github/workflows/verify-results.yml</a></li><li><a href=".gitignore">.gitignore</a></li><li><a href="Makefile">Makefile</a></li><li><a href="PROJECT_GUIDE.md">PROJECT_GUIDE.md</a></li><li><a href="Project-Guide.html">Project-Guide.html</a></li><li><a href="README.md">README.md</a></li><li><a href="README_RESULTS.md">README_RESULTS.md</a></li><li><a href="aggregate.py">aggregate.py</a><small>load_counts · aggregate_counts · count_empty_periods · export_recent_posts · main</small></li><li><a href="backup.py">backup.py</a><small>main</small></li><li><a href="bluesky_paper.py">bluesky_paper.py</a><small>require · read_columns · read_posts · check_labels · make_hourly · forecast · normalized_text · check_sample · benchmark · main</small></li><li><a href="collections/adaptive_forecast_collection.py">collections/adaptive_forecast_collection.py</a><small>search · collect_hour · main</small></li><li><a href="collections/check_dataset.py">collections/check_dataset.py</a></li><li><a href="collections/clean_data.py">collections/clean_data.py</a></li><li><a href="collections/collect_forecast_extension.py">collections/collect_forecast_extension.py</a><small>main</small></li><li><a href="collections/collect_topic_samples.py">collections/collect_topic_samples.py</a><small>fetch · main</small></li><li><a href="collections/historical_collector.py">collections/historical_collector.py</a></li><li><a href="collections/hourly_sample_collection.py">collections/hourly_sample_collection.py</a><small>collect · main</small></li><li><a href="collections/test_historical.py">collections/test_historical.py</a></li><li><a href="config.py">config.py</a></li><li><a href="data/.gitkeep">data/.gitkeep</a></li><li><a href="db.py">db.py</a><small>init_db · insert_record · _list_backups · seconds_since_last_backup · backup_database · _rotate_backups</small></li><li><a href="docs/.nojekyll">docs/.nojekyll</a></li><li><a href="docs/index.html">docs/index.html</a></li><li><a href="filters.py">filters.py</a><small>matches_bot_pattern · strip_urls · is_bare_domain · latin_letter_ratio · AuthorRateLimiter · __init__ · allow · _sweep · normalize_for_dedup · DuplicateFilter · __init__ · is_duplicate · _prune</small></li><li><a href="label.py">label.py</a></li><li><a href="label_posts.py">label_posts.py</a></li><li><a href="requirements-research.txt">requirements-research.txt</a></li><li><a href="requirements.txt">requirements.txt</a></li><li><a href="research/.gitattributes">research/.gitattributes</a></li><li><a href="research/.gitignore">research/.gitignore</a></li><li><a href="research/AUDIT.md">research/AUDIT.md</a></li><li><a href="research/DECISIONS.md">research/DECISIONS.md</a></li><li><a href="research/EXPERIMENTS.md">research/EXPERIMENTS.md</a></li><li><a href="research/Makefile">research/Makefile</a></li><li><a href="research/PROTOCOL.md">research/PROTOCOL.md</a></li><li><a href="research/README_RESULTS.md">research/README_RESULTS.md</a></li><li><a href="research/__init__.py">research/__init__.py</a></li><li><a href="research/analysis/bootstrap.py">research/analysis/bootstrap.py</a><small>clusters · estimate</small></li><li><a href="research/analysis/device_comparison.py">research/analysis/device_comparison.py</a><small>main</small></li><li><a href="research/analysis/extension.py">research/analysis/extension.py</a><small>eligibility · day_draws · joint · blocks · diagnostics · checks · noise · array_at</small></li><li><a href="research/analysis/make_figures.py">research/analysis/make_figures.py</a><small>save · pipeline · box · arrow · panels · heatmap · build_figures</small></li><li><a href="research/analysis/make_tables.py">research/analysis/make_tables.py</a><small>aligned · calculate · interval · benchmark_table · build</small></li><li><a href="research/analysis/metrics.py">research/analysis/metrics.py</a><small>errors · ratio</small></li><li><a href="research/analysis/paired_tests.py">research/analysis/paired_tests.py</a><small>signed · dm · holm</small></li><li><a href="research/audit_config.json">research/audit_config.json</a></li><li><a href="research/benchmark/bilstm_saved_metrics.json">research/benchmark/bilstm_saved_metrics.json</a></li><li><a href="research/benchmark/bilstm_saved_predictions.csv">research/benchmark/bilstm_saved_predictions.csv</a></li><li><a href="research/benchmark/comparison.csv">research/benchmark/comparison.csv</a></li><li><a href="research/benchmark/linear_metrics.json">research/benchmark/linear_metrics.json</a></li><li><a href="research/benchmark/linear_predictions.csv">research/benchmark/linear_predictions.csv</a></li><li><a href="research/benchmark/normalized_text_overlap.json">research/benchmark/normalized_text_overlap.json</a></li><li><a href="research/benchmark/roberta_metrics.json">research/benchmark/roberta_metrics.json</a></li><li><a href="research/benchmark/roberta_predictions.csv">research/benchmark/roberta_predictions.csv</a></li><li><a href="research/benchmark/uncertainty.json">research/benchmark/uncertainty.json</a></li><li><a href="research/benchmark/vader_metrics.json">research/benchmark/vader_metrics.json</a></li><li><a href="research/benchmark/vader_predictions.csv">research/benchmark/vader_predictions.csv</a></li><li><a href="research/benchmark_study.py">research/benchmark_study.py</a><small>evaluate · baselines · run_qwen · blind_sample · agreement · validate_optional · main</small></li><li><a href="research/build_presentation.mjs">research/build_presentation.mjs</a></li><li><a href="research/build_submission.py">research/build_submission.py</a><small>setup · numbering · field · para · chapter · section · table · figure · benchmark_rows · replay_rows · dissertation · manuscript</small></li><li><a href="research/checkpoints.py">research/checkpoints.py</a><small>check_files · verify_benchmark · check_calendar · check_snapshots</small></li><li><a href="research/chronos_comparison/README.md">research/chronos_comparison/README.md</a></li><li><a href="research/chronos_comparison/metrics.csv">research/chronos_comparison/metrics.csv</a></li><li><a href="research/chronos_comparison/predictions.csv">research/chronos_comparison/predictions.csv</a></li><li><a href="research/chronos_comparison/protocol.json">research/chronos_comparison/protocol.json</a></li><li><a href="research/chronos_comparison_plan.md">research/chronos_comparison_plan.md</a></li><li><a href="research/chronos_count_finetune/README.md">research/chronos_count_finetune/README.md</a></li><li><a href="research/chronos_count_finetune/metrics.csv">research/chronos_count_finetune/metrics.csv</a></li><li><a href="research/chronos_count_finetune/predictions.csv">research/chronos_count_finetune/predictions.csv</a></li><li><a href="research/chronos_count_finetune/protocol.json">research/chronos_count_finetune/protocol.json</a></li><li><a href="research/chronos_count_finetune_plan.md">research/chronos_count_finetune_plan.md</a></li><li><a href="research/chronos_finetune_plan.md">research/chronos_finetune_plan.md</a></li><li><a href="research/chronos_finetune_weather/README.md">research/chronos_finetune_weather/README.md</a></li><li><a href="research/chronos_finetune_weather/metrics.csv">research/chronos_finetune_weather/metrics.csv</a></li><li><a href="research/chronos_finetune_weather/predictions.csv">research/chronos_finetune_weather/predictions.csv</a></li><li><a href="research/chronos_finetune_weather/protocol.json">research/chronos_finetune_weather/protocol.json</a></li><li><a href="research/chronos_history_comparison/README.md">research/chronos_history_comparison/README.md</a></li><li><a href="research/chronos_history_comparison/metrics.csv">research/chronos_history_comparison/metrics.csv</a></li><li><a href="research/chronos_history_comparison/predictions.csv">research/chronos_history_comparison/predictions.csv</a></li><li><a href="research/chronos_history_comparison/protocol.json">research/chronos_history_comparison/protocol.json</a></li><li><a href="research/chronos_history_comparison/weather_validation_selection.csv">research/chronos_history_comparison/weather_validation_selection.csv</a></li><li><a href="research/chronos_history_plan.md">research/chronos_history_plan.md</a></li><li><a href="research/classifiers/__init__.py">research/classifiers/__init__.py</a></li><li><a href="research/classifiers/prompts/qwen_sentiment_v1.txt">research/classifiers/prompts/qwen_sentiment_v1.txt</a></li><li><a href="research/classifiers/qwen.py">research/classifiers/qwen.py</a><small>Qwen · __init__ · classify</small></li><li><a href="research/classifiers/roberta.py">research/classifiers/roberta.py</a><small>Roberta · __init__ · classify</small></li><li><a href="research/classifiers/vader.py">research/classifiers/vader.py</a><small>Vader · __init__ · classify</small></li><li><a href="research/cloud/build_workflow.py">research/cloud/build_workflow.py</a><small>render</small></li><li><a href="research/cloud/restore.py">research/cloud/restore.py</a><small>unseal · check · restore</small></li><li><a href="research/cloud/worker.py">research/cloud/worker.py</a><small>now · seal · get_artifact · inventory · fetch · due · main</small></li><li><a href="research/common.py">research/common.py</a><small>sha · utc · git · setup · metadata · manifest · export</small></li><li><a href="research/cross_topic_forecast/README.md">research/cross_topic_forecast/README.md</a></li><li><a href="research/cross_topic_forecast/coverage.csv">research/cross_topic_forecast/coverage.csv</a></li><li><a href="research/cross_topic_forecast/cross_topic_forecasts.png">research/cross_topic_forecast/cross_topic_forecasts.png</a></li><li><a href="research/cross_topic_forecast/hourly_series.csv">research/cross_topic_forecast/hourly_series.csv</a></li><li><a href="research/cross_topic_forecast/metrics.csv">research/cross_topic_forecast/metrics.csv</a></li><li><a href="research/cross_topic_forecast/paired_day_bootstrap.csv">research/cross_topic_forecast/paired_day_bootstrap.csv</a></li><li><a href="research/cross_topic_forecast/predictions.csv">research/cross_topic_forecast/predictions.csv</a></li><li><a href="research/cross_topic_forecast/protocol.json">research/cross_topic_forecast/protocol.json</a></li><li><a href="research/cross_topic_fresh_dec3/README.md">research/cross_topic_fresh_dec3/README.md</a></li><li><a href="research/cross_topic_fresh_dec3/coverage.csv">research/cross_topic_fresh_dec3/coverage.csv</a></li><li><a href="research/cross_topic_fresh_dec3/fresh_coverage.csv">research/cross_topic_fresh_dec3/fresh_coverage.csv</a></li><li><a href="research/cross_topic_fresh_dec3/hourly_series.csv">research/cross_topic_fresh_dec3/hourly_series.csv</a></li><li><a href="research/cross_topic_fresh_dec3/metrics.csv">research/cross_topic_fresh_dec3/metrics.csv</a></li><li><a href="research/cross_topic_fresh_dec3/predictions.csv">research/cross_topic_fresh_dec3/predictions.csv</a></li><li><a href="research/cross_topic_fresh_dec3/protocol.json">research/cross_topic_fresh_dec3/protocol.json</a></li><li><a href="research/cross_topic_long_test/README.md">research/cross_topic_long_test/README.md</a></li><li><a href="research/cross_topic_long_test/coverage.csv">research/cross_topic_long_test/coverage.csv</a></li><li><a href="research/cross_topic_long_test/cross_topic_forecasts.png">research/cross_topic_long_test/cross_topic_forecasts.png</a></li><li><a href="research/cross_topic_long_test/hourly_series.csv">research/cross_topic_long_test/hourly_series.csv</a></li><li><a href="research/cross_topic_long_test/metrics.csv">research/cross_topic_long_test/metrics.csv</a></li><li><a href="research/cross_topic_long_test/paired_day_bootstrap.csv">research/cross_topic_long_test/paired_day_bootstrap.csv</a></li><li><a href="research/cross_topic_long_test/predictions.csv">research/cross_topic_long_test/predictions.csv</a></li><li><a href="research/cross_topic_long_test/protocol.json">research/cross_topic_long_test/protocol.json</a></li><li><a href="research/cross_topic_plan.md">research/cross_topic_plan.md</a></li><li><a href="research/device.py">research/device.py</a><small>require_cuda · check_residency</small></li><li><a href="research/experiment_manifest.json">research/experiment_manifest.json</a></li><li><a href="research/experiments/pilot_coverage/coverage.csv">research/experiments/pilot_coverage/coverage.csv</a></li><li><a href="research/experiments/pilot_coverage/daily.csv">research/experiments/pilot_coverage/daily.csv</a></li><li><a href="research/experiments/pilot_coverage/hourly.csv">research/experiments/pilot_coverage/hourly.csv</a></li><li><a href="research/experiments/pilot_coverage/manifest.json">research/experiments/pilot_coverage/manifest.json</a></li><li><a href="research/experiments/pilot_coverage/selection.json">research/experiments/pilot_coverage/selection.json</a></li><li><a href="research/experiments/pilot_coverage/time_of_day.csv">research/experiments/pilot_coverage/time_of_day.csv</a></li><li><a href="research/experiments/pilot_exact_tag_diagnostic/coverage.csv">research/experiments/pilot_exact_tag_diagnostic/coverage.csv</a></li><li><a href="research/experiments/pilot_exact_tag_diagnostic/daily.csv">research/experiments/pilot_exact_tag_diagnostic/daily.csv</a></li><li><a href="research/experiments/pilot_exact_tag_diagnostic/hourly.csv">research/experiments/pilot_exact_tag_diagnostic/hourly.csv</a></li><li><a href="research/experiments/pilot_exact_tag_diagnostic/manifest.json">research/experiments/pilot_exact_tag_diagnostic/manifest.json</a></li><li><a href="research/experiments/pilot_exact_tag_diagnostic/selection.json">research/experiments/pilot_exact_tag_diagnostic/selection.json</a></li><li><a href="research/experiments/pilot_exact_tag_diagnostic/time_of_day.csv">research/experiments/pilot_exact_tag_diagnostic/time_of_day.csv</a></li><li><a href="research/experiments/qwen_benchmark/agreement.csv">research/experiments/qwen_benchmark/agreement.csv</a></li><li><a href="research/experiments/qwen_benchmark/annotation_instructions.md">research/experiments/qwen_benchmark/annotation_instructions.md</a></li><li><a href="research/experiments/qwen_benchmark/decision.json">research/experiments/qwen_benchmark/decision.json</a></li><li><a href="research/experiments/qwen_benchmark/label_counts.csv">research/experiments/qwen_benchmark/label_counts.csv</a></li><li><a href="research/experiments/qwen_benchmark/manifest.json">research/experiments/qwen_benchmark/manifest.json</a></li><li><a href="research/experiments/qwen_benchmark/metrics.json">research/experiments/qwen_benchmark/metrics.json</a></li><li><a href="research/experiments/qwen_benchmark/qwen_predictions.csv">research/experiments/qwen_benchmark/qwen_predictions.csv</a></li><li><a href="research/experiments/shared_target_exploratory/coverage.csv">research/experiments/shared_target_exploratory/coverage.csv</a></li><li><a href="research/experiments/shared_target_exploratory/daily.csv">research/experiments/shared_target_exploratory/daily.csv</a></li><li><a href="research/experiments/shared_target_exploratory/manifest.json">research/experiments/shared_target_exploratory/manifest.json</a></li><li><a href="research/experiments/shared_target_exploratory/overall.csv">research/experiments/shared_target_exploratory/overall.csv</a></li><li><a href="research/experiments/shared_target_exploratory/predictions.csv">research/experiments/shared_target_exploratory/predictions.csv</a></li><li><a href="research/experiments/shared_target_short_exploratory/main/eligibility.csv">research/experiments/shared_target_short_exploratory/main/eligibility.csv</a></li><li><a href="research/experiments/shared_target_short_exploratory/main/inclusion.csv">research/experiments/shared_target_short_exploratory/main/inclusion.csv</a></li><li><a href="research/experiments/shared_target_short_exploratory/main/manifest.json">research/experiments/shared_target_short_exploratory/main/manifest.json</a></li><li><a href="research/experiments/shared_target_short_exploratory/main/predictions.csv">research/experiments/shared_target_short_exploratory/main/predictions.csv</a></li><li><a href="research/experiments/shared_target_short_exploratory/no_backfill/eligibility.csv">research/experiments/shared_target_short_exploratory/no_backfill/eligibility.csv</a></li><li><a href="research/experiments/shared_target_short_exploratory/no_backfill/inclusion.csv">research/experiments/shared_target_short_exploratory/no_backfill/inclusion.csv</a></li><li><a href="research/experiments/shared_target_short_exploratory/no_backfill/manifest.json">research/experiments/shared_target_short_exploratory/no_backfill/manifest.json</a></li><li><a href="research/experiments/shared_target_short_exploratory/no_backfill/predictions.csv">research/experiments/shared_target_short_exploratory/no_backfill/predictions.csv</a></li><li><a href="research/experiments/shared_target_short_exploratory/strict20/eligibility.csv">research/experiments/shared_target_short_exploratory/strict20/eligibility.csv</a></li><li><a href="research/experiments/shared_target_short_exploratory/strict20/inclusion.csv">research/experiments/shared_target_short_exploratory/strict20/inclusion.csv</a></li><li><a href="research/experiments/shared_target_short_exploratory/strict20/manifest.json">research/experiments/shared_target_short_exploratory/strict20/manifest.json</a></li><li><a href="research/experiments/shared_target_short_exploratory/strict20/predictions.csv">research/experiments/shared_target_short_exploratory/strict20/predictions.csv</a></li><li><a href="research/experiments/shared_target_short_exploratory/target16/eligibility.csv">research/experiments/shared_target_short_exploratory/target16/eligibility.csv</a></li><li><a href="research/experiments/shared_target_short_exploratory/target16/inclusion.csv">research/experiments/shared_target_short_exploratory/target16/inclusion.csv</a></li><li><a href="research/experiments/shared_target_short_exploratory/target16/manifest.json">research/experiments/shared_target_short_exploratory/target16/manifest.json</a></li><li><a href="research/experiments/shared_target_short_exploratory/target16/predictions.csv">research/experiments/shared_target_short_exploratory/target16/predictions.csv</a></li><li><a href="research/experiments/shared_target_short_exploratory/target8/eligibility.csv">research/experiments/shared_target_short_exploratory/target8/eligibility.csv</a></li><li><a href="research/experiments/shared_target_short_exploratory/target8/inclusion.csv">research/experiments/shared_target_short_exploratory/target8/inclusion.csv</a></li><li><a href="research/experiments/shared_target_short_exploratory/target8/manifest.json">research/experiments/shared_target_short_exploratory/target8/manifest.json</a></li><li><a href="research/experiments/shared_target_short_exploratory/target8/predictions.csv">research/experiments/shared_target_short_exploratory/target8/predictions.csv</a></li><li><a href="research/figures/benchmark_comparison.png">research/figures/benchmark_comparison.png</a></li><li><a href="research/figures/sentiment_trends.png">research/figures/sentiment_trends.png</a></li><li><a href="research/forecast.py">research/forecast.py</a><small>run_series · main</small></li><li><a href="research/forecast/README.md">research/forecast/README.md</a></li><li><a href="research/forecast/metrics.csv">research/forecast/metrics.csv</a></li><li><a href="research/forecast/next_hour_forecasts.csv">research/forecast/next_hour_forecasts.csv</a></li><li><a href="research/forecast/predictions.csv">research/forecast/predictions.csv</a></li><li><a href="research/forecast/protocol.json">research/forecast/protocol.json</a></li><li><a href="research/forecast_extension/coverage_pilot.json">research/forecast_extension/coverage_pilot.json</a></li><li><a href="research/forecast_extension/hourly_vader.csv">research/forecast_extension/hourly_vader.csv</a></li><li><a href="research/forecast_extension/metrics.csv">research/forecast_extension/metrics.csv</a></li><li><a href="research/forecast_extension/predictions.csv">research/forecast_extension/predictions.csv</a></li><li><a href="research/forecast_extension/protocol.json">research/forecast_extension/protocol.json</a></li><li><a href="research/forecast_horizons/RESEARCH_DIRECTION.md">research/forecast_horizons/RESEARCH_DIRECTION.md</a></li><li><a href="research/forecast_horizons/metrics.csv">research/forecast_horizons/metrics.csv</a></li><li><a href="research/forecast_horizons/predictions.csv">research/forecast_horizons/predictions.csv</a></li><li><a href="research/forecast_horizons/protocol.json">research/forecast_horizons/protocol.json</a></li><li><a href="research/forecast_sampled_28days/README.md">research/forecast_sampled_28days/README.md</a></li><li><a href="research/forecast_sampled_28days/forecast_comparison.png">research/forecast_sampled_28days/forecast_comparison.png</a></li><li><a href="research/forecast_sampled_28days/hourly_sentiment.csv">research/forecast_sampled_28days/hourly_sentiment.csv</a></li><li><a href="research/forecast_sampled_28days/metrics.csv">research/forecast_sampled_28days/metrics.csv</a></li><li><a href="research/forecast_sampled_28days/paired_day_bootstrap.csv">research/forecast_sampled_28days/paired_day_bootstrap.csv</a></li><li><a href="research/forecast_sampled_28days/predictions.csv">research/forecast_sampled_28days/predictions.csv</a></li><li><a href="research/forecast_sampled_28days/protocol.json">research/forecast_sampled_28days/protocol.json</a></li><li><a href="research/forecast_sampled_vader_full/README.md">research/forecast_sampled_vader_full/README.md</a></li><li><a href="research/forecast_sampled_vader_full/hourly_vader.csv">research/forecast_sampled_vader_full/hourly_vader.csv</a></li><li><a href="research/forecast_sampled_vader_full/metrics.csv">research/forecast_sampled_vader_full/metrics.csv</a></li><li><a href="research/forecast_sampled_vader_full/paired_day_bootstrap.csv">research/forecast_sampled_vader_full/paired_day_bootstrap.csv</a></li><li><a href="research/forecast_sampled_vader_full/predictions.csv">research/forecast_sampled_vader_full/predictions.csv</a></li><li><a href="research/forecast_sampled_vader_full/protocol.json">research/forecast_sampled_vader_full/protocol.json</a></li><li><a href="research/forecasters/__init__.py">research/forecasters/__init__.py</a><small>Forecasters · __init__ · predict</small></li><li><a href="research/fresh_forecast_validation/README.md">research/fresh_forecast_validation/README.md</a></li><li><a href="research/fresh_forecast_validation/fresh_forecast_comparison.png">research/fresh_forecast_validation/fresh_forecast_comparison.png</a></li><li><a href="research/fresh_forecast_validation/hourly_series.csv">research/fresh_forecast_validation/hourly_series.csv</a></li><li><a href="research/fresh_forecast_validation/metrics.csv">research/fresh_forecast_validation/metrics.csv</a></li><li><a href="research/fresh_forecast_validation/paired_day_bootstrap.csv">research/fresh_forecast_validation/paired_day_bootstrap.csv</a></li><li><a href="research/fresh_forecast_validation/predictions.csv">research/fresh_forecast_validation/predictions.csv</a></li><li><a href="research/fresh_forecast_validation/protocol.json">research/fresh_forecast_validation/protocol.json</a></li><li><a href="research/frozen_dual_sentiment/README.md">research/frozen_dual_sentiment/README.md</a></li><li><a href="research/frozen_dual_sentiment/coverage.csv">research/frozen_dual_sentiment/coverage.csv</a></li><li><a href="research/frozen_dual_sentiment/hourly_series.csv">research/frozen_dual_sentiment/hourly_series.csv</a></li><li><a href="research/frozen_dual_sentiment/metrics.csv">research/frozen_dual_sentiment/metrics.csv</a></li><li><a href="research/frozen_dual_sentiment/portable_manifest.json">research/frozen_dual_sentiment/portable_manifest.json</a></li><li><a href="research/frozen_dual_sentiment/predictions.csv">research/frozen_dual_sentiment/predictions.csv</a></li><li><a href="research/frozen_dual_sentiment_plan.md">research/frozen_dual_sentiment_plan.md</a></li><li><a href="research/gpu_check.py">research/gpu_check.py</a><small>main · watch · record</small></li><li><a href="research/guard.py">research/guard.py</a><small>decisions · verify · raw_hashes · close</small></li><li><a href="research/historical_hourly_sentiment.csv">research/historical_hourly_sentiment.csv</a></li><li><a href="research/independent/README.md">research/independent/README.md</a></li><li><a href="research/independent/collector.mjs">research/independent/collector.mjs</a></li><li><a href="research/independent/coverage_2026-12-19.md">research/independent/coverage_2026-12-19.md</a></li><li><a href="research/independent/entry.mjs">research/independent/entry.mjs</a></li><li><a href="research/independent/github_coverage.py">research/independent/github_coverage.py</a><small>get · pages · audit · report</small></li><li><a href="research/independent/manage.ps1">research/independent/manage.ps1</a></li><li><a href="research/independent/phone.ps1">research/independent/phone.ps1</a></li><li><a href="research/independent/schema.sql">research/independent/schema.sql</a></li><li><a href="research/independent/test.mjs">research/independent/test.mjs</a></li><li><a href="research/independent/test_import.py">research/independent/test_import.py</a><small>ImportTest · test_cross_runtime</small></li><li><a href="research/independent/test_runtime.mjs">research/independent/test_runtime.mjs</a></li><li><a href="research/launch.ps1">research/launch.ps1</a></li><li><a href="research/literature_review_forecasting.md">research/literature_review_forecasting.md</a></li><li><a href="research/metrics.json">research/metrics.json</a></li><li><a href="research/monitor.py">research/monitor.py</a><small>atomic · alert · heartbeat · summarize · report · health</small></li><li><a href="research/paper/annotation_guidelines.md">research/paper/annotation_guidelines.md</a></li><li><a href="research/paper/ceo_brief.md">research/paper/ceo_brief.md</a></li><li><a href="research/paper/data_governance.md">research/paper/data_governance.md</a></li><li><a href="research/paper/dec19/Bluesky-Dissertation.docx">research/paper/dec19/Bluesky-Dissertation.docx</a></li><li><a href="research/paper/dec19/Bluesky-Dissertation.pdf">research/paper/dec19/Bluesky-Dissertation.pdf</a></li><li><a href="research/paper/dec19/Bluesky-IEEE.pdf">research/paper/dec19/Bluesky-IEEE.pdf</a></li><li><a href="research/paper/dec19/Bluesky-IEEE.tex">research/paper/dec19/Bluesky-IEEE.tex</a></li><li><a href="research/paper/dec19/README.md">research/paper/dec19/README.md</a></li><li><a href="research/paper/dec19/REVIEW.md">research/paper/dec19/REVIEW.md</a></li><li><a href="research/paper/dec19/audit.py">research/paper/dec19/audit.py</a><small>read · save · audit</small></li><li><a href="research/paper/dec19/build.py">research/paper/dec19/build.py</a><small>fmt · models · chart · txt · refline · texstr · texpaper · addxml · field · stylep · margins · dissertation · par · head · entry · caption · addtable · pageref · mark</small></li><li><a href="research/paper/dec19/coverage.png">research/paper/dec19/coverage.png</a></li><li><a href="research/paper/dec19/daily.png">research/paper/dec19/daily.png</a></li><li><a href="research/paper/dec19/day_audit.csv">research/paper/dec19/day_audit.csv</a></li><li><a href="research/paper/dec19/paired_audit.csv">research/paper/dec19/paired_audit.csv</a></li><li><a href="research/paper/dec19/references.txt">research/paper/dec19/references.txt</a></li><li><a href="research/paper/dec19/study.txt">research/paper/dec19/study.txt</a></li><li><a href="research/paper/draft.md">research/paper/draft.md</a></li><li><a href="research/paper/final/Bluesky-Dissertation.docx">research/paper/final/Bluesky-Dissertation.docx</a></li><li><a href="research/paper/final/Bluesky-Dissertation.pdf">research/paper/final/Bluesky-Dissertation.pdf</a></li><li><a href="research/paper/final/Bluesky-IEEE.pdf">research/paper/final/Bluesky-IEEE.pdf</a></li><li><a href="research/paper/final/Bluesky-IEEE.tex">research/paper/final/Bluesky-IEEE.tex</a></li><li><a href="research/paper/final/Bluesky-Viva.pptx">research/paper/final/Bluesky-Viva.pptx</a></li><li><a href="research/paper/final/IEEE-LaTeX.zip">research/paper/final/IEEE-LaTeX.zip</a></li><li><a href="research/paper/final/README.md">research/paper/final/README.md</a></li><li><a href="research/paper/final/REVIEW.md">research/paper/final/REVIEW.md</a></li><li><a href="research/paper/final/Results.html">research/paper/final/Results.html</a></li><li><a href="research/paper/final/VERIFICATION.md">research/paper/final/VERIFICATION.md</a></li><li><a href="research/paper/final/audit.py">research/paper/final/audit.py</a><small>read · save · audit</small></li><li><a href="research/paper/final/build.py">research/paper/final/build.py</a><small>fmt · models · chart · txt · refline · texstr · texpaper · addxml · field · stylep · margins · dissertation · par · head · entry · caption · addtable · pageref · mark</small></li><li><a href="research/paper/final/by_topic_day.csv">research/paper/final/by_topic_day.csv</a></li><li><a href="research/paper/final/coverage.png">research/paper/final/coverage.png</a></li><li><a href="research/paper/final/coverage_audit.csv">research/paper/final/coverage_audit.csv</a></li><li><a href="research/paper/final/daily.png">research/paper/final/daily.png</a></li><li><a href="research/paper/final/dashboard-preview.png">research/paper/final/dashboard-preview.png</a></li><li><a href="research/paper/final/dashboard.html.in">research/paper/final/dashboard.html.in</a><small>stats · pair · windows · cards · table · download · plot · inspect · forecast · diagnose · compare · coverage · methods · render</small></li><li><a href="research/paper/final/dashboard.py">research/paper/final/dashboard.py</a><small>hour · data · render</small></li><li><a href="research/paper/final/day_audit.csv">research/paper/final/day_audit.csv</a></li><li><a href="research/paper/final/extension_audit.csv">research/paper/final/extension_audit.csv</a></li><li><a href="research/paper/final/hour_counts.csv">research/paper/final/hour_counts.csv</a></li><li><a href="research/paper/final/paired_audit.csv">research/paper/final/paired_audit.csv</a></li><li><a href="research/paper/final/references.txt">research/paper/final/references.txt</a></li><li><a href="research/paper/final/scorecard.csv">research/paper/final/scorecard.csv</a></li><li><a href="research/paper/final/study.txt">research/paper/final/study.txt</a></li><li><a href="research/paper/final/target_composition.csv">research/paper/final/target_composition.csv</a></li><li><a href="research/paper/final/verify_extension.py">research/paper/final/verify_extension.py</a><small>audit_extension</small></li><li><a href="research/paper/limitations.md">research/paper/limitations.md</a></li><li><a href="research/paper/outline.md">research/paper/outline.md</a></li><li><a href="research/paper/reproducibility.md">research/paper/reproducibility.md</a></li><li><a href="research/paper/support/pilot_feasibility.csv">research/paper/support/pilot_feasibility.csv</a></li><li><a href="research/paper/support/pilot_feasibility.py">research/paper/support/pilot_feasibility.py</a><small>count_windows · main</small></li><li><a href="research/paper/venues.md">research/paper/venues.md</a></li><li><a href="research/pilot_config.json">research/pilot_config.json</a></li><li><a href="research/plot_results.py">research/plot_results.py</a></li><li><a href="research/progress.py">research/progress.py</a><small>benchmark_counts · summary</small></li><li><a href="research/protocol_config.yaml">research/protocol_config.yaml</a></li><li><a href="research/publication/build_step1_paper.py">research/publication/build_step1_paper.py</a><small>set_font · shade · cell_border · style_table · para · heading · caption · table_caption · add_table · main</small></li><li><a href="research/publication/evidence/analysis_summary.json">research/publication/evidence/analysis_summary.json</a></li><li><a href="research/publication/evidence/bluesky_disagreement_strata.csv">research/publication/evidence/bluesky_disagreement_strata.csv</a></li><li><a href="research/publication/evidence/confusion_calibration.json">research/publication/evidence/confusion_calibration.json</a></li><li><a href="research/publication/evidence/daily_mean_scores.csv">research/publication/evidence/daily_mean_scores.csv</a></li><li><a href="research/publication/evidence/diagnostic_split.csv">research/publication/evidence/diagnostic_split.csv</a></li><li><a href="research/publication/evidence/disagreement_decomposition.csv">research/publication/evidence/disagreement_decomposition.csv</a></li><li><a href="research/publication/evidence/historical_robustness.csv">research/publication/evidence/historical_robustness.csv</a></li><li><a href="research/publication/evidence/labeled_error_contribution.csv">research/publication/evidence/labeled_error_contribution.csv</a></li><li><a href="research/publication/evidence/labeled_error_strata.csv">research/publication/evidence/labeled_error_strata.csv</a></li><li><a href="research/publication/evidence/quantification_bags.csv">research/publication/evidence/quantification_bags.csv</a></li><li><a href="research/publication/evidence/quantification_summary.csv">research/publication/evidence/quantification_summary.csv</a></li><li><a href="research/publication/evidence/robustness_extended.csv">research/publication/evidence/robustness_extended.csv</a></li><li><a href="research/publication/evidence/validation_audit.json">research/publication/evidence/validation_audit.json</a></li><li><a href="research/publication/manuscript/Enhanced%20Sentiment%20Research%20Paper.docx">research/publication/manuscript/Enhanced Sentiment Research Paper.docx</a></li><li><a href="research/publication/manuscript/Enhanced%20Sentiment%20Research%20Paper.pdf">research/publication/manuscript/Enhanced Sentiment Research Paper.pdf</a></li><li><a href="research/publication/manuscript/Step%201%20Quantification%20Manuscript.docx">research/publication/manuscript/Step 1 Quantification Manuscript.docx</a></li><li><a href="research/publication/manuscript/Step%201%20Quantification%20Manuscript.pdf">research/publication/manuscript/Step 1 Quantification Manuscript.pdf</a></li><li><a href="research/publication/manuscript/quantification_diagnostic.png">research/publication/manuscript/quantification_diagnostic.png</a></li><li><a href="research/publication/manuscript/robustness_diagnostic.png">research/publication/manuscript/robustness_diagnostic.png</a></li><li><a href="research/publication/plot_step1.py">research/publication/plot_step1.py</a></li><li><a href="research/qwen_config.json">research/qwen_config.json</a></li><li><a href="research/replay/post_timings.csv">research/replay/post_timings.csv</a></li><li><a href="research/replay/protocol.json">research/replay/protocol.json</a></li><li><a href="research/replay/summary.json">research/replay/summary.json</a></li><li><a href="research/reproduce.py">research/reproduce.py</a><small>main</small></li><li><a href="research/requirements.cpu.lock">research/requirements.cpu.lock</a></li><li><a href="research/requirements.lock">research/requirements.lock</a></li><li><a href="research/results/device_comparison/manifest.json">research/results/device_comparison/manifest.json</a></li><li><a href="research/results/device_comparison/paired_batches.csv">research/results/device_comparison/paired_batches.csv</a></li><li><a href="research/results/device_comparison/summary.json">research/results/device_comparison/summary.json</a></li><li><a href="research/results/figures/exploratory/main/fig1_pipeline.png">research/results/figures/exploratory/main/fig1_pipeline.png</a></li><li><a href="research/results/figures/exploratory/main/fig2_weather.png">research/results/figures/exploratory/main/fig2_weather.png</a></li><li><a href="research/results/figures/exploratory/main/fig3_weather.png">research/results/figures/exploratory/main/fig3_weather.png</a></li><li><a href="research/results/figures/exploratory/main/fig4_coverage.png">research/results/figures/exploratory/main/fig4_coverage.png</a></li><li><a href="research/results/figures/exploratory/main/manifest.json">research/results/figures/exploratory/main/manifest.json</a></li><li><a href="research/results/figures/sensitivity/no_backfill/fig1_pipeline.png">research/results/figures/sensitivity/no_backfill/fig1_pipeline.png</a></li><li><a href="research/results/figures/sensitivity/no_backfill/fig4_coverage.png">research/results/figures/sensitivity/no_backfill/fig4_coverage.png</a></li><li><a href="research/results/figures/sensitivity/no_backfill/manifest.json">research/results/figures/sensitivity/no_backfill/manifest.json</a></li><li><a href="research/results/figures/sensitivity/strict20/fig1_pipeline.png">research/results/figures/sensitivity/strict20/fig1_pipeline.png</a></li><li><a href="research/results/figures/sensitivity/strict20/fig4_coverage.png">research/results/figures/sensitivity/strict20/fig4_coverage.png</a></li><li><a href="research/results/figures/sensitivity/strict20/manifest.json">research/results/figures/sensitivity/strict20/manifest.json</a></li><li><a href="research/results/figures/sensitivity/target16/fig1_pipeline.png">research/results/figures/sensitivity/target16/fig1_pipeline.png</a></li><li><a href="research/results/figures/sensitivity/target16/fig2_news.png">research/results/figures/sensitivity/target16/fig2_news.png</a></li><li><a href="research/results/figures/sensitivity/target16/fig3_news.png">research/results/figures/sensitivity/target16/fig3_news.png</a></li><li><a href="research/results/figures/sensitivity/target16/fig4_coverage.png">research/results/figures/sensitivity/target16/fig4_coverage.png</a></li><li><a href="research/results/figures/sensitivity/target16/manifest.json">research/results/figures/sensitivity/target16/manifest.json</a></li><li><a href="research/results/figures/sensitivity/target8/fig1_pipeline.png">research/results/figures/sensitivity/target8/fig1_pipeline.png</a></li><li><a href="research/results/figures/sensitivity/target8/fig2_game.png">research/results/figures/sensitivity/target8/fig2_game.png</a></li><li><a href="research/results/figures/sensitivity/target8/fig2_news.png">research/results/figures/sensitivity/target8/fig2_news.png</a></li><li><a href="research/results/figures/sensitivity/target8/fig2_work.png">research/results/figures/sensitivity/target8/fig2_work.png</a></li><li><a href="research/results/figures/sensitivity/target8/fig3_game.png">research/results/figures/sensitivity/target8/fig3_game.png</a></li><li><a href="research/results/figures/sensitivity/target8/fig3_news.png">research/results/figures/sensitivity/target8/fig3_news.png</a></li><li><a href="research/results/figures/sensitivity/target8/fig3_work.png">research/results/figures/sensitivity/target8/fig3_work.png</a></li><li><a href="research/results/figures/sensitivity/target8/fig4_coverage.png">research/results/figures/sensitivity/target8/fig4_coverage.png</a></li><li><a href="research/results/figures/sensitivity/target8/manifest.json">research/results/figures/sensitivity/target8/manifest.json</a></li><li><a href="research/results/figures/short_exploratory/main/fig1_pipeline.png">research/results/figures/short_exploratory/main/fig1_pipeline.png</a></li><li><a href="research/results/figures/short_exploratory/main/fig2_game.png">research/results/figures/short_exploratory/main/fig2_game.png</a></li><li><a href="research/results/figures/short_exploratory/main/fig2_news.png">research/results/figures/short_exploratory/main/fig2_news.png</a></li><li><a href="research/results/figures/short_exploratory/main/fig2_work.png">research/results/figures/short_exploratory/main/fig2_work.png</a></li><li><a href="research/results/figures/short_exploratory/main/fig3_game.png">research/results/figures/short_exploratory/main/fig3_game.png</a></li><li><a href="research/results/figures/short_exploratory/main/fig3_news.png">research/results/figures/short_exploratory/main/fig3_news.png</a></li><li><a href="research/results/figures/short_exploratory/main/fig3_work.png">research/results/figures/short_exploratory/main/fig3_work.png</a></li><li><a href="research/results/figures/short_exploratory/main/fig4_coverage.png">research/results/figures/short_exploratory/main/fig4_coverage.png</a></li><li><a href="research/results/figures/short_exploratory/main/manifest.json">research/results/figures/short_exploratory/main/manifest.json</a></li><li><a href="research/results/gpu_check/devices.json">research/results/gpu_check/devices.json</a></li><li><a href="research/results/gpu_check/manifest.json">research/results/gpu_check/manifest.json</a></li><li><a href="research/results/tables/exploratory/main/confusion.csv">research/results/tables/exploratory/main/confusion.csv</a></li><li><a href="research/results/tables/exploratory/main/daily.csv">research/results/tables/exploratory/main/daily.csv</a></li><li><a href="research/results/tables/exploratory/main/daily_differences.csv">research/results/tables/exploratory/main/daily_differences.csv</a></li><li><a href="research/results/tables/exploratory/main/daily_eligibility.csv">research/results/tables/exploratory/main/daily_eligibility.csv</a></li><li><a href="research/results/tables/exploratory/main/interactions.csv">research/results/tables/exploratory/main/interactions.csv</a></li><li><a href="research/results/tables/exploratory/main/leave_day_out.csv">research/results/tables/exploratory/main/leave_day_out.csv</a></li><li><a href="research/results/tables/exploratory/main/manifest.json">research/results/tables/exploratory/main/manifest.json</a></li><li><a href="research/results/tables/exploratory/main/per_class.csv">research/results/tables/exploratory/main/per_class.csv</a></li><li><a href="research/results/tables/exploratory/main/rank_tests.csv">research/results/tables/exploratory/main/rank_tests.csv</a></li><li><a href="research/results/tables/exploratory/main/table1.csv">research/results/tables/exploratory/main/table1.csv</a></li><li><a href="research/results/tables/exploratory/main/table2.csv">research/results/tables/exploratory/main/table2.csv</a></li><li><a href="research/results/tables/exploratory/main/table3.csv">research/results/tables/exploratory/main/table3.csv</a></li><li><a href="research/results/tables/exploratory/main/table4.csv">research/results/tables/exploratory/main/table4.csv</a></li><li><a href="research/results/tables/sensitivity/no_backfill/block_intervals.csv">research/results/tables/sensitivity/no_backfill/block_intervals.csv</a></li><li><a href="research/results/tables/sensitivity/no_backfill/confusion.csv">research/results/tables/sensitivity/no_backfill/confusion.csv</a></li><li><a href="research/results/tables/sensitivity/no_backfill/daily.csv">research/results/tables/sensitivity/no_backfill/daily.csv</a></li><li><a href="research/results/tables/sensitivity/no_backfill/daily_differences.csv">research/results/tables/sensitivity/no_backfill/daily_differences.csv</a></li><li><a href="research/results/tables/sensitivity/no_backfill/daily_eligibility.csv">research/results/tables/sensitivity/no_backfill/daily_eligibility.csv</a></li><li><a href="research/results/tables/sensitivity/no_backfill/interactions.csv">research/results/tables/sensitivity/no_backfill/interactions.csv</a></li><li><a href="research/results/tables/sensitivity/no_backfill/leave_day_out.csv">research/results/tables/sensitivity/no_backfill/leave_day_out.csv</a></li><li><a href="research/results/tables/sensitivity/no_backfill/manifest.json">research/results/tables/sensitivity/no_backfill/manifest.json</a></li><li><a href="research/results/tables/sensitivity/no_backfill/per_class.csv">research/results/tables/sensitivity/no_backfill/per_class.csv</a></li><li><a href="research/results/tables/sensitivity/no_backfill/pooled_daily.csv">research/results/tables/sensitivity/no_backfill/pooled_daily.csv</a></li><li><a href="research/results/tables/sensitivity/no_backfill/pooled_leave_day_out.csv">research/results/tables/sensitivity/no_backfill/pooled_leave_day_out.csv</a></li><li><a href="research/results/tables/sensitivity/no_backfill/primary.csv">research/results/tables/sensitivity/no_backfill/primary.csv</a></li><li><a href="research/results/tables/sensitivity/no_backfill/rank_tests.csv">research/results/tables/sensitivity/no_backfill/rank_tests.csv</a></li><li><a href="research/results/tables/sensitivity/no_backfill/table1.csv">research/results/tables/sensitivity/no_backfill/table1.csv</a></li><li><a href="research/results/tables/sensitivity/no_backfill/table2.csv">research/results/tables/sensitivity/no_backfill/table2.csv</a></li><li><a href="research/results/tables/sensitivity/no_backfill/table3.csv">research/results/tables/sensitivity/no_backfill/table3.csv</a></li><li><a href="research/results/tables/sensitivity/no_backfill/table4.csv">research/results/tables/sensitivity/no_backfill/table4.csv</a></li><li><a href="research/results/tables/sensitivity/no_backfill/topic_status.csv">research/results/tables/sensitivity/no_backfill/topic_status.csv</a></li><li><a href="research/results/tables/sensitivity/strict20/block_intervals.csv">research/results/tables/sensitivity/strict20/block_intervals.csv</a></li><li><a href="research/results/tables/sensitivity/strict20/confusion.csv">research/results/tables/sensitivity/strict20/confusion.csv</a></li><li><a href="research/results/tables/sensitivity/strict20/daily.csv">research/results/tables/sensitivity/strict20/daily.csv</a></li><li><a href="research/results/tables/sensitivity/strict20/daily_differences.csv">research/results/tables/sensitivity/strict20/daily_differences.csv</a></li><li><a href="research/results/tables/sensitivity/strict20/daily_eligibility.csv">research/results/tables/sensitivity/strict20/daily_eligibility.csv</a></li><li><a href="research/results/tables/sensitivity/strict20/interactions.csv">research/results/tables/sensitivity/strict20/interactions.csv</a></li><li><a href="research/results/tables/sensitivity/strict20/leave_day_out.csv">research/results/tables/sensitivity/strict20/leave_day_out.csv</a></li><li><a href="research/results/tables/sensitivity/strict20/manifest.json">research/results/tables/sensitivity/strict20/manifest.json</a></li><li><a href="research/results/tables/sensitivity/strict20/per_class.csv">research/results/tables/sensitivity/strict20/per_class.csv</a></li><li><a href="research/results/tables/sensitivity/strict20/pooled_daily.csv">research/results/tables/sensitivity/strict20/pooled_daily.csv</a></li><li><a href="research/results/tables/sensitivity/strict20/pooled_leave_day_out.csv">research/results/tables/sensitivity/strict20/pooled_leave_day_out.csv</a></li><li><a href="research/results/tables/sensitivity/strict20/primary.csv">research/results/tables/sensitivity/strict20/primary.csv</a></li><li><a href="research/results/tables/sensitivity/strict20/rank_tests.csv">research/results/tables/sensitivity/strict20/rank_tests.csv</a></li><li><a href="research/results/tables/sensitivity/strict20/table1.csv">research/results/tables/sensitivity/strict20/table1.csv</a></li><li><a href="research/results/tables/sensitivity/strict20/table2.csv">research/results/tables/sensitivity/strict20/table2.csv</a></li><li><a href="research/results/tables/sensitivity/strict20/table3.csv">research/results/tables/sensitivity/strict20/table3.csv</a></li><li><a href="research/results/tables/sensitivity/strict20/table4.csv">research/results/tables/sensitivity/strict20/table4.csv</a></li><li><a href="research/results/tables/sensitivity/strict20/topic_status.csv">research/results/tables/sensitivity/strict20/topic_status.csv</a></li><li><a href="research/results/tables/sensitivity/target16/block_intervals.csv">research/results/tables/sensitivity/target16/block_intervals.csv</a></li><li><a href="research/results/tables/sensitivity/target16/confusion.csv">research/results/tables/sensitivity/target16/confusion.csv</a></li><li><a href="research/results/tables/sensitivity/target16/daily.csv">research/results/tables/sensitivity/target16/daily.csv</a></li><li><a href="research/results/tables/sensitivity/target16/daily_differences.csv">research/results/tables/sensitivity/target16/daily_differences.csv</a></li><li><a href="research/results/tables/sensitivity/target16/daily_eligibility.csv">research/results/tables/sensitivity/target16/daily_eligibility.csv</a></li><li><a href="research/results/tables/sensitivity/target16/descriptive_only.csv">research/results/tables/sensitivity/target16/descriptive_only.csv</a></li><li><a href="research/results/tables/sensitivity/target16/interactions.csv">research/results/tables/sensitivity/target16/interactions.csv</a></li><li><a href="research/results/tables/sensitivity/target16/leave_day_out.csv">research/results/tables/sensitivity/target16/leave_day_out.csv</a></li><li><a href="research/results/tables/sensitivity/target16/manifest.json">research/results/tables/sensitivity/target16/manifest.json</a></li><li><a href="research/results/tables/sensitivity/target16/per_class.csv">research/results/tables/sensitivity/target16/per_class.csv</a></li><li><a href="research/results/tables/sensitivity/target16/pooled_daily.csv">research/results/tables/sensitivity/target16/pooled_daily.csv</a></li><li><a href="research/results/tables/sensitivity/target16/pooled_leave_day_out.csv">research/results/tables/sensitivity/target16/pooled_leave_day_out.csv</a></li><li><a href="research/results/tables/sensitivity/target16/primary.csv">research/results/tables/sensitivity/target16/primary.csv</a></li><li><a href="research/results/tables/sensitivity/target16/rank_tests.csv">research/results/tables/sensitivity/target16/rank_tests.csv</a></li><li><a href="research/results/tables/sensitivity/target16/table1.csv">research/results/tables/sensitivity/target16/table1.csv</a></li><li><a href="research/results/tables/sensitivity/target16/table2.csv">research/results/tables/sensitivity/target16/table2.csv</a></li><li><a href="research/results/tables/sensitivity/target16/table3.csv">research/results/tables/sensitivity/target16/table3.csv</a></li><li><a href="research/results/tables/sensitivity/target16/table4.csv">research/results/tables/sensitivity/target16/table4.csv</a></li><li><a href="research/results/tables/sensitivity/target16/topic_status.csv">research/results/tables/sensitivity/target16/topic_status.csv</a></li><li><a href="research/results/tables/sensitivity/target8/block_intervals.csv">research/results/tables/sensitivity/target8/block_intervals.csv</a></li><li><a href="research/results/tables/sensitivity/target8/confusion.csv">research/results/tables/sensitivity/target8/confusion.csv</a></li><li><a href="research/results/tables/sensitivity/target8/daily.csv">research/results/tables/sensitivity/target8/daily.csv</a></li><li><a href="research/results/tables/sensitivity/target8/daily_differences.csv">research/results/tables/sensitivity/target8/daily_differences.csv</a></li><li><a href="research/results/tables/sensitivity/target8/daily_eligibility.csv">research/results/tables/sensitivity/target8/daily_eligibility.csv</a></li><li><a href="research/results/tables/sensitivity/target8/descriptive_only.csv">research/results/tables/sensitivity/target8/descriptive_only.csv</a></li><li><a href="research/results/tables/sensitivity/target8/interactions.csv">research/results/tables/sensitivity/target8/interactions.csv</a></li><li><a href="research/results/tables/sensitivity/target8/leave_day_out.csv">research/results/tables/sensitivity/target8/leave_day_out.csv</a></li><li><a href="research/results/tables/sensitivity/target8/manifest.json">research/results/tables/sensitivity/target8/manifest.json</a></li><li><a href="research/results/tables/sensitivity/target8/per_class.csv">research/results/tables/sensitivity/target8/per_class.csv</a></li><li><a href="research/results/tables/sensitivity/target8/pooled_daily.csv">research/results/tables/sensitivity/target8/pooled_daily.csv</a></li><li><a href="research/results/tables/sensitivity/target8/pooled_leave_day_out.csv">research/results/tables/sensitivity/target8/pooled_leave_day_out.csv</a></li><li><a href="research/results/tables/sensitivity/target8/primary.csv">research/results/tables/sensitivity/target8/primary.csv</a></li><li><a href="research/results/tables/sensitivity/target8/rank_tests.csv">research/results/tables/sensitivity/target8/rank_tests.csv</a></li><li><a href="research/results/tables/sensitivity/target8/table1.csv">research/results/tables/sensitivity/target8/table1.csv</a></li><li><a href="research/results/tables/sensitivity/target8/table2.csv">research/results/tables/sensitivity/target8/table2.csv</a></li><li><a href="research/results/tables/sensitivity/target8/table3.csv">research/results/tables/sensitivity/target8/table3.csv</a></li><li><a href="research/results/tables/sensitivity/target8/table4.csv">research/results/tables/sensitivity/target8/table4.csv</a></li><li><a href="research/results/tables/sensitivity/target8/topic_status.csv">research/results/tables/sensitivity/target8/topic_status.csv</a></li><li><a href="research/results/tables/short_exploratory/main/block_intervals.csv">research/results/tables/short_exploratory/main/block_intervals.csv</a></li><li><a href="research/results/tables/short_exploratory/main/confusion.csv">research/results/tables/short_exploratory/main/confusion.csv</a></li><li><a href="research/results/tables/short_exploratory/main/daily.csv">research/results/tables/short_exploratory/main/daily.csv</a></li><li><a href="research/results/tables/short_exploratory/main/daily_differences.csv">research/results/tables/short_exploratory/main/daily_differences.csv</a></li><li><a href="research/results/tables/short_exploratory/main/daily_eligibility.csv">research/results/tables/short_exploratory/main/daily_eligibility.csv</a></li><li><a href="research/results/tables/short_exploratory/main/descriptive_only.csv">research/results/tables/short_exploratory/main/descriptive_only.csv</a></li><li><a href="research/results/tables/short_exploratory/main/interactions.csv">research/results/tables/short_exploratory/main/interactions.csv</a></li><li><a href="research/results/tables/short_exploratory/main/leave_day_out.csv">research/results/tables/short_exploratory/main/leave_day_out.csv</a></li><li><a href="research/results/tables/short_exploratory/main/manifest.json">research/results/tables/short_exploratory/main/manifest.json</a></li><li><a href="research/results/tables/short_exploratory/main/noise_comparison.csv">research/results/tables/short_exploratory/main/noise_comparison.csv</a></li><li><a href="research/results/tables/short_exploratory/main/per_class.csv">research/results/tables/short_exploratory/main/per_class.csv</a></li><li><a href="research/results/tables/short_exploratory/main/pooled_daily.csv">research/results/tables/short_exploratory/main/pooled_daily.csv</a></li><li><a href="research/results/tables/short_exploratory/main/pooled_leave_day_out.csv">research/results/tables/short_exploratory/main/pooled_leave_day_out.csv</a></li><li><a href="research/results/tables/short_exploratory/main/primary.csv">research/results/tables/short_exploratory/main/primary.csv</a></li><li><a href="research/results/tables/short_exploratory/main/rank_tests.csv">research/results/tables/short_exploratory/main/rank_tests.csv</a></li><li><a href="research/results/tables/short_exploratory/main/split_half.csv">research/results/tables/short_exploratory/main/split_half.csv</a></li><li><a href="research/results/tables/short_exploratory/main/table1.csv">research/results/tables/short_exploratory/main/table1.csv</a></li><li><a href="research/results/tables/short_exploratory/main/table2.csv">research/results/tables/short_exploratory/main/table2.csv</a></li><li><a href="research/results/tables/short_exploratory/main/table3.csv">research/results/tables/short_exploratory/main/table3.csv</a></li><li><a href="research/results/tables/short_exploratory/main/table4.csv">research/results/tables/short_exploratory/main/table4.csv</a></li><li><a href="research/results/tables/short_exploratory/main/topic_status.csv">research/results/tables/short_exploratory/main/topic_status.csv</a></li><li><a href="research/reuse.py">research/reuse.py</a><small>Reuse · __init__ · observe</small></li><li><a href="research/run.py">research/run.py</a><small>execute</small></li><li><a href="research/runtime/batch_timings.csv">research/runtime/batch_timings.csv</a></li><li><a href="research/runtime/protocol.json">research/runtime/protocol.json</a></li><li><a href="research/runtime/summary.csv">research/runtime/summary.csv</a></li><li><a href="research/sample_size_6_vs_12/README.md">research/sample_size_6_vs_12/README.md</a></li><li><a href="research/sample_size_6_vs_12/coverage.csv">research/sample_size_6_vs_12/coverage.csv</a></li><li><a href="research/sample_size_6_vs_12/daily.csv">research/sample_size_6_vs_12/daily.csv</a></li><li><a href="research/sample_size_6_vs_12/music_six_post_reference.csv">research/sample_size_6_vs_12/music_six_post_reference.csv</a></li><li><a href="research/sample_size_6_vs_12/overall.csv">research/sample_size_6_vs_12/overall.csv</a></li><li><a href="research/sample_size_6_vs_12/predictions.csv">research/sample_size_6_vs_12/predictions.csv</a></li><li><a href="research/sample_size_shared_target/README.md">research/sample_size_shared_target/README.md</a></li><li><a href="research/sample_size_shared_target/coverage.csv">research/sample_size_shared_target/coverage.csv</a></li><li><a href="research/sample_size_shared_target/daily.csv">research/sample_size_shared_target/daily.csv</a></li><li><a href="research/sample_size_shared_target/overall.csv">research/sample_size_shared_target/overall.csv</a></li><li><a href="research/sample_size_shared_target/predictions.csv">research/sample_size_shared_target/predictions.csv</a></li><li><a href="research/sample_size_smoothing/README.md">research/sample_size_smoothing/README.md</a></li><li><a href="research/sample_size_smoothing/forecast_metrics_by_seed.csv">research/sample_size_smoothing/forecast_metrics_by_seed.csv</a></li><li><a href="research/sample_size_smoothing/forecast_metrics_summary.csv">research/sample_size_smoothing/forecast_metrics_summary.csv</a></li><li><a href="research/sample_size_smoothing/predictions.csv">research/sample_size_smoothing/predictions.csv</a></li><li><a href="research/sample_size_smoothing/protocol.json">research/sample_size_smoothing/protocol.json</a></li><li><a href="research/sample_size_smoothing/sample_error_by_seed.csv">research/sample_size_smoothing/sample_error_by_seed.csv</a></li><li><a href="research/sample_size_smoothing/sample_error_summary.csv">research/sample_size_smoothing/sample_error_summary.csv</a></li><li><a href="research/sample_size_smoothing/sample_size_error.png">research/sample_size_smoothing/sample_size_error.png</a></li><li><a href="research/sample_size_smoothing/sampled_series.csv">research/sample_size_smoothing/sampled_series.csv</a></li><li><a href="research/sample_size_smoothing/smoothing_vs_ridge.csv">research/sample_size_smoothing/smoothing_vs_ridge.csv</a></li><li><a href="research/sampling.py">research/sampling.py</a><small>grid · key · clean · wait_slot · write_once · fetch · collect · read_samples · coverage</small></li><li><a href="research/scoring.py">research/scoring.py</a><small>fingerprint · cached_labels · aggregate · main</small></li><li><a href="research/submission/Assessment%20Guide.md">research/submission/Assessment Guide.md</a></li><li><a href="research/submission/Dissertation.docx">research/submission/Dissertation.docx</a></li><li><a href="research/submission/Dissertation.pdf">research/submission/Dissertation.pdf</a></li><li><a href="research/submission/Project%20Presentation.pdf">research/submission/Project Presentation.pdf</a></li><li><a href="research/submission/Project%20Presentation.pptx">research/submission/Project Presentation.pptx</a></li><li><a href="research/submission/Research%20Manuscript.docx">research/submission/Research Manuscript.docx</a></li><li><a href="research/submission/Research%20Manuscript.pdf">research/submission/Research Manuscript.pdf</a></li><li><a href="research/submission/START%20HERE.md">research/submission/START HERE.md</a></li><li><a href="research/submission/Viva%20Preparation.md">research/submission/Viva Preparation.md</a></li><li><a href="research/temporal/sentiment_15min.csv">research/temporal/sentiment_15min.csv</a></li><li><a href="research/temporal/sentiment_D.csv">research/temporal/sentiment_D.csv</a></li><li><a href="research/temporal/sentiment_h.csv">research/temporal/sentiment_h.csv</a></li><li><a href="research/temporal/summary.json">research/temporal/summary.json</a></li><li><a href="research/tests/test_amendment.py">research/tests/test_amendment.py</a><small>setup_frame · Amended · setUp · test_joint_blocks_noise · test_degenerate_and_calendar · test_blinding_and_conflicts · test_collector_retry_idempotent · test_coverage_due_and_reuse · test_report_fixture</small></li><li><a href="research/tests/test_analysis.py">research/tests/test_analysis.py</a><small>Integrity · test_calendar_and_pairing · test_finite_clusters · test_invalid_answer · test_sampling</small></li><li><a href="research/tests/test_cloud_recovery.py">research/tests/test_cloud_recovery.py</a><small>Recovery · setUp · key · fetch · run_pass · test_recover_and_idle · test_final_bundle_and_transient_failure · test_recovery_deadline_and_skip_existing_bundle · test_full_calendar_after_dropped_triggers</small></li><li><a href="research/tests/test_gpu.py">research/tests/test_gpu.py</a><small>Accelerator · test_no_silent_cpu · test_mixed_model_rejected</small></li><li><a href="research/tests/test_guards.py">research/tests/test_guards.py</a><small>GateChecks · test_incomplete_study_cannot_collect · test_snapshot_tampering · test_same_length_shifted_calendar_is_rejected · test_report_required</small></li><li><a href="research/tests/test_pipeline.py">research/tests/test_pipeline.py</a><small>Synthetic · predict · Pipeline · test_joint_and_alternate · test_numerical_inference</small></li><li><a href="research/tests/test_reuse.py">research/tests/test_reuse.py</a><small>ReuseChecks · test_distinct_hours_and_first_eligible</small></li><li><a href="research/tests/test_three_day.py">research/tests/test_three_day.py</a><small>ThreeDay · test_calendar · test_roundtrip_tampering_and_immutable_import · test_inventory_ignores_other_runs</small></li><li><a href="research/tests/test_windows.py">research/tests/test_windows.py</a><small>TestWindows · setUp · test_past_only · test_same_target · test_intersection · test_metrics</small></li><li><a href="research/timestral_evaluation/.gitkeep">research/timestral_evaluation/.gitkeep</a></li><li><a href="research/timestral_evaluation/README.md">research/timestral_evaluation/README.md</a></li><li><a href="research/timestral_evaluation/metrics.csv">research/timestral_evaluation/metrics.csv</a></li><li><a href="research/timestral_evaluation/predictions.csv">research/timestral_evaluation/predictions.csv</a></li><li><a href="research/timestral_evaluation/protocol.json">research/timestral_evaluation/protocol.json</a></li><li><a href="research/timestral_exploratory_plan.md">research/timestral_exploratory_plan.md</a></li><li><a href="research/timestral_fresh_period/.gitkeep">research/timestral_fresh_period/.gitkeep</a></li><li><a href="research/timestral_fresh_period/README.md">research/timestral_fresh_period/README.md</a></li><li><a href="research/timestral_fresh_period/coverage.csv">research/timestral_fresh_period/coverage.csv</a></li><li><a href="research/timestral_fresh_period/hourly_series.csv">research/timestral_fresh_period/hourly_series.csv</a></li><li><a href="research/timestral_fresh_period/metrics.csv">research/timestral_fresh_period/metrics.csv</a></li><li><a href="research/timestral_fresh_period/portable_manifest.json">research/timestral_fresh_period/portable_manifest.json</a></li><li><a href="research/timestral_fresh_period/predictions.csv">research/timestral_fresh_period/predictions.csv</a></li><li><a href="research/timestral_fresh_period/protocol.json">research/timestral_fresh_period/protocol.json</a></li><li><a href="research/timestral_fresh_period_plan.md">research/timestral_fresh_period_plan.md</a></li><li><a href="research/validation.py">research/validation.py</a><small>candidates · select · sheet · resolve · metrics · main</small></li><li><a href="research/windows.py">research/windows.py</a><small>ranked · order · scores · eligible · history_matrix · ridge_at</small></li><li><a href="scripts/build_project_guide.cjs">scripts/build_project_guide.cjs</a><small>indexRow · files · filter · highlight</small></li><li><a href="scripts/check_dashboard.cjs">scripts/check_dashboard.cjs</a><small>close</small></li><li><a href="scripts/explain_results.py">scripts/explain_results.py</a><small>load_cases · trace · summarize · main</small></li><li><a href="scripts/prepare_legacy_manifests.py">scripts/prepare_legacy_manifests.py</a><small>main</small></li><li><a href="scripts/remove_scheduled_task.ps1">scripts/remove_scheduled_task.ps1</a></li><li><a href="scripts/run_monitor.ps1">scripts/run_monitor.ps1</a></li><li><a href="scripts/setup_scheduled_task.ps1">scripts/setup_scheduled_task.ps1</a></li><li><a href="scripts/start_monitor_background.ps1">scripts/start_monitor_background.ps1</a></li><li><a href="scripts/stop_monitor.ps1">scripts/stop_monitor.ps1</a></li><li><a href="scripts/verify_results.py">scripts/verify_results.py</a><small>require · compare · check_links · main</small></li><li><a href="sentiment/benchmark.py">sentiment/benchmark.py</a><small>main</small></li><li><a href="sentiment/benchmark_summary.py">sentiment/benchmark_summary.py</a><small>scores · main</small></li><li><a href="sentiment/bilstm_model.py">sentiment/bilstm_model.py</a></li><li><a href="sentiment/bilstm_predict.py">sentiment/bilstm_predict.py</a></li><li><a href="sentiment/chronos_comparison.py">sentiment/chronos_comparison.py</a><small>main</small></li><li><a href="sentiment/chronos_count_finetune.py">sentiment/chronos_count_finetune.py</a><small>sample · check_past_only_mask · main · context · predict</small></li><li><a href="sentiment/chronos_finetune_weather.py">sentiment/chronos_finetune_weather.py</a><small>main · context</small></li><li><a href="sentiment/chronos_history_comparison.py">sentiment/chronos_history_comparison.py</a><small>main · usable_context</small></li><li><a href="sentiment/classify_hourly_sample.py">sentiment/classify_hourly_sample.py</a><small>main</small></li><li><a href="sentiment/create_evaluation_sample.py">sentiment/create_evaluation_sample.py</a></li><li><a href="sentiment/cross_topic_forecast.py">sentiment/cross_topic_forecast.py</a><small>weighted_levels · main</small></li><li><a href="sentiment/cross_topic_fresh_dec3.py">sentiment/cross_topic_fresh_dec3.py</a></li><li><a href="sentiment/cross_topic_long_test.py">sentiment/cross_topic_long_test.py</a></li><li><a href="sentiment/cross_topic_summary.py">sentiment/cross_topic_summary.py</a><small>main</small></li><li><a href="sentiment/evaluate_forecast_extension.py">sentiment/evaluate_forecast_extension.py</a><small>forecast · main</small></li><li><a href="sentiment/evaluatebilstm.py">sentiment/evaluatebilstm.py</a></li><li><a href="sentiment/forecast_horizons.py">sentiment/forecast_horizons.py</a><small>predict · main</small></li><li><a href="sentiment/forecast_sampled_28days.py">sentiment/forecast_sampled_28days.py</a><small>feat · training · ridge · evaluate · main</small></li><li><a href="sentiment/forecast_sentiment.py">sentiment/forecast_sentiment.py</a><small>features · ridge_forecast · metrics · run</small></li><li><a href="sentiment/forecast_uncertainty.py">sentiment/forecast_uncertainty.py</a><small>main</small></li><li><a href="sentiment/forecast_vader_full_sample.py">sentiment/forecast_vader_full_sample.py</a><small>main</small></li><li><a href="sentiment/fresh_forecast_validation.py">sentiment/fresh_forecast_validation.py</a><small>sha · main</small></li><li><a href="sentiment/frozen_dual_sentiment.py">sentiment/frozen_dual_sentiment.py</a><small>verify_frozen · main</small></li><li><a href="sentiment/msc_paper_analysis.py">sentiment/msc_paper_analysis.py</a><small>score_of · strata · suitable_excerpt · clip · labeled_error_analysis · historical_analysis · main</small></li><li><a href="sentiment/plot_forecast_sampled.py">sentiment/plot_forecast_sampled.py</a></li><li><a href="sentiment/publication_analysis.py">sentiment/publication_analysis.py</a><small>constrained_acc · quantification · robustness · main</small></li><li><a href="sentiment/rain_bilstm.py">sentiment/rain_bilstm.py</a></li><li><a href="sentiment/replay_benchmark.py">sentiment/replay_benchmark.py</a><small>main · classify · consume</small></li><li><a href="sentiment/research_results.py">sentiment/research_results.py</a><small>load_predictions · cross_tab · evaluate · compare · summarize</small></li><li><a href="sentiment/roberta_model.py">sentiment/roberta_model.py</a></li><li><a href="sentiment/runtime_benchmark.py">sentiment/runtime_benchmark.py</a><small>main · classify</small></li><li><a href="sentiment/sample_size_6_vs_12.py">sentiment/sample_size_6_vs_12.py</a><small>main</small></li><li><a href="sentiment/sample_size_smoothing.py">sentiment/sample_size_smoothing.py</a><small>exponential_levels · eligible · main</small></li><li><a href="sentiment/smoothing_results.py">sentiment/smoothing_results.py</a><small>main</small></li><li><a href="sentiment/summarize_fresh_forecast.py">sentiment/summarize_fresh_forecast.py</a><small>main</small></li><li><a href="sentiment/temporal_analysis.py">sentiment/temporal_analysis.py</a><small>main</small></li><li><a href="sentiment/timestral_comparison.py">sentiment/timestral_comparison.py</a><small>main</small></li><li><a href="sentiment/timestral_fresh_period.py">sentiment/timestral_fresh_period.py</a><small>main</small></li><li><a href="sentiment/vader.py">sentiment/vader.py</a><small>classify</small></li><li><a href="status.py">status.py</a><small>fmt_duration · folder_size_gb · parse_minute · find_outages · main</small></li><li><a href="stream_monitor.py">stream_monitor.py</a><small>classify_text · extract_post_data · normalize_text · _detect_top_language · is_english_post · is_junk_text · passes_filters · save_record · process_message · log_and_reset_stats · maintenance_loop · connect_and_stream · stream_and_classify · run_all · main</small></li></ul></section>
+</article></main>
+<script>
+const byId=id=>document.getElementById(id);
+const q=byId('q'),lookup=byId('lookup');
+const rows=[...document.querySelectorAll('#files li')],parts=[...document.querySelectorAll('section[id^="s"]')];
+const nav=[...document.querySelectorAll('nav a')];
+function files(){
+ const query=lookup.value.trim().toLowerCase();
+ let hits=0;
+ for(const r of rows){r.hidden=!r.textContent.toLowerCase().includes(query);if(!r.hidden)hits++}
+ byId('total').textContent=hits+' of '+rows.length+' files';
+ return hits;
+}
+function filter(){
+ const query=q.value.trim().toLowerCase();
+ let hits=0;
+ parts.forEach((s,i)=>{
+  s.hidden=query!==''&&!(s.textContent+' '+nav[i].textContent).toLowerCase().includes(query);
+  nav[i].hidden=s.hidden;nav[i].style.display=s.hidden?'none':'flex';
+  if(!s.hidden)hits++;
+ });
+ byId('intro').hidden=!!query;
+ lookup.value=q.value;
+ const n=files();
+ byId('count').textContent=query?hits+' chapter'+(hits===1?'':'s')+' · '+n+' file'+(n===1?'':'s'):'';
+ window.scrollTo(0,0);highlight();
+}
+function highlight(){
+ const active=[...parts,byId('files')].filter(s=>!s.hidden&&s.getBoundingClientRect().top<150).at(-1);
+ nav.forEach(a=>a.classList.toggle('active',a.hash==='#'+(active?.id||'s01')));
+}
+q.oninput=filter;lookup.oninput=files;byId('print').onclick=()=>window.print();
+window.addEventListener('scroll',highlight,{passive:true});
+files();highlight();
+</script></body></html>
