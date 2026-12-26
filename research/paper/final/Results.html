@@ -445,7 +445,7 @@ async function updateFeed() {
  const response = await fetch(feedUrl, {cache:'no-cache', signal:AbortSignal.timeout(12000)});
  if (!response.ok) throw new Error('Feed HTTP '+response.status);
  const feed = await response.json();
- if (feed.version !== 1 || !feed.rows.length) throw new Error('Hourly feed unavailable');
+ if (feed.version !== 1 || !Array.isArray(feed.rows)) throw new Error('Hourly feed unavailable');
  return feed;
 }
 function loadFeed() {
@@ -477,6 +477,12 @@ function hourly() {
   return;
  }
  const data = recent ? ongoing.rows : null;
+ if (recent && !data.length) {
+  $('hourStatus').textContent = 'The ongoing feed is ready. The first scheduled collection has not published a row yet.';
+  $('hourView').hidden = true;
+  $('export').disabled = true;
+  return;
+ }
  const now = Date.now();
  const last = recent ? Math.max(...data.map(r=>Date.parse(r.hour))) : archiveStart+71*hourMs;
  const start = recent ? Math.min(...data.map(r=>Date.parse(r.hour))) : archiveStart;
