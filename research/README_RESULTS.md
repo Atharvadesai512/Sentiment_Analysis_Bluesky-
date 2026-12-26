@@ -1,6 +1,6 @@
 # Bluesky sentiment forecasting
 
-**Completed 25 December 2026.** [Explore the results](paper/final/Results.html) · [IEEE manuscript](paper/final/Bluesky-IEEE.pdf) · [Dissertation](paper/final/Bluesky-Dissertation.docx) · [Viva](paper/final/Bluesky-Viva.pptx) · [Audit instructions](paper/final/README.md)
+**Completed 25 December 2026.** [Open the dashboard](https://atharvadesai512.github.io/Sentiment_Analysis_Bluesky-/) · [IEEE manuscript](paper/final/Bluesky-IEEE.pdf) · [Dissertation](paper/final/Bluesky-Dissertation.docx) · [Viva](paper/final/Bluesky-Viva.pptx) · [Audit instructions](paper/final/README.md)
 
 ## December 18–20 experiment
 

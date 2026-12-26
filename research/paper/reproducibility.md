@@ -44,3 +44,11 @@ The study was frozen at 1bd131d84f0256dfbc3321f0b1ebf12008bc6603. The applicatio
 Start with [the dashboard](final/Results.html) and [case-weighted scorecard](final/scorecard.csv). The forecast archive contains only aggregates and model outputs. Table 3 in the main results folder lists the 48 model and input settings by topic. Table 4 gives the paired contrasts. Empty inferential fields mean the protocol thresholds failed. Zero rows for strict20 and no_backfill mean that neither variant had any qualifying cases. [The replay audit](final/verify_extension.py) checks each variant from its manifest, calendar and predictions. A fresh download of search results cannot recreate the frozen collection.
 
 Never commit the local private key, post text, labels database or raw snapshots. Running the full pipeline requires those protected inputs, the Git history and cached weights. The extracted report can verify forecast errors without these dependencies.
+
+## Public audit and archived experiments
+
+Run `python scripts/verify_results.py` from the repository root for the public checks and `node scripts/check_dashboard.cjs` to exercise the dashboard filters. Both use only standard libraries. The public checks work with aggregate data and require no collection, credentials or neural inference. The separate full pipeline requires the private inputs listed above.
+
+The early dual-sentiment and Timestral studies retain their file digests in `portable_manifest.json`. To resolve their paths locally, run `python scripts/prepare_legacy_manifests.py` from the repository root. This preserves any existing machine-specific manifest. These studies require their own data and model files. The main three-day evaluation does not use these manifests.
+
+Four older weather CSV files were restored to the original byte representation from the study machine. This preserves the stored hashes across checkouts without altering any values. The publication workflow checks their digests before computing the historical estimates.

@@ -1,0 +1,20 @@
+{
+  "frozen_at_utc": "2026-12-03T15:42:22.462548+00:00",
+  "chronos_revision": "29ec3766d36d6f73f0696f85560a422f50e8498c",
+  "roberta_revision": "3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7",
+  "ridge_alpha": 10,
+  "file_sha256": {
+    "research/frozen_dual_sentiment_plan.md": "615b5cecc18c3c43303a8c15a044055c7f0fe4fc9e279e91c5e59d59d96ca85e",
+    "sentiment/forecast_sampled_28days.py": "15638daad0c561c896ccd9457a35f0e0933037b2c7335add1e7417393c4cdad5",
+    "collections/collect_topic_samples.py": "e372f60e8e6078f929990042ad6f519c737b123f3b82dfcfe95037433b6afe4c",
+    ".cache/chronos-model/config.json": "ef1143bfdc9c0376d9a056eefca46cb4b1ec3d0ffacd541ff56feb40fb708031",
+    ".cache/chronos-model/model.safetensors": "ddcda3c7508bf2528087723e98a20707cc04b7f370ae275a9fd88078ddba4f42",
+    ".cache/chronos-count-finetune/lr5e-5_steps40/finetuned-ckpt/adapter_config.json": "1477452bba6237b6d828f1b43d2a70b166ad8b986ca7c7e5d86c560ed839a73b",
+    ".cache/chronos-count-finetune/lr5e-5_steps40/finetuned-ckpt/adapter_model.safetensors": "aee9b86d4c9263c306938d10998743085e8a4ad5e33687b54ce06f3aa406e6bc",
+    "~/.cache/huggingface/hub/models--cardiffnlp--twitter-roberta-base-sentiment-latest/snapshots/3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7/config.json": "d2fba19997da698157196ba16f5fcb30a97a7551cef6845a0f3d743ee19c6129",
+    "~/.cache/huggingface/hub/models--cardiffnlp--twitter-roberta-base-sentiment-latest/snapshots/3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7/merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+    "~/.cache/huggingface/hub/models--cardiffnlp--twitter-roberta-base-sentiment-latest/snapshots/3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7/vocab.json": "06b4d46c8e752d410213d9548eb27a54db70fda0319b6271fb8d59dead5e1cab",
+    "~/.cache/huggingface/hub/models--cardiffnlp--twitter-roberta-base-sentiment-latest/snapshots/3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7/pytorch_model.bin": "4d24a3e32a88ed1c4e5b789fc6644e2e767500554e954b27dccf52a8e762cbae",
+    "~/.cache/huggingface/hub/models--cardiffnlp--twitter-roberta-base-sentiment-latest/snapshots/3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7/special_tokens_map.json": "378eb3bf733eb16e65792d7e3fda5b8a4631387ca04d2015199c4d4f22ae554d"
+  }
+}

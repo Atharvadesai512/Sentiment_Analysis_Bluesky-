@@ -1,0 +1,5 @@
+period,topic,horizon_hours,method,n,mae,rmse
+validation,weather,1,chronos_24h_counts,336,0.1621382205619607,0.2037200415453705
+validation,weather,3,chronos_72h_counts,334,0.17413555534998015,0.2189361714587021
+validation,weather,6,chronos_48h_sentiment,331,0.18804526674900918,0.23407376807123573
+validation,weather,24,chronos_72h_counts,313,0.18518259145409943,0.23042823133168452

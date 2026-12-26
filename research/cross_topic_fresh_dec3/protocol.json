@@ -1,0 +1,163 @@
+{
+  "topics": [
+    "music",
+    "weather"
+  ],
+  "test_start": "2026-11-29T00:00:00+00:00",
+  "end_exclusive": "2026-12-03T12:00:00+00:00",
+  "topic_choice": "Music and weather chosen after three-window activity pilot; not random topics.",
+  "sampling": "First UTC minute per hour, English Bluesky search; successful no-cursor responses do not certify complete index coverage.",
+  "frozen_settings_from_original_ai": {
+    "1": {
+      "ridge_alpha": 10.0,
+      "ses_alpha": 0.01
+    },
+    "3": {
+      "ridge_alpha": 10.0,
+      "ses_alpha": 0.01
+    },
+    "6": {
+      "ridge_alpha": 10.0,
+      "ses_alpha": 0.01
+    },
+    "24": {
+      "ridge_alpha": 10.0,
+      "ses_alpha": 0.01
+    }
+  },
+  "exploratory_topic_tuned_smoothing": {
+    "music/1/tuned_smoothing": {
+      "validation_mae": 0.22143096081058936,
+      "alpha": 0.1,
+      "count_scale": 0,
+      "origins": 22
+    },
+    "music/1/count_weighted_smoothing": {
+      "validation_mae": 0.21868964075329636,
+      "alpha": 0.1,
+      "count_scale": 10,
+      "origins": 22
+    },
+    "music/3/tuned_smoothing": {
+      "validation_mae": 0.20507796732583497,
+      "alpha": 0.1,
+      "count_scale": 0,
+      "origins": 21
+    },
+    "music/3/count_weighted_smoothing": {
+      "validation_mae": 0.20363568945163008,
+      "alpha": 0.3,
+      "count_scale": 30,
+      "origins": 21
+    },
+    "music/6/tuned_smoothing": {
+      "validation_mae": 0.18496384738343583,
+      "alpha": 0.1,
+      "count_scale": 0,
+      "origins": 21
+    },
+    "music/6/count_weighted_smoothing": {
+      "validation_mae": 0.18448294407969665,
+      "alpha": 0.1,
+      "count_scale": 3,
+      "origins": 21
+    },
+    "music/24/tuned_smoothing": {
+      "validation_mae": 0.14487589223735498,
+      "alpha": 0.1,
+      "count_scale": 0,
+      "origins": 21
+    },
+    "music/24/count_weighted_smoothing": {
+      "validation_mae": 0.1438386720912061,
+      "alpha": 0.6,
+      "count_scale": 30,
+      "origins": 21
+    },
+    "weather/1/tuned_smoothing": {
+      "validation_mae": 0.1616148954970159,
+      "alpha": 0.3,
+      "count_scale": 0,
+      "origins": 336
+    },
+    "weather/1/count_weighted_smoothing": {
+      "validation_mae": 0.16180152601018788,
+      "alpha": 0.3,
+      "count_scale": 3,
+      "origins": 336
+    },
+    "weather/3/tuned_smoothing": {
+      "validation_mae": 0.17470749360671334,
+      "alpha": 0.03,
+      "count_scale": 0,
+      "origins": 334
+    },
+    "weather/3/count_weighted_smoothing": {
+      "validation_mae": 0.1736912589855865,
+      "alpha": 0.03,
+      "count_scale": 10,
+      "origins": 334
+    },
+    "weather/6/tuned_smoothing": {
+      "validation_mae": 0.17667161465703224,
+      "alpha": 0.01,
+      "count_scale": 0,
+      "origins": 331
+    },
+    "weather/6/count_weighted_smoothing": {
+      "validation_mae": 0.1750993803553069,
+      "alpha": 0.03,
+      "count_scale": 30,
+      "origins": 331
+    },
+    "weather/24/tuned_smoothing": {
+      "validation_mae": 0.1768006980159751,
+      "alpha": 0.01,
+      "count_scale": 0,
+      "origins": 313
+    },
+    "weather/24/count_weighted_smoothing": {
+      "validation_mae": 0.17639347783235595,
+      "alpha": 0.03,
+      "count_scale": 30,
+      "origins": 313
+    }
+  },
+  "evaluation": "Rolling forecast origins; ridge coefficients and SES level update using only already observed values; hyperparameters fixed from AI. Target and previous 24 hours need >=6 cleaned posts and uncapped successful requests.",
+  "limitations": [
+    "only 12 fresh hours, not a multi-day test",
+    "one-minute sample does not represent a full hour",
+    "successful search with no cursor does not guarantee complete coverage",
+    "VADER labels are a proxy, not verified Bluesky sentiment",
+    "24-hour forecasts cannot yet be scored"
+  ],
+  "coverage": [
+    {
+      "topic": "music",
+      "hours_expected": 780,
+      "hours_requested": 780,
+      "hours_without_cursor": 780,
+      "hours_usable": 720,
+      "test_hours": 108,
+      "test_no_cursor": 108,
+      "test_usable": 102,
+      "cleaned_posts": 9625,
+      "test_cleaned_posts": 1559
+    },
+    {
+      "topic": "weather",
+      "hours_expected": 780,
+      "hours_requested": 780,
+      "hours_without_cursor": 780,
+      "hours_usable": 780,
+      "test_hours": 108,
+      "test_no_cursor": 108,
+      "test_usable": 108,
+      "cleaned_posts": 13421,
+      "test_cleaned_posts": 1847
+    }
+  ],
+  "fresh_start_utc": "2026-12-03T00:00:00+00:00",
+  "fresh_end_exclusive_utc": "2026-12-03T12:00:00+00:00",
+  "prior_validation_cutoff_utc": "2026-11-29T00:00:00+00:00"
+}

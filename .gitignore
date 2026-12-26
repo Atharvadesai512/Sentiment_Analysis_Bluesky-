@@ -11,6 +11,7 @@ __pycache__/
 data/*.db
 data/*.csv
 data/backups/
+data/forecast_extension/
 models/
 logs/
 
@@ -28,3 +29,20 @@ research/publication/template/
 
 research/publication/evidence/error_examples.csv
 research/publication/qa-step1/
+
+# Local tooling, credentials and private research inputs
+.wrangler/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.sqlite*
+*.db
+*.log
+research/publication/qa-enhanced/
+research/paper/*/Bluesky-Research-Pack.zip
+research/paper/dec19/IEEE-LaTeX.zip
+research/frozen_dual_sentiment/frozen_manifest.json
+research/timestral_fresh_period/frozen_manifest.json
+

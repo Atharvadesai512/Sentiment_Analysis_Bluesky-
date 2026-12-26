@@ -1,0 +1,9 @@
+{
+  "test_start": "2026-12-03T15:00:00+00:00",
+  "test_end_exclusive": "2026-12-07T09:00:00+00:00",
+  "later_period": "retrospectively collected, previously unexamined at protocol creation",
+  "methods": "fixed one-hour baseline rule and frozen pretrained and fine-tuned model settings",
+  "sentiment": "same six selected posts for VADER and RoBERTa",
+  "ridge": "expanding refits with fixed alpha 10",
+  "limitation": "Search index coverage not guaranteed; model-derived targets; earlier model selection informed by prior results."
+}

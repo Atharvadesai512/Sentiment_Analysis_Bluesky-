@@ -1,6 +1,6 @@
 # Bluesky sentiment forecasting • 25 December 2026
 
-Open **Results.html** after extracting the ZIP. It runs locally in a browser. Choose the classifier, query, day and weighting. The top line identifies the lowest twelve-input MAE in the current selection. Six and twelve refer to posts per historical hour. Both forecasts face the same next-hour target.
+Open the [live dashboard](https://atharvadesai512.github.io/Sentiment_Analysis_Bluesky-/) or open **Results.html** after cloning the repository or extracting the package. It runs locally in a browser. Choose the classifier, query, day and weighting. The top line identifies the lowest twelve-input MAE in the current selection. Six and twelve refer to posts per historical hour. Both forecasts face the same next-hour target.
 
 ## Files for review
 
@@ -16,7 +16,7 @@ The December 18–20 evaluation closed with 432 responses and 84 test cases. All
 
 ## Verify the package
 
-From the extracted root with Python 3.12, run the following in order. The first four commands use only the standard library. Keep Python assertions enabled. Use a working copy because the commands rebuild outputs.
+From the repository or extracted package root with Python 3.12, run the following in order. The first four commands use only the standard library. Keep Python assertions enabled. Use a working copy because the commands rebuild outputs.
 
 ~~~text
 python research/paper/support/pilot_feasibility.py

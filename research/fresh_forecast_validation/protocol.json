@@ -1,0 +1,41 @@
+{
+  "fresh_start_utc": "2026-11-29T00:00:00+00:00",
+  "fresh_end_exclusive_utc": "2026-12-03T00:00:00+00:00",
+  "requested_hours": 96,
+  "successful_hours": 96,
+  "no_cursor_successful_hours": 96,
+  "usable_hours_at_least_six_posts": 96,
+  "fresh_posts_after_cleaning": 3333,
+  "source_protocol_sha256": {
+    "ridge": "0297371d3754a5cb51d1c814e8131f7e7a47b1f5d805ac955b9b72c54a0776e0",
+    "ses": "dfe8b946787d820fe30c33b14ffd21790405e69acc01d02c839dd823b35c97dd"
+  },
+  "frozen_settings": {
+    "1": {
+      "ridge_alpha": 10.0,
+      "ses_alpha": 0.01
+    },
+    "3": {
+      "ridge_alpha": 10.0,
+      "ses_alpha": 0.01
+    },
+    "6": {
+      "ridge_alpha": 10.0,
+      "ses_alpha": 0.01
+    },
+    "24": {
+      "ridge_alpha": 10.0,
+      "ses_alpha": 0.01
+    }
+  },
+  "task": "One-minute VADER-generated net-sentiment series; forecasts for 1,3,6,24 hours ahead.",
+  "evaluation": "Chronological rolling origins. Ridge refits as earlier test labels become available; SES updates its level with earlier test labels. Penalties and smoothing constants are frozen from preexisting validation.",
+  "eligibility": "At least 6 cleaned posts, successful request with no cursor for target and all previous 24 hours; no imputation.",
+  "limitations": [
+    "First minute of each hour only; not full-hour coverage",
+    "Search index recall unknown even when cursor absent",
+    "Scores are VADER labels, not independent human sentiment",
+    "Four days and one topic; overlapping multi-step errors",
+    "Target eligibility is checked retrospectively and may bias comparison"
+  ]
+}

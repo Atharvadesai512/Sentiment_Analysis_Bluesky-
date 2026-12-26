@@ -1,0 +1,19 @@
+{
+  "revision": "29ec3766d36d6f73f0696f85560a422f50e8498c",
+  "chronos_forecasting": "2.3.2",
+  "torch": "2.15.0+cpu",
+  "context_hours": [
+    24,
+    48,
+    72
+  ],
+  "prediction_length": 24,
+  "median_quantile": 0.5,
+  "validation": "2026-11-15 to 2026-11-29 exclusive UTC",
+  "weather_common_context": 72,
+  "music_common_context": 48,
+  "selection": "weather per horizon by validation MAE, no music selection",
+  "covariates": "past observed counts only",
+  "no_imputation": true,
+  "limitation": "Prior and later test results had been viewed before this experiment; exploratory only."
+}

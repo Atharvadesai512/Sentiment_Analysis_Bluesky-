@@ -1,0 +1,44 @@
+{
+  "revision": "29ec3766d36d6f73f0696f85560a422f50e8498c",
+  "selected_method": "counts_lr5e-5_steps40",
+  "selection": "minimum one-hour weather validation MAE",
+  "checkpoint_selection": "minimum validation loss at 20-step intervals",
+  "settings": [
+    {
+      "name": "lr1e-5_steps40",
+      "learning_rate": 1e-05,
+      "max_steps": 40,
+      "best_checkpoint": ".cache/chronos-count-finetune/lr1e-5_steps40/checkpoint-40",
+      "best_validation_loss": 0.29048892855644226
+    },
+    {
+      "name": "lr5e-5_steps40",
+      "learning_rate": 5e-05,
+      "max_steps": 40,
+      "best_checkpoint": ".cache/chronos-count-finetune/lr5e-5_steps40/checkpoint-40",
+      "best_validation_loss": 0.2900344431400299
+    },
+    {
+      "name": "lr1e-5_steps80",
+      "learning_rate": 1e-05,
+      "max_steps": 80,
+      "best_checkpoint": ".cache/chronos-count-finetune/lr1e-5_steps80/checkpoint-80",
+      "best_validation_loss": 0.2903951108455658
+    }
+  ],
+  "context_hours": 24,
+  "horizon_hours": 1,
+  "train": "2026-11-01 through 2026-11-14 UTC",
+  "validation": "2026-11-15 through 2026-11-28 UTC",
+  "seed": 42,
+  "batch_size": 8,
+  "post_count": "past-only; target-hour count masked and perturbation checked",
+  "package_versions": {
+    "chronos-forecasting": "2.3.2",
+    "peft": "0.22.0",
+    "transformers": "5.25.1",
+    "torch": "2.15.0+cpu"
+  },
+  "device": "cpu",
+  "limitation": "Repeatedly used validation and previously inspected test periods; exploratory only."
+}

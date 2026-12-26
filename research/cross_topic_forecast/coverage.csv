@@ -1,0 +1,3 @@
+topic,hours_expected,hours_requested,hours_without_cursor,hours_usable,test_hours,test_no_cursor,test_usable,cleaned_posts,test_cleaned_posts
+music,768,768,768,708,96,96,90,9468,1402
+weather,768,768,768,768,96,96,96,13234,1660

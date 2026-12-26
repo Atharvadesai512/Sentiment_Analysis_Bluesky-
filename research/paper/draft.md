@@ -1,6 +1,16 @@
+# Current manuscript • 25 December 2026
+
+The [complete editable study](final/study.txt), [IEEE conference manuscript](final/Bluesky-IEEE.pdf) and [college dissertation](final/Bluesky-Dissertation.docx) supersede the working notes below. See [the later results](../README_RESULTS.md) for the full comparison and caveats.
+
+The final 84 cases support descriptive forecasts only. News carries more than half the weight. Under equal topic weights, the RoBERTa changes for both pretrained models reverse. No topic qualified for inference.
+
+---
+
+## Earlier working notes retained for version history
+
 # Does Doubling the Input Sample Improve Hourly Sentiment Forecasts on Bluesky?
 
-*Working manuscript · exploratory evidence only · 17 December 2026 UTC*
+*Working manuscript · exploratory evidence only · 19 December 2026 UTC*
 
 ## Abstract
 
@@ -76,7 +86,7 @@ The rerun reproduced all 704 model-by-arm predictions on 44 distinct forecast ho
 |---|---|---:|---:|---:|---:|
 | VADER | Timestral | 0.18946 | 0.16732 | 11.69% | 3/4 |
 | VADER | Chronos-2 | 0.19192 | 0.16861 | 12.15% | 3/4 |
-| VADER | Ridge | 0.19356 | 0.18122 | 6.38% | 4/4 |
+| VADER | Ridge | 0.19356 | 0.18121 | 6.38% | 4/4 |
 | VADER | Last value | 0.27841 | 0.20644 | 25.85% | 4/4 |
 | RoBERTa | Timestral | 0.05680 | 0.05631 | 0.87% | 2/4 |
 | RoBERTa | Chronos-2 | 0.06009 | 0.06008 | 0.01% | 3/4 |
@@ -99,15 +109,30 @@ News, game, work, weather, life and art met the 70% hourly threshold. They respe
 
 ![Figure 4. Pilot coverage by UTC hour for every candidate term.](../results/figures/exploratory/main/fig4_coverage.png)
 
+#### Feasibility over three days
+
+We examined all three overlapping 72-hour periods beginning at midnight UTC in the five-day pilot. For each period we retained the pilot's hourly cleaning decisions and restarted the 24-hour history. A comparison required 25 consecutive complete hours with at least twelve usable posts per hour. We reserved the first qualifying example for ridge initialization. This left at most 47 comparisons per topic before checking classifier outputs.
+
+| Topic | Dec 11–13 | Dec 12–14 | Dec 13–15 |
+|---|---:|---:|---:|
+| Weather | 0 | 16 | 16 |
+| News | 47 | 47 | 47 |
+| Game | 43 | 47 | 47 |
+| Work | 30 | 6 | 0 |
+| Life | 0 | 0 | 0 |
+| Art | 0 | 0 | 0 |
+
+The entries count [potential comparison hours](support/pilot_feasibility.csv). No model was fitted for this check. Weather met the volume threshold in 68 of 72 hours in each of the first two periods. The first period yielded no comparisons and the second yielded 16. A small number of gaps can therefore change which topics contribute to a model comparison even when hourly coverage is identical. These periods overlap and reuse the pilot that informed topic selection. They provide a feasibility check only. We retained all six topics for the December 18–20 study.
+
 ### 5.4 Three-day exploratory results pending
 
 The initial freeze (ca9c1f5), first amendment (e112193), implementation (964440f) and shortened [pre-scoring design](../PROTOCOL.md) (1bd131d) precede the first scheduled observation. The six terms are weather, news, game, work, life and art. Each query covers the first minute of 72 consecutive UTC hours from December 18 through 20, 2026. Incomplete responses, gaps and missing required labels interrupt the shared history. We retain the first eligible URI occurrence within a query and remove exact stripped-text duplicates within each minute. Retrieval at least an hour after the sampled hour begins is flagged as backfilled. Data collection is scheduled separately from local classification.
 
 No result from this interval is available at drafting. We will report missing responses and zero-window terms alongside the estimates. The new period supplies a short out-of-period comparison only.
 
-### 5.5 Human validation pending
+### 5.5 Scope of human validation
 
-The planned audit draws up to 80 distinct posts per topic with an initial random stratum and a second stratum emphasizing disagreement. Two independent raters will receive separately shuffled sheets containing only ID, text and a blank label. We will report pre-adjudication agreement, skips, class support, three-class macro F1, recall and confusion matrices by topic and overall. The random subset will be reported separately from the enriched sample. Human validation remains pending. See the [annotation guide](annotation_guidelines.md) and [governance record](data_governance.md).
+The human reference labels used here come from TweetEval. We have no independent human judgments for the new Bluesky samples. A forecast error therefore measures how closely the model predicts a classifier's next hourly score. It cannot establish whether that classifier correctly interpreted the posts. The proposed [two-rater audit](annotation_guidelines.md) has not been performed.
 
 ## 6. Discussion
 
