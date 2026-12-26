@@ -75,7 +75,7 @@ def main():
                     p = source.parent / name
                     require(hashlib.sha256(p.read_bytes()).hexdigest() == digest, f"Checksum mismatch: {p}")
                     shutil.copyfile(p, local.parent / name)
-        for file in [FINAL / n for n in ("audit.py", "verify_extension.py", "dashboard.py", "dashboard.html.in", "hour_counts.csv")] + [
+        for file in [FINAL / n for n in ("audit.py", "verify_extension.py", "dashboard.py", "dashboard.html.in", "dashboard_hourly.js", "hour_counts.csv", "hourly_composition.json")] + [
             Path("research/paper/support/pilot_feasibility.py"),
             Path("research/results/tables/short_exploratory/main/table2.csv"),
             Path("research/results/tables/short_exploratory/main/table3.csv"),

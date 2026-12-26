@@ -47,7 +47,14 @@ def data():
     scores = {r["model"]: [float(r["accuracy"]), float(r["macro_f1"]), int(r["n"])]
               for r in read(root / "results/tables/short_exploratory/main/table2.csv")}
     variants = read(out / "coverage_audit.csv")
-    return dict(points=points, coverage=samples, benchmark=scores,
+    composition = json.loads((out / "hourly_composition.json").read_text(encoding="utf8"))
+    if set(composition) != set(samples) or any(len(rows) != 72 for rows in composition.values()):
+        raise ValueError("Incomplete composition grid")
+    for t, c, i, actual, *_ in points:
+        values = composition[t][i + 24][["roberta", "vader"].index(c)]
+        if values is None or sum(values) != 12 or abs((values[2] - values[0]) / 12 - actual) > 1e-12:
+            raise ValueError("Composition disagrees with saved target")
+    return dict(composition=composition, points=points, coverage=samples, benchmark=scores,
                 counts={v: sum(int(r["cases"]) for r in variants if r["variant"] == v)
                         for v in sorted({r["variant"] for r in variants})})
 
@@ -55,7 +62,9 @@ def data():
 def render(pages=False):
     html = (out / "dashboard.html.in").read_text(encoding="utf8")
     prefix = REPO + "/raw/refs/heads/main/research/paper/final/" if pages else ""
-    values = dict(REPO=REPO, BASE=prefix, DATA=json.dumps(data(), allow_nan=False,
+    feed = "https://raw.githubusercontent.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/main/docs/data/hourly.json"
+    hourly_js = (out / "dashboard_hourly.js").read_text(encoding="utf8")
+    values = dict(HOURLY_JS=hourly_js, REPO=REPO, BASE=prefix, FEED=feed, DATA=json.dumps(data(), allow_nan=False,
                   separators=(",", ":")).replace("<", "\\u003c"))
     for key, value in values.items():
         html = html.replace("@@" + key + "@@", value)

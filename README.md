@@ -4,9 +4,12 @@
 
 [**Open the interactive dashboard**](https://atharvadesai512.github.io/Sentiment_Analysis_Bluesky-/) · [Research paper](research/paper/final/Bluesky-IEEE.pdf) · [Results](README_RESULTS.md) · [Presentation](research/paper/final/Bluesky-Viva.pptx)
 
-[![Observed RoBERTa news scores and one-hour Timestral forecasts for 47 matched hours](research/paper/final/dashboard-preview.png)](https://atharvadesai512.github.io/Sentiment_Analysis_Bluesky-/)
+[![Hourly sentiment, class composition and post counts for the study archive](research/paper/final/dashboard-preview.png)](https://atharvadesai512.github.io/Sentiment_Analysis_Bluesky-/)
 
-### Explore the forecasts
+### Explore hourly sentiment and forecasts
+
+- **[Hourly sentiment](https://atharvadesai512.github.io/Sentiment_Analysis_Bluesky-/#hourly)** shows the measured sentiment, six-hour trailing average, class shares and eligible post counts. Select the study archive for both classifiers or Ongoing collection for the rolling VADER feed. The [collector workflow](.github/workflows/bluesky-hourly.yml) runs on GitHub at minute 13 and 43 UTC and retries missing slots across six hours. Its public output contains counts and retrieval metadata. The feed holds thirty days of rows. The dashboard reports freshness and missing responses. GitHub may delay schedules or disable inactive schedules. [GitHub scheduling reference](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+- **[Editable IEEE LaTeX bundle](research/paper/final/IEEE-LaTeX.zip)** contains the complete source, bibliography and both figures. Unzip it and compile the main file with PDFLaTeX or XeLaTeX. [Main source](research/paper/final/Bluesky-IEEE.tex)
 
 - **[Forecasts](https://atharvadesai512.github.io/Sentiment_Analysis_Bluesky-/#forecast)** opens on news, the longest series. Select a model in the ranking, inspect individual hours and switch to residuals. Download the current plot as SVG or export the hourly values as CSV.
 - **[Comparison](https://atharvadesai512.github.io/Sentiment_Analysis_Bluesky-/#compare)** shows the paired effect of doubling the input sample by model, topic and day.
@@ -25,7 +28,7 @@ Timestral gave the lowest mean absolute error (MAE) at both input sizes for each
 | Chronos-2 | 0.22932 | 0.20748 | 0.17774 | 0.17641 |
 | **Timestral-28M** | **0.22027** | **0.20489** | **0.17249** | **0.17068** |
 
-Lower MAE is better. Compare forecasters within a column. Each classifier defines its own outcome. [Download the full scorecard](research/paper/final/scorecard.csv) for unrounded MAE, RMSE and paired changes.
+Lower MAE is better. At twelve inputs, the post hoc 24-hour median achieved 0.15675 MAE on RoBERTa and the trailing mean achieved 0.19172 on VADER. Both use strictly earlier scores and the same 84 targets. The dashboard reports them in Comparison. Compare forecasters within a column. Each classifier defines its own outcome. [Download the full scorecard](research/paper/final/scorecard.csv) for unrounded MAE, RMSE and paired changes.
 
 **Try the weighting control in [Comparison](https://atharvadesai512.github.io/Sentiment_Analysis_Bluesky-/#compare).** Select RoBERTa and both dates. Giving every case equal weight favors twelve posts for Timestral by 0.00180 MAE. Giving every contributing topic equal weight favors six by 0.00631. News supplied 47 cases, work 29 and game eight. The extra labels helped on news but hurt on the other two queries. This weighting comparison was a post hoc check.
 
@@ -54,7 +57,7 @@ python scripts/verify_results.py
 
 The check reconstructs case eligibility from hourly counts, verifies the archived checksums and matched outcomes, recomputes errors, and checks the dashboard against the saved results. Open [Results.html](research/paper/final/Results.html) from your local checkout to explore the data offline. To regenerate both dashboard copies, run `python research/paper/final/dashboard.py --pages`.
 
-Full inference requires the restricted snapshots, original Git history, model weights and a compatible CUDA environment. The [reproduction guide](research/paper/reproducibility.md) describes the RTX 5050 run and the [verification record](research/paper/final/VERIFICATION.md) documents the repeat run. The collection period is closed.
+Full inference requires the restricted snapshots, original Git history, model weights and a compatible CUDA environment. The [reproduction guide](research/paper/reproducibility.md) describes the RTX 5050 run and the [verification record](research/paper/final/VERIFICATION.md) documents the repeat run. The December experiment closed after three days. The ongoing feed supplies a new monitoring period.
 
 ## Understand and maintain the project
 

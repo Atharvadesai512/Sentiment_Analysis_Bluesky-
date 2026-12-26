@@ -1,0 +1,38 @@
+name: Bluesky hourly sentiment
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/bluesky-hourly.yml', 'scripts/collect_hourly.py']
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bluesky-hourly-sentiment
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: main
+      - name: Collect and score hourly samples
+        run: |
+          python3 -m venv "$RUNNER_TEMP/hourly-venv"
+          "$RUNNER_TEMP/hourly-venv/bin/python" -m pip install vaderSentiment==3.3.2
+          "$RUNNER_TEMP/hourly-venv/bin/python" scripts/collect_hourly.py
+      - name: Publish aggregate feed
+        run: |
+          git add -- docs/data/hourly.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update hourly Bluesky sentiment'
+          git pull --rebase origin main
+          git push origin HEAD:main

@@ -24,6 +24,10 @@ label,.filterLabel{font-size:12px;color:var(--muted);font-weight:600;display:blo
 select{display:block;padding:0 31px 0 12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%23566984' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--ink);appearance:none;font-size:14px;font-weight:550;height:38px;width:100%;border:1px solid #d4dce9;border-radius:7px;margin-top:6px}
 select:hover{border-color:#99a9d9}.seg{background:#f0f3f9;border-radius:8px;padding:4px;gap:3px;white-space:nowrap}.seg button{flex:1;padding:5px 12px;font-size:13px;font-weight:600;color:var(--muted);border-radius:6px}.seg button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #1b294321;color:var(--blue)}
 #budget{margin-top:6px;height:38px}#budget button{font-size:14px}
+.hourly-controls{grid-template-columns:repeat(4,minmax(0,1fr))}
+.feed-status{font-size:13px;margin:-5px 0 16px}.swatch.neutral{background:#abb9ce}
+#hourTrend,#hourMix,#hourVolume{margin-top:10px}
+#hourVolume{margin-top:29px}
 .kpis,.duo,.equal,.trio{display:grid;gap:18px;margin-bottom:18px}.kpis{grid-template-columns:repeat(4,1fr)}.kpi{padding:16px 19px 17px}.khead{gap:8px;font-weight:600;font-size:13px;color:#42506a}.khead i{display:grid;place-items:center;border-radius:8px;width:29px;height:29px;color:var(--blue);background:#eeefff}.kpi:nth-child(2) i{color:#007f73;background:#dcf7ef}.kpi:nth-child(3) i{color:#9653cc;background:#f4eaff}.kpi:nth-child(4) i{color:#b76c12;background:#fff2dc}
 .big{font-size:30px;letter-spacing:-.9px;font-weight:660;line-height:1.24;margin:7px 0 4px}.small,small,.meta{font-size:13px;color:var(--muted)}.good{color:#007a68}.bad{color:#bb4630}
 .duo{grid-template-columns:minmax(0,2.18fr) minmax(315px,1fr)}.equal{grid-template-columns:repeat(2,minmax(0,1fr))}.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -49,14 +53,14 @@ footer{font-size:13px;color:var(--muted);padding:18px 0 35px;flex-wrap:wrap}foot
 [hidden]{display:none!important}
 @media(max-width:1050px){.wrap{width:95%}nav{gap:16px}header .wrap{gap:3vw}.controls{gap:10px;padding:14px}.kpis,.duo,.equal,.trio{gap:12px}.kpi{padding:13px}.khead{font-size:12px}.links a:last-child span{display:none}.duo{grid-template-columns:minmax(0,1.85fr) minmax(260px,1fr)}}
 @media(max-width:900px){.duo,.equal{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.controls{grid-template-columns:repeat(3,minmax(0,1fr))}.controls .filterLabel{grid-column:span 2}.intro p{max-width:540px}header .wrap{flex-wrap:wrap;padding-top:13px;gap:12px}nav{order:3;width:100%;height:43px}.trio{grid-template-columns:1fr}#ranks{grid-template-columns:1fr 1fr}.tiles{gap:1px}}
-@media(max-width:630px){.wrap{width:93%}.intro{margin:20px 0 16px;align-items:flex-start}.intro .row{gap:6px}.intro .pill{display:none}.intro p{font-size:13px}.intro h1{font-size:24px}.btn{padding:9px}.btn span{display:none}.brand{font-size:18px;gap:7px}.brand svg{width:29px}.links{gap:12px}.links a{font-size:12px}nav{justify-content:space-between;gap:6px}nav a{font-size:13px}.controls{grid-template-columns:1fr 1fr;gap:9px 12px;padding:13px}.controls select{margin-top:3px;height:35px}.controls,.kpis,.duo,.equal{margin-bottom:12px}.kpi{padding:12px}.big{font-size:24px}.khead i{height:22px;width:22px}.khead{gap:6px;font-size:12px}.kpi .small{font-size:11.5px}.kpi .icon{width:14px}.between.head{flex-wrap:wrap}.panel{padding:15px}h2{font-size:17px}.small,.meta,.panel p{font-size:12px}.legend{font-size:12px;gap:12px}.rank{padding:8px}.rank .between{gap:5px;flex-wrap:wrap}.rank .num{display:none}.axis,.strip{grid-template-columns:50px 1fr 1fr 1fr;gap:3px;font-size:11px}.tiles span{height:21px;border-radius:1px}.tiles{gap:0}.tiles .gap{border-left:1px solid white}.seg button{font-size:12px;padding:5px 9px}th,td{padding:9px 7px;font-size:12px}.chartfoot{font-size:11.5px}.links a:first-child .icon{display:none}}
+@media(max-width:630px){header nav{justify-content:flex-start;overflow-x:auto;gap:14px;padding-bottom:2px}.hourly-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{width:93%}.intro{margin:20px 0 16px;align-items:flex-start}.intro .row{gap:6px}.intro .pill{display:none}.intro p{font-size:13px}.intro h1{font-size:24px}.btn{padding:9px}.btn span{display:none}.brand{font-size:18px;gap:7px}.brand svg{width:29px}.links{gap:12px}.links a{font-size:12px}nav{justify-content:space-between;gap:6px}nav a{font-size:13px}.controls{grid-template-columns:1fr 1fr;gap:9px 12px;padding:13px}.controls select{margin-top:3px;height:35px}.controls,.kpis,.duo,.equal{margin-bottom:12px}.kpi{padding:12px}.big{font-size:24px}.khead i{height:22px;width:22px}.khead{gap:6px;font-size:12px}.kpi .small{font-size:11.5px}.kpi .icon{width:14px}.between.head{flex-wrap:wrap}.panel{padding:15px}h2{font-size:17px}.small,.meta,.panel p{font-size:12px}.legend{font-size:12px;gap:12px}.rank{padding:8px}.rank .between{gap:5px;flex-wrap:wrap}.rank .num{display:none}.axis,.strip{grid-template-columns:50px 1fr 1fr 1fr;gap:3px;font-size:11px}.tiles span{height:21px;border-radius:1px}.tiles{gap:0}.tiles .gap{border-left:1px solid white}.seg button{font-size:12px;padding:5px 9px}th,td{padding:9px 7px;font-size:12px}.chartfoot{font-size:11.5px}.links a:first-child .icon{display:none}}
 @media(max-width:370px){.intro h1{font-size:21px}.brand{font-size:16px}nav a{font-size:12px}.links a:first-child{font-size:11px}.wrap{width:94%}.khead i{display:none}.kpi{padding:10px}.big{font-size:22px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="0" y="0" width="36" height="36" rx="10" fill="#585ef3"/><path d="M6 19H11L15 9 20 27 24 15 27 19H30" stroke="white" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6" fill="none"/></svg>Bluesky <span>Forecast Lab</span></div>
-<nav aria-label="Dashboard views"><a class="active" href="#forecast">Forecasts</a><a href="#compare">Comparison</a><a href="#coverage">Coverage</a><a href="#methods">Methods</a></nav>
+<nav aria-label="Dashboard views"><a class="active" href="#hourly">Hourly sentiment</a><a href="#forecast">Forecasts</a><a href="#compare">Comparison</a><a href="#coverage">Coverage</a><a href="#methods">Methods</a></nav>
 <div class="links"><a href="@@BASE@@Bluesky-IEEE.pdf"><span data-icon="book"></span>Research paper</a><a href="@@REPO@@" aria-label="GitHub repository"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.82-.26.82-.58v-2.23c-3.35.73-4.06-1.41-4.06-1.41-.55-1.4-1.34-1.77-1.34-1.77-1.1-.76.08-.74.08-.74 1.21.09 1.85 1.25 1.85 1.25 1.08 1.85 2.82 1.31 3.51 1 .11-.78.42-1.31.76-1.62-2.67-.3-5.48-1.33-5.48-5.94 0-1.31.47-2.38 1.24-3.22-.12-.31-.54-1.53.12-3.19 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6.02 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.19.77.84 1.24 1.91 1.24 3.22 0 4.62-2.82 5.63-5.5 5.93.43.37.81 1.1.81 2.23v3.3c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg><span>GitHub</span></a></div>
 </div></header>
 <main class="wrap">
@@ -70,7 +74,28 @@ footer{font-size:13px;color:var(--muted);padding:18px 0 35px;flex-wrap:wrap}foot
 <div class="filterLabel" id="budgetField">Posts per input hour<div class="seg" id="budget" role="group" aria-label="Posts per input hour"><button type="button" data-value="6">6 posts</button><button type="button" data-value="12" aria-pressed="true">12 posts</button></div></div>
 <label id="weightField" hidden>Weighting<select id="w"><option value="case">Equal per case</option><option value="topic">Equal per topic</option></select></label>
 </form>
-<section id="forecast">
+<section id="hourly">
+<form id="hourControls" class="controls hourly-controls">
+<label>Source<select id="hourSource"><option value="study">Study archive · Dec 18–20</option><option value="recent">Ongoing collection · UTC</option></select></label>
+<label>Topic<select id="hourTopic"><option value="news">News</option><option value="work">Work</option><option value="game">Game</option><option value="weather">Weather</option><option value="life">Life</option><option value="art">Art</option></select></label>
+<label>Sentiment classifier<select id="hourClassifier"><option value="roberta">RoBERTa</option><option value="vader">VADER</option></select></label>
+<label>Period<select id="hourDay"></select></label>
+</form>
+<p class="feed-status" id="hourStatus" aria-live="polite"></p>
+<div id="hourView" hidden>
+<div class="kpis" id="hourKpi"></div>
+<article class="panel section"><div class="between head"><div><h2>Observed sentiment by hour</h2><p>Net sentiment = positive share minus negative share. Each usable hour uses twelve posts.</p></div><a class="textbtn" href="#forecast">View forecasts →</a></div>
+<div class="legend"><span><i class="swatch"></i>Hourly score</span><span><i class="swatch teal"></i>6-hour trailing mean</span><span><i class="chip gap"></i>Delayed retrieval</span></div>
+<div id="hourTrend"></div></article>
+<div class="equal">
+<article class="panel"><h2>Positive, neutral and negative share</h2><div class="legend"><span><i class="swatch teal"></i>Positive</span><span><i class="swatch neutral"></i>Neutral</span><span><i class="swatch coral"></i>Negative</span></div><div id="hourMix"></div></article>
+<article class="panel"><h2>Usable posts by hour</h2><p>The dashed line marks the twelve-post minimum. An empty slot indicates a missing response.</p><div id="hourVolume"></div></article>
+</div>
+<details class="panel section"><summary>Hourly values and retrieval status</summary><div id="hourRows" class="scroll"></div></details>
+</div>
+<div class="notice"><i data-icon="info"></i><div>Samples cover the first minute of each UTC hour. The ongoing feed uses VADER and a rolling thirty-day window. It can contain delayed and incomplete search responses. Forecast scores use the December 18–20 archive.</div></div>
+</section>
+<section id="forecast" hidden>
 <div id="empty" class="panel empty" hidden><h2 id="emptyTitle"></h2><p id="emptyText"></p><button class="textbtn" id="showNews">Show news forecasts</button></div>
 <div id="hasData">
 <div class="kpis" id="stats"></div>
@@ -106,6 +131,7 @@ footer{font-size:13px;color:var(--muted);padding:18px 0 35px;flex-wrap:wrap}foot
 <article class="panel"><h2>Where did extra posts help?</h2><p>Change in MAE by topic. Positive values favor twelve posts.</p><div class="scroll" id="heat"></div><p id="effectText"></p></article>
 </div>
 <article class="panel section"><h2>Model scores</h2><p id="scope"></p><div class="scroll" id="scores"></div></article>
+<article class="panel section"><h2>Can a simple level forecast beat Timestral?</h2><p>Post hoc comparison at twelve inputs. The trailing baselines use only the 24 scores before each target. The cases and target are the same for all rows.</p><div class="scroll" id="levels"></div></article>
 <article class="panel section"><h2>Daily comparison</h2><p>MAE reduction from six to twelve posts, using the selected weighting within each day. The mix of topics also changes by day.</p><div class="scroll" id="byDay"></div></article>
 </section>
 <section id="coverage" hidden>
@@ -355,6 +381,7 @@ function compare(){
  $('scope').textContent=models[best]+' has the lowest twelve-post MAE under the selected weighting. Reduction = MAE at six posts minus MAE at twelve. Relative change uses six posts as the reference. Win, tie and loss counts are unweighted.';
  const display=pairs.map((p,i)=>[models[i],fmt(p.a.mae,5),fmt(p.b.mae,5),shade(p.diff,sign(p.diff,5)),shade(p.diff,pc(p.gain)),fmt(p.a.rmse,5),fmt(p.b.rmse,5),p.wins,p.ties,p.losses]);
  table('scores',['Model','MAE · 6','MAE · 12','Reduction','Reduction %','RMSE · 6','RMSE · 12','Wins','Ties','Losses'],display);
+ renderLevelComparison(rows,w);
  const days=['19','20'].filter(day=>d==='all'||d===day);
  table('byDay',['Date (UTC)','Cases',...models],days.map(day=>{
   const cases=selected(c,'all',day);
@@ -407,7 +434,9 @@ function methods(){
  table('benchmark',['Classifier','Examples','Accuracy','Macro F1'],scores.map(([k,n,a,f])=>[k,n.toLocaleString('en-US'),fmt(a),fmt(f)]));
  csv=[['classifier','examples','accuracy','macro_f1'],...scores];
 }
+@@HOURLY_JS@@
 const views={
+ hourly:['Hourly sentiment on Bluesky','Explore the sentiment mix, post counts and retrieval quality across hourly samples.',hourly],
  forecast:['Sentiment forecasting','Explore one-hour-ahead predictions against observed classifier scores on Bluesky.',forecast],
  compare:['Model comparison','Compare six and twelve input posts per hour against the same next-hour targets across all eligible topics.',compare],
  coverage:['Data coverage','Trace 72 hours of sampling from 18 to 20 December 2026 through to the final test set.',coverage],
@@ -415,7 +444,7 @@ const views={
 };
 function render(){
  const hash=location.hash.slice(1);
- tab=Object.hasOwn(views,hash)?hash:'forecast';
+ tab=Object.hasOwn(views,hash)?hash:'hourly';
  for(const k of Object.keys(views))$(k).hidden=k!==tab;
  for(const a of document.querySelectorAll('nav a')){
   const active=a.hash==='#'+tab;
@@ -443,7 +472,7 @@ $('ranks').onclick=e=>{
 };
 window.onhashchange=()=>{render();window.scrollTo(0,0)};
 let resize;
-window.onresize=()=>{clearTimeout(resize);resize=setTimeout(()=>{if(tab==='forecast'||tab==='compare')render()},100)};
+window.onresize=()=>{clearTimeout(resize);resize=setTimeout(()=>{if(tab==='forecast'||tab==='compare'||tab==='hourly')render()},100)};
 render();
 </script>
 </body>
