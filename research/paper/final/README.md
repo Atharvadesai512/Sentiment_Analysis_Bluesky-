@@ -1,6 +1,6 @@
 # Bluesky sentiment forecasting • 25 December 2026
 
-Open the [live dashboard](https://atharvadesai512.github.io/Sentiment_Analysis_Bluesky-/) or open **Results.html** after cloning the repository or extracting the package. It runs locally in a browser. Choose the classifier, query, day and weighting. The top line identifies the lowest twelve-input MAE in the current selection. Six and twelve refer to posts per historical hour. Both forecasts face the same next-hour target.
+Open the [live dashboard](https://atharvadesai512.github.io/Sentiment_Analysis_Bluesky-/) or open **Results.html** after cloning the repository or extracting the package. It runs locally in a browser. Use Forecasts to select a topic, sentiment model, forecast model, date and input size. The observed value is the mean classifier score for the target sample. Use Comparison to change weighting across topics, Coverage to inspect missing windows and Methods for metric definitions. Export the filtered data as CSV or save the time series as SVG. Six and twelve refer to posts per historical hour. Both forecasts face the same next-hour target.
 
 ## Files for review
 

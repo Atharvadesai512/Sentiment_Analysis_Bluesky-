@@ -1,88 +1,450 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Compare one-hour Bluesky sentiment forecasts across four models, two classifiers and six queries.">
-<title>Bluesky sentiment forecasts | 6 vs 12 posts</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bluesky · Sentiment forecasting</title>
+<meta name="description" content="Explore hourly sentiment forecasts, model errors and the effect of classifying six or twelve historical posts per hour on Bluesky.">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#112f46;font:16px/1.5 system-ui,sans-serif}
-main,.wrap{max-width:1060px;margin:auto;padding:0 28px}
-header{background:#102f47;color:white;padding:24px 0 36px}
-nav,footer,.line{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-nav{font-size:14px;color:#9ee7d7}nav strong{letter-spacing:.11em;font-size:12px}
-a{color:#07645d;text-underline-offset:4px}nav a{color:white}nav a+a{margin-left:20px}
-h1{font-size:clamp(29px,4vw,44px);line-height:1.12;letter-spacing:-.038em;margin:30px 0 12px}
-h2{line-height:1.2;font-size:23px;margin:0 0 10px}p{margin:0 0 14px}
-header p{color:#d5e8ef;max-width:790px;font-size:17px;margin:0}
-form{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:24px 0}
-label{font-size:14px;font-weight:600}select{display:block;width:100%;margin-top:7px;padding:11px 8px;font:inherit;background:white;border:1px solid #b5c6d1;color:#133550;border-radius:6px}
-select:disabled{opacity:.65}section{background:white;border:1px solid #dae4e9;padding:26px 30px;border-radius:12px;margin-bottom:18px}
-aside{color:#52667a;font-size:15px}.line a{font-size:14px;font-weight:600}summary{cursor:pointer;font-weight:650}
-table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums;margin:15px 0}
-th,td{text-align:right;border-bottom:1px solid #e1e9ee;padding:11px 12px}th:first-child,td:first-child{text-align:left;padding-left:0}
-th{color:#475e72;font-size:14px}td:first-child{font-weight:600}td.win{background:#e2f5ee;color:#065f53;font-weight:750}
-.loss{color:#973820}.scroll{overflow-x:auto}.gain{color:#096356;font-weight:650}
-#note{font-weight:600;margin:6px 0 0}.bars{display:flex;flex-direction:column;gap:6px;width:100%}
-.bar{height:10px;background:#e4ebef;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:#586f9d}.bar+.bar i{background:#008071}
-.chart{width:38%}.legend{font-weight:500}.legend b{color:#435d93}.legend em{color:#006a5d;font-style:normal;font-weight:700}
-details{padding:10px 0}details p{margin:12px 0 0}footer{padding:0 0 32px;font-size:14px}footer a{font-weight:600}
-@media(max-width:720px){form{grid-template-columns:1fr 1fr;gap:12px}.wrap,main{padding:0 14px}section{padding:20px 14px}
-.chart{display:none}th,td{font-size:14px;padding:10px 5px}h2{font-size:20px}nav{gap:9px}nav a+a{margin-left:12px}.line{gap:5px}header{padding:18px 0 25px}h1{margin-top:20px}}
-@media(max-width:380px){th,td{font-size:12px;padding:9px 3px}label{font-size:13px}}
-</style></head>
-<body><header><div class="wrap">
-<nav><strong>BLUESKY RESEARCH &nbsp; / &nbsp; DEC 2026</strong><div><a href="https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/raw/refs/heads/main/research/paper/final/Bluesky-IEEE.pdf">Read the paper</a><a href="https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-">GitHub</a></div></nav>
-<h1>Do six extra posts improve the forecast?</h1>
-<p>Compare the next hour’s sentiment score using six or twelve posts in each of the past 24 hours. Both forecasts predict the same twelve future posts.</p>
-</div></header><main>
-<form id="filters">
+:root{--ink:#162341;--muted:#566681;--line:#dfe5ef;--blue:#4c51e8;--mint:#008c80;--red:#c54c39;--bg:#f4f6fb;--tint:#eeefff;--shadow:0 2px 4px #1e294606;--pad:clamp(16px,1.6vw,25px)}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:14px/1.5 "Segoe UI",system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--blue);text-underline-offset:3px}button,select{color:inherit;font:inherit;cursor:pointer}button{background:none;border:0;padding:0}button:disabled{opacity:.5;cursor:default}button:hover:not(:disabled),a:hover{filter:brightness(.86)}:focus-visible{outline:3px solid #78a9ff;outline-offset:3px}
+.wrap{width:min(1360px,93%);margin:auto}
+header{background:#121d38;color:white}header .wrap,.row,.links,nav,.brand,.btn,.between,.seg,.pill,.legend,.khead,.meta{display:flex;align-items:center}header .wrap{min-height:68px;gap:4.5vw}
+.brand{gap:10px;font-size:20px;font-weight:650;letter-spacing:-.65px;white-space:nowrap}.brand span{color:#9daedf;font-weight:450}.brand svg{width:35px;height:35px}
+nav{gap:26px;align-self:stretch}nav a,.links a{display:flex;align-items:center;gap:7px;text-decoration:none;font-weight:550;color:#c7d1e9;font-size:14px;white-space:nowrap}
+nav a{height:100%;position:relative}nav a.active,nav a:hover,.links a:hover{color:#fff;filter:none}nav a.active:after{position:absolute;content:"";height:3px;border-radius:3px;background:#9b9eff;bottom:0;width:100%}
+.links{gap:20px;margin-left:auto}.links svg,.btn svg,.icon{width:17px;height:17px;flex-shrink:0}.links a:last-child{color:white}
+.between{justify-content:space-between;gap:12px}.intro{margin:29px 0 23px}.intro .row{gap:15px;flex-wrap:wrap}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,2.4vw,36px);line-height:1.18;letter-spacing:-1.2px;font-weight:700}h2{font-size:18px;letter-spacing:-.45px;line-height:1.35}h3{font-size:15px;letter-spacing:-.25px}
+p,.muted,.meta{color:var(--muted)}.intro p{margin-top:7px;font-size:15px}.pill{display:inline-flex;gap:6px;border-radius:6px;background:#e5ebf8;color:#4c5d7f;padding:4px 9px;font-size:12px;font-weight:600}.intro .pill{color:#5841ae;background:#eae7fe}
+.btn{border-radius:8px;gap:8px;padding:10px 16px;font-weight:600;font-size:14px;background:var(--blue);color:white;box-shadow:0 2px 4px #4542d326;white-space:nowrap}
+.panel,.kpi,.controls{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;min-width:0}
+.controls{display:grid;gap:18px;grid-template-columns:1fr 1fr 1.18fr 1.05fr 1.13fr;padding:15px 20px 17px;margin-bottom:18px}
+label,.filterLabel{font-size:12px;color:var(--muted);font-weight:600;display:block;min-width:0}
+select{display:block;padding:0 31px 0 12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%23566984' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--ink);appearance:none;font-size:14px;font-weight:550;height:38px;width:100%;border:1px solid #d4dce9;border-radius:7px;margin-top:6px}
+select:hover{border-color:#99a9d9}.seg{background:#f0f3f9;border-radius:8px;padding:4px;gap:3px;white-space:nowrap}.seg button{flex:1;padding:5px 12px;font-size:13px;font-weight:600;color:var(--muted);border-radius:6px}.seg button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #1b294321;color:var(--blue)}
+#budget{margin-top:6px;height:38px}#budget button{font-size:14px}
+.kpis,.duo,.equal,.trio{display:grid;gap:18px;margin-bottom:18px}.kpis{grid-template-columns:repeat(4,1fr)}.kpi{padding:16px 19px 17px}.khead{gap:8px;font-weight:600;font-size:13px;color:#42506a}.khead i{display:grid;place-items:center;border-radius:8px;width:29px;height:29px;color:var(--blue);background:#eeefff}.kpi:nth-child(2) i{color:#007f73;background:#dcf7ef}.kpi:nth-child(3) i{color:#9653cc;background:#f4eaff}.kpi:nth-child(4) i{color:#b76c12;background:#fff2dc}
+.big{font-size:30px;letter-spacing:-.9px;font-weight:660;line-height:1.24;margin:7px 0 4px}.small,small,.meta{font-size:13px;color:var(--muted)}.good{color:#007a68}.bad{color:#bb4630}
+.duo{grid-template-columns:minmax(0,2.18fr) minmax(315px,1fr)}.equal{grid-template-columns:repeat(2,minmax(0,1fr))}.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.panel{padding:var(--pad)}.panel>p,.panel h2+p{font-size:13px;margin-top:6px}.head{align-items:flex-start}.meta{gap:6px;margin-top:4px}.legend{gap:20px;flex-wrap:wrap;margin:17px 0 6px;color:#41526f;font-size:13px;font-weight:550}.legend span{display:flex;align-items:center;gap:7px}.swatch{width:22px;height:3px;display:inline-block;border-radius:4px;background:var(--blue)}.swatch.teal{background:var(--mint)}.swatch.coral{background:#db7155}
+#plot{position:relative;min-height:245px;outline-offset:3px;touch-action:pan-y}.graph{display:block;width:100%;overflow:visible}.graph text{font:12px "Segoe UI",system-ui,sans-serif;fill:#63728c}.graph .dot{stroke:white;stroke-width:1.4}
+.tooltip{position:absolute;top:4px;pointer-events:none;border:1px solid #d6dfeb;border-radius:9px;background:#fff;padding:11px 14px;box-shadow:0 6px 26px #18274826;min-width:175px;font-size:12px;z-index:4}
+.tooltip div{display:flex;justify-content:space-between;gap:15px;margin-top:5px}.tooltip strong{font-size:13px}
+.chartfoot{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;gap:10px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.textbtn{color:var(--blue);font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.textbtn .icon{width:15px}
+#leader{display:flex;flex-direction:column}#ranks{margin:18px 0;display:grid;gap:10px;flex:1}.rank{display:block;text-align:left;padding:9px 11px;border:1px solid transparent;border-radius:9px;font-weight:550;line-height:1.4}.rank[aria-pressed=true]{background:#f1f2ff;color:#3c42bf;border-color:#dfe2ff}.rank:hover{background:#f7f8fc}.rank .row{gap:9px}.num{font-size:12px;font-weight:600;color:#738099}
+.track{display:flex;height:8px;border-radius:4px;background:#e9edf6;overflow:hidden;margin-top:10px}.track i{border-radius:4px;background:#a8b6cf}.rank[aria-pressed=true] i{background:var(--blue)}.track i.mint{background:var(--mint)}
+#rankmsg{padding-top:13px;border-top:1px solid var(--line);font-size:13px;color:#4c5e7c}
+.notice{display:flex;gap:12px;align-items:flex-start;padding:15px 18px;background:#ebeffb;border:1px solid #dfe5f9;color:#415278;border-radius:10px;margin:12px 0 20px}.notice svg{margin-top:2px;color:var(--blue)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;margin-top:12px}th,td{text-align:right;border-bottom:1px solid #e7ebf3;padding:11px 12px}th{font-size:12px;color:var(--muted);font-weight:600;background:#f6f8fc}td:first-child,th:first-child{text-align:left;font-weight:600}tr:last-child td{border-bottom:0}
+.bars{margin-top:16px}.series{margin:14px 0}.series .between{font-size:13px;font-weight:600}.series .track{height:10px;margin-top:5px}.series .track i{background:var(--blue)}.series .track i.mint{background:var(--mint)}
+#heat td:not(:first-child){font-weight:600;border:3px solid white;text-align:center;border-radius:8px}#heat th{text-align:center}#heat th:first-child{text-align:left}
+.section{margin-bottom:18px}.wide{margin:20px 0 12px}.axis,.strip{display:grid;grid-template-columns:65px 1fr 1fr 1fr;gap:5px;align-items:center;margin-top:10px;font-size:13px;font-weight:600}
+.axis{font-size:12px;text-align:center;color:var(--muted)}.tiles{display:grid;grid-template-columns:repeat(24,1fr);gap:2px}.tiles span{height:28px;border-radius:3px;background:#d9e0ef}.tiles .ok,.chip.ok{background:#9adbd2}.tiles .tested,.chip.tested{background:var(--blue)}.tiles .gap,.chip.gap{background:#ef9b81}
+.chip{display:block;width:11px;height:11px;border-radius:3px}.compact{margin:0}.compact select{margin:0;min-width:158px}
+details{border-top:1px solid var(--line);padding:14px 0}summary{font-weight:600;cursor:pointer}details p{margin-top:9px;line-height:1.65}
+footer{font-size:13px;color:var(--muted);padding:18px 0 35px;flex-wrap:wrap}footer a{font-weight:600;text-decoration:none}.resources{display:flex;flex-wrap:wrap;gap:16px}
+.empty{display:grid;place-content:center;min-height:180px;text-align:center;gap:10px}.empty button{justify-self:center}
+[hidden]{display:none!important}
+@media(max-width:1050px){.wrap{width:95%}nav{gap:16px}header .wrap{gap:3vw}.controls{gap:10px;padding:14px}.kpis,.duo,.equal,.trio{gap:12px}.kpi{padding:13px}.khead{font-size:12px}.links a:last-child span{display:none}.duo{grid-template-columns:minmax(0,1.85fr) minmax(260px,1fr)}}
+@media(max-width:900px){.duo,.equal{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.controls{grid-template-columns:repeat(3,minmax(0,1fr))}.controls .filterLabel{grid-column:span 2}.intro p{max-width:540px}header .wrap{flex-wrap:wrap;padding-top:13px;gap:12px}nav{order:3;width:100%;height:43px}.trio{grid-template-columns:1fr}#ranks{grid-template-columns:1fr 1fr}.tiles{gap:1px}}
+@media(max-width:630px){.wrap{width:93%}.intro{margin:20px 0 16px;align-items:flex-start}.intro .row{gap:6px}.intro .pill{display:none}.intro p{font-size:13px}.intro h1{font-size:24px}.btn{padding:9px}.btn span{display:none}.brand{font-size:18px;gap:7px}.brand svg{width:29px}.links{gap:12px}.links a{font-size:12px}nav{justify-content:space-between;gap:6px}nav a{font-size:13px}.controls{grid-template-columns:1fr 1fr;gap:9px 12px;padding:13px}.controls select{margin-top:3px;height:35px}.controls,.kpis,.duo,.equal{margin-bottom:12px}.kpi{padding:12px}.big{font-size:24px}.khead i{height:22px;width:22px}.khead{gap:6px;font-size:12px}.kpi .small{font-size:11.5px}.kpi .icon{width:14px}.between.head{flex-wrap:wrap}.panel{padding:15px}h2{font-size:17px}.small,.meta,.panel p{font-size:12px}.legend{font-size:12px;gap:12px}.rank{padding:8px}.rank .between{gap:5px;flex-wrap:wrap}.rank .num{display:none}.axis,.strip{grid-template-columns:50px 1fr 1fr 1fr;gap:3px;font-size:11px}.tiles span{height:21px;border-radius:1px}.tiles{gap:0}.tiles .gap{border-left:1px solid white}.seg button{font-size:12px;padding:5px 9px}th,td{padding:9px 7px;font-size:12px}.chartfoot{font-size:11.5px}.links a:first-child .icon{display:none}}
+@media(max-width:370px){.intro h1{font-size:21px}.brand{font-size:16px}nav a{font-size:12px}.links a:first-child{font-size:11px}.wrap{width:94%}.khead i{display:none}.kpi{padding:10px}.big{font-size:22px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="0" y="0" width="36" height="36" rx="10" fill="#585ef3"/><path d="M6 19H11L15 9 20 27 24 15 27 19H30" stroke="white" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6" fill="none"/></svg>Bluesky <span>Forecast Lab</span></div>
+<nav aria-label="Dashboard views"><a class="active" href="#forecast">Forecasts</a><a href="#compare">Comparison</a><a href="#coverage">Coverage</a><a href="#methods">Methods</a></nav>
+<div class="links"><a href="https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/raw/refs/heads/main/research/paper/final/Bluesky-IEEE.pdf"><span data-icon="book"></span>Research paper</a><a href="https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-" aria-label="GitHub repository"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.82-.26.82-.58v-2.23c-3.35.73-4.06-1.41-4.06-1.41-.55-1.4-1.34-1.77-1.34-1.77-1.1-.76.08-.74.08-.74 1.21.09 1.85 1.25 1.85 1.25 1.08 1.85 2.82 1.31 3.51 1 .11-.78.42-1.31.76-1.62-2.67-.3-5.48-1.33-5.48-5.94 0-1.31.47-2.38 1.24-3.22-.12-.31-.54-1.53.12-3.19 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6.02 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.19.77.84 1.24 1.91 1.24 3.22 0 4.62-2.82 5.63-5.5 5.93.43.37.81 1.1.81 2.23v3.3c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg><span>GitHub</span></a></div>
+</div></header>
+<main class="wrap">
+<div class="between intro"><div><div class="row"><h1 id="title">Sentiment forecasting</h1><span class="pill">Exploratory study</span></div><p id="desc"></p></div>
+<button class="btn" id="export" aria-label="Download CSV" title="Download the selected data as CSV"><i data-icon="download"></i><span>Export CSV</span></button></div>
+<form id="filters" class="controls">
+<label id="topicField">Topic<select id="t"><option value="news">News</option><option value="work">Work</option><option value="game">Game</option><option value="weather">Weather</option><option value="life">Life</option><option value="art">Art</option></select></label>
 <label>Sentiment model<select id="c"><option value="roberta">RoBERTa</option><option value="vader">VADER</option></select></label>
-<label>Query<select id="t"><option value="all">All queries</option><option value="news">News</option><option value="work">Work</option><option value="game">Game</option><option value="weather">Weather</option><option value="life">Life</option><option value="art">Art</option></select></label>
-<label>Target date (UTC)<select id="d"><option value="all">Both days</option><option value="2026-12-19">19 Dec 2026</option><option value="2026-12-20">20 Dec 2026</option></select></label>
-<label>Weighting<select id="w"><option value="case">Equal per case</option><option value="topic">Equal per topic</option></select></label>
+<label id="modelField">Forecast model<select id="m"><option value="0">Timestral</option><option value="1">Chronos-2</option><option value="2">Ridge</option><option value="3">Last value</option></select></label>
+<label>Target date (UTC)<select id="d"><option value="all">19–20 Dec 2026</option><option value="19">19 Dec 2026</option><option value="20">20 Dec 2026</option></select></label>
+<div class="filterLabel" id="budgetField">Posts per input hour<div class="seg" id="budget" role="group" aria-label="Posts per input hour"><button type="button" data-value="6">6 posts</button><button type="button" data-value="12" aria-pressed="true">12 posts</button></div></div>
+<label id="weightField" hidden>Weighting<select id="w"><option value="case">Equal per case</option><option value="topic">Equal per topic</option></select></label>
 </form>
-<section aria-live="polite"><div class="line"><h2 id="top"></h2><a href="https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/raw/refs/heads/main/research/paper/final/by_topic_day.csv" download>Daily scores (CSV)</a></div>
-<aside id="sub"></aside><div class="scroll" id="scores"></div><p id="note"></p>
-<details><summary>How to read the scores</summary><p>Lower mean absolute error (MAE) means a closer forecast. Green cells mark the lowest error for each budget. Gain is the percentage reduction from the six-post error. Compare models within one classifier because each classifier defines its own target.</p></details></section>
-<section><h2>Why the weighting matters</h2>
-<p>News supplied 47 of the 84 cases. Doubling the input reduced Timestral’s RoBERTa error for news but increased it for work and game. Giving the three topics equal weight reverses the overall improvement. We added this check after reviewing the results.</p>
-<details><summary>Coverage by query, 18–20 December</summary><div id="cov" class="scroll"></div>
-<p>We recovered 432 responses. Of 405 qualifying topic-hours, 87 ended an uninterrupted 25-hour window. The first complete window for each contributing query initialized ridge. December 18 supplied history only.</p></details>
-</section><section><h2>What the experiment can establish</h2>
-<p>We replayed forecasts by post creation time. Every test window included a delayed response. Two target dates give exploratory evidence only. We forecast classifier scores and had no human reference labels for these Bluesky posts.</p>
-<aside>Excluding delayed responses or requiring twenty posts throughout left no test cases. The separate archived weather comparison is in the paper.</aside></section>
-<footer><a href="https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/raw/refs/heads/main/research/paper/final/Bluesky-IEEE.pdf">Conference paper</a><a href="https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/raw/refs/heads/main/research/paper/final/Bluesky-Viva.pptx">Viva slides</a><a href="https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/blob/main/README_RESULTS.md">Results and methods</a></footer>
+<section id="forecast">
+<div id="empty" class="panel empty" hidden><h2 id="emptyTitle"></h2><p id="emptyText"></p><button class="textbtn" id="showNews">Show news forecasts</button></div>
+<div id="hasData">
+<div class="kpis" id="stats"></div>
+<div class="duo">
+<article class="panel">
+<div class="between head"><div><h2 id="chartTitle">Actual vs predicted sentiment</h2><div class="meta" id="context"></div></div>
+<div class="seg" id="mode" role="group" aria-label="Chart type"><button data-value="series">Time series</button><button data-value="error">Residuals</button></div></div>
+<div class="legend" id="legend"></div>
+<div id="plot" tabindex="0" role="group" aria-label="Hourly forecasts. Use left and right arrows to inspect each target hour."></div>
+<div class="between chartfoot"><span id="chartNote"></span><button class="textbtn" id="saveChart"><i data-icon="download"></i>Save chart</button></div>
+</article>
+<article class="panel" id="leader">
+<div class="between"><h2>Model ranking</h2><span class="pill">MAE</span></div><p>Lower error is better. Select a model to inspect it.</p>
+<div id="ranks"></div><p id="rankmsg"></p>
+</article>
+</div>
+<div class="equal">
+<article class="panel"><h2>Forecast error over time</h2><p>Absolute difference between predicted and actual scores.</p><div id="errors"></div><p id="worst"></p></article>
+<article class="panel"><h2>Effect of six extra posts</h2><p>Absolute error at six versus twelve input posts per hour.</p><div id="paired"></div></article>
+</div>
+<div class="equal">
+<article class="panel"><h2>Did the forecast capture the swings?</h2><p>Each dot represents one hour. Points on the diagonal are exact forecasts. Points above it are overpredictions.</p><div id="scatter"></div></article>
+<article class="panel"><h2>Variation and large errors</h2><p>Descriptive checks for the selected hours. Small samples can make these estimates unstable.</p><div id="diagnostics" class="scroll"></div><p id="spread"></p></article>
+</div>
+<details class="panel section"><summary>Hourly forecasts and errors</summary><div id="records" class="scroll"></div></details>
+</div>
+<div class="notice"><i data-icon="info"></i><div><b>What does “actual” mean?</b> The target is the mean classifier score of the first twelve qualifying posts in the sampled minute. The models share a 24-hour history requirement. Every test window includes delayed data, so this is a historical replay.</div></div>
+</section>
+<section id="compare" hidden>
+<div class="notice"><i data-icon="info"></i><div id="weightNote"></div></div>
+<div class="equal">
+<article class="panel"><h2>Error by historical sample size</h2><div class="legend"><span><i class="swatch"></i>6 posts</span><span><i class="swatch teal"></i>12 posts</span></div><div class="bars" id="barCompare"></div></article>
+<article class="panel"><h2>Where did extra posts help?</h2><p>Change in MAE by topic. Positive values favor twelve posts.</p><div class="scroll" id="heat"></div><p id="effectText"></p></article>
+</div>
+<article class="panel section"><h2>Model scores</h2><p id="scope"></p><div class="scroll" id="scores"></div></article>
+<article class="panel section"><h2>Daily comparison</h2><p>MAE reduction from six to twelve posts, using the selected weighting within each day. The mix of topics also changes by day.</p><div class="scroll" id="byDay"></div></article>
+</section>
+<section id="coverage" hidden>
+<div id="coverageStats" class="kpis"></div>
+<article class="panel section"><div class="between head"><div><h2>Hourly sampling coverage</h2><p>One cell per topic and UTC hour. Inspect cells for post counts and retrieval status.</p></div><label class="compact"><select id="mapMode" aria-label="Coverage type"><option value="samples">Eligibility</option><option value="delay">Retrieval timing</option></select></label></div>
+<div id="map"></div><div id="mapKey" class="legend"></div><p id="cellNote" aria-live="polite"></p></article>
+<article class="panel section"><h2>From searches to test cases</h2><p>Each test requires 25 consecutive usable hours. We reserved the first complete window per contributing topic for training.</p><div class="scroll" id="coverageTable"></div></article>
+<article class="panel section"><h2>Alternative evaluation rules</h2><p>Each condition was evaluated separately after rebuilding the training windows.</p><div class="scroll" id="variants"></div></article>
+</section>
+<section id="methods" hidden>
+<div class="trio">
+<article class="panel"><h2>01 &nbsp; Measure sentiment</h2><p>Each hour, we sampled English-language Bluesky posts created in the first minute. VADER and Twitter RoBERTa assign −1, 0 or +1 to each post. The target averages the same twelve posts for both budgets.</p></article>
+<article class="panel"><h2>02 &nbsp; Predict one hour ahead</h2><p>The first six historical posts are a subset of the first twelve. Ridge uses lagged scores and rolling averages. Chronos-2 and Timestral also see historical post counts. Last value repeats the previous hourly score.</p></article>
+<article class="panel"><h2>03 &nbsp; Match test cases</h2><p>All four methods use the same 84 cases across two target dates. We did not fill gaps. Each case appears under two classifiers and two budgets, giving 1,344 prediction rows. Overlapping histories limit independence.</p></article>
+</div>
+<div class="equal">
+<article class="panel"><h2>How to interpret the metrics</h2><div id="definitions"></div></article>
+<article class="panel"><h2>Classifier benchmark</h2><p>These scores measure classification on 12,284 human-labeled TweetEval examples. The hourly forecasts use a different dataset.</p><div id="benchmark" class="scroll"></div><p>RoBERTa was fine-tuned on TweetEval. The tested zero-shot Qwen configuration fell below the required macro F1 of 0.529. We did not independently validate the Bluesky labels.</p></article>
+</div>
+<div class="notice"><i data-icon="info"></i><div><b>Scope of the evidence.</b> No topic reached the planned minimum of 100 test windows over ten dates. These descriptive results cannot establish a general winner, real-time performance or population opinion. The earlier weather experiment is separate.</div></div>
+</section>
+<footer class="between"><span>M.Sc. Data Science and AI &nbsp; / &nbsp; December 2026</span><div class="resources"><a href="https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/raw/refs/heads/main/research/paper/final/Bluesky-IEEE.pdf">Paper</a><a href="https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/raw/refs/heads/main/research/paper/final/Bluesky-Viva.pptx">Slides</a><a href="https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/raw/refs/heads/main/research/paper/final/by_topic_day.csv">Daily CSV</a><a href="https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/blob/main/research/PROTOCOL.md">Protocol</a><a href="https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-/blob/main/README_RESULTS.md">Full results</a></div></footer>
 </main>
+<noscript>This dashboard needs JavaScript. The linked paper and results are available without JavaScript.</noscript>
 <script>
-const data=[{"topic":"news","classifier":"vader","day":"all","method":"last_value","n":47,"mae6":0.3865248226950354,"mae12":0.2836879432624113},{"topic":"news","classifier":"vader","day":"all","method":"ridge","n":47,"mae6":0.21210723181037391,"mae12":0.2187405704107724},{"topic":"news","classifier":"vader","day":"all","method":"chronos2","n":47,"mae6":0.23601338863108595,"mae12":0.2119035446481343},{"topic":"news","classifier":"vader","day":"all","method":"timestral","n":47,"mae6":0.22320122472902243,"mae12":0.21281272839715187},{"topic":"news","classifier":"roberta","day":"all","method":"last_value","n":47,"mae6":0.2056737588652482,"mae12":0.1684397163120567},{"topic":"news","classifier":"roberta","day":"all","method":"ridge","n":47,"mae6":0.13399743545097614,"mae12":0.13606754825964773},{"topic":"news","classifier":"roberta","day":"all","method":"chronos2","n":47,"mae6":0.13437372020690153,"mae12":0.12461110349770978},{"topic":"news","classifier":"roberta","day":"all","method":"timestral","n":47,"mae6":0.12927700856581645,"mae12":0.11913152341565764},{"topic":"news","classifier":"vader","day":"2026-12-19","method":"last_value","n":23,"mae6":0.26449275362318836,"mae12":0.22463768115942026},{"topic":"news","classifier":"vader","day":"2026-12-19","method":"ridge","n":23,"mae6":0.19262799290403967,"mae12":0.2064804686938341},{"topic":"news","classifier":"vader","day":"2026-12-19","method":"chronos2","n":23,"mae6":0.20156727704233016,"mae12":0.1727578227367738},{"topic":"news","classifier":"vader","day":"2026-12-19","method":"timestral","n":23,"mae6":0.18886933248976,"mae12":0.1784107658161741},{"topic":"news","classifier":"roberta","day":"2026-12-19","method":"last_value","n":23,"mae6":0.16666666666666663,"mae12":0.14492753623188404},{"topic":"news","classifier":"roberta","day":"2026-12-19","method":"ridge","n":23,"mae6":0.1338120774309416,"mae12":0.1408680008395255},{"topic":"news","classifier":"roberta","day":"2026-12-19","method":"chronos2","n":23,"mae6":0.12569443444195,"mae12":0.11823156125087668},{"topic":"news","classifier":"roberta","day":"2026-12-19","method":"timestral","n":23,"mae6":0.12286511986799861,"mae12":0.11085533893302729},{"topic":"news","classifier":"vader","day":"2026-12-20","method":"last_value","n":24,"mae6":0.5034722222222222,"mae12":0.3402777777777778},{"topic":"news","classifier":"vader","day":"2026-12-20","method":"ridge","n":24,"mae6":0.23077483576227756,"mae12":0.23048983455617167},{"topic":"news","classifier":"vader","day":"2026-12-20","method":"chronos2","n":24,"mae6":0.2690242455703103,"mae12":0.24941819481318814},{"topic":"news","classifier":"vader","day":"2026-12-20","method":"timestral","n":24,"mae6":0.2561026214583156,"mae12":0.2457812758705889},{"topic":"news","classifier":"roberta","day":"2026-12-20","method":"last_value","n":24,"mae6":0.24305555555555552,"mae12":0.1909722222222222},{"topic":"news","classifier":"roberta","day":"2026-12-20","method":"ridge","n":24,"mae6":0.13417507022017588,"mae12":0.1314671145372649},{"topic":"news","classifier":"roberta","day":"2026-12-20","method":"chronos2","n":24,"mae6":0.1426913690649801,"mae12":0.13072483148425817},{"topic":"news","classifier":"roberta","day":"2026-12-20","method":"timestral","n":24,"mae6":0.13542173523455858,"mae12":0.12706286687817836},{"topic":"work","classifier":"vader","day":"all","method":"last_value","n":29,"mae6":0.3218390804597701,"mae12":0.28448275862068967},{"topic":"work","classifier":"vader","day":"all","method":"ridge","n":29,"mae6":0.24049525004490685,"mae12":0.23976907218048407},{"topic":"work","classifier":"vader","day":"all","method":"chronos2","n":29,"mae6":0.21735144175332166,"mae12":0.20437217649372144},{"topic":"work","classifier":"vader","day":"all","method":"timestral","n":29,"mae6":0.21341360103467416,"mae12":0.19878603980459017},{"topic":"work","classifier":"roberta","day":"all","method":"last_value","n":29,"mae6":0.3505747126436781,"mae12":0.3620689655172413},{"topic":"work","classifier":"roberta","day":"all","method":"ridge","n":29,"mae6":0.22566406019659144,"mae12":0.22440668323035443},{"topic":"work","classifier":"roberta","day":"all","method":"chronos2","n":29,"mae6":0.24021585293157002,"mae12":0.2405540748317351},{"topic":"work","classifier":"roberta","day":"all","method":"timestral","n":29,"mae6":0.23193750511212594,"mae12":0.23634997900875135},{"topic":"work","classifier":"vader","day":"2026-12-19","method":"last_value","n":23,"mae6":0.2898550724637681,"mae12":0.2608695652173913},{"topic":"work","classifier":"vader","day":"2026-12-19","method":"ridge","n":23,"mae6":0.24180715347080778,"mae12":0.23387158129318683},{"topic":"work","classifier":"vader","day":"2026-12-19","method":"chronos2","n":23,"mae6":0.19290130639421765,"mae12":0.18115259469419284},{"topic":"work","classifier":"vader","day":"2026-12-19","method":"timestral","n":23,"mae6":0.1933669848502546,"mae12":0.1757363981526831},{"topic":"work","classifier":"roberta","day":"2026-12-19","method":"last_value","n":23,"mae6":0.3188405797101449,"mae12":0.3442028985507246},{"topic":"work","classifier":"roberta","day":"2026-12-19","method":"ridge","n":23,"mae6":0.23288771585411455,"mae12":0.22722180208531556},{"topic":"work","classifier":"roberta","day":"2026-12-19","method":"chronos2","n":23,"mae6":0.21480667881289683,"mae12":0.23540742297157427},{"topic":"work","classifier":"roberta","day":"2026-12-19","method":"timestral","n":23,"mae6":0.20717681018446665,"mae12":0.23212988636847853},{"topic":"work","classifier":"vader","day":"2026-12-20","method":"last_value","n":6,"mae6":0.4444444444444444,"mae12":0.375},{"topic":"work","classifier":"vader","day":"2026-12-20","method":"ridge","n":6,"mae6":0.23546628691228663,"mae12":0.26237612058179016},{"topic":"work","classifier":"vader","day":"2026-12-20","method":"chronos2","n":6,"mae6":0.31107696062988704,"mae12":0.29338057339191437},{"topic":"work","classifier":"vader","day":"2026-12-20","method":"timestral","n":6,"mae6":0.29025896307494903,"mae12":0.2871429994702339},{"topic":"work","classifier":"roberta","day":"2026-12-20","method":"last_value","n":6,"mae6":0.4722222222222222,"mae12":0.4305555555555555},{"topic":"work","classifier":"roberta","day":"2026-12-20","method":"ridge","n":6,"mae6":0.19797338017608612,"mae12":0.21361539428633677},{"topic":"work","classifier":"roberta","day":"2026-12-20","method":"chronos2","n":6,"mae6":0.3376176870531506,"mae12":0.2602829069623517},{"topic":"work","classifier":"roberta","day":"2026-12-20","method":"timestral","n":6,"mae6":0.32685350233481986,"mae12":0.25252700079646373},{"topic":"game","classifier":"vader","day":"all","method":"last_value","n":8,"mae6":0.4270833333333333,"mae12":0.28125},{"topic":"game","classifier":"vader","day":"all","method":"ridge","n":8,"mae6":0.26841947030763014,"mae12":0.30253976589028286},{"topic":"game","classifier":"vader","day":"all","method":"chronos2","n":8,"mae6":0.23338376327107352,"mae12":0.1928076334297657},{"topic":"game","classifier":"vader","day":"all","method":"timestral","n":8,"mae6":0.22792727189759415,"mae12":0.180421881377697},{"topic":"game","classifier":"roberta","day":"all","method":"last_value","n":8,"mae6":0.3125,"mae12":0.32291666666666663},{"topic":"game","classifier":"roberta","day":"all","method":"ridge","n":8,"mae6":0.22388401578847927,"mae12":0.2245200375148515},{"topic":"game","classifier":"roberta","day":"all","method":"chronos2","n":8,"mae6":0.2060306342318654,"mae12":0.24819915927946568},{"topic":"game","classifier":"roberta","day":"all","method":"timestral","n":8,"mae6":0.2108272504992783,"mae12":0.23549837456084788},{"topic":"game","classifier":"vader","day":"2026-12-19","method":"last_value","n":3,"mae6":0.5,"mae12":0.2777777777777778},{"topic":"game","classifier":"vader","day":"2026-12-19","method":"ridge","n":3,"mae6":0.2575740481204643,"mae12":0.2482044359226886},{"topic":"game","classifier":"vader","day":"2026-12-19","method":"chronos2","n":3,"mae6":0.29616402586301166,"mae12":0.19538943303955925},{"topic":"game","classifier":"vader","day":"2026-12-19","method":"timestral","n":3,"mae6":0.290652334690094,"mae12":0.17343562179141572},{"topic":"game","classifier":"roberta","day":"2026-12-19","method":"last_value","n":3,"mae6":0.22222222222222224,"mae12":0.27777777777777773},{"topic":"game","classifier":"roberta","day":"2026-12-19","method":"ridge","n":3,"mae6":0.1617445758950556,"mae12":0.23299345068317304},{"topic":"game","classifier":"roberta","day":"2026-12-19","method":"chronos2","n":3,"mae6":0.18130252924230364,"mae12":0.19095967875586614},{"topic":"game","classifier":"roberta","day":"2026-12-19","method":"timestral","n":3,"mae6":0.17331650025314754,"mae12":0.18247657186455196},{"topic":"game","classifier":"vader","day":"2026-12-20","method":"last_value","n":5,"mae6":0.38333333333333336,"mae12":0.2833333333333333},{"topic":"game","classifier":"vader","day":"2026-12-20","method":"ridge","n":5,"mae6":0.27492672361992965,"mae12":0.3351409638708394},{"topic":"game","classifier":"vader","day":"2026-12-20","method":"chronos2","n":5,"mae6":0.19571560571591062,"mae12":0.19125855366388958},{"topic":"game","classifier":"vader","day":"2026-12-20","method":"timestral","n":5,"mae6":0.19029223422209424,"mae12":0.18461363712946577},{"topic":"game","classifier":"roberta","day":"2026-12-20","method":"last_value","n":5,"mae6":0.36666666666666664,"mae12":0.35},{"topic":"game","classifier":"roberta","day":"2026-12-20","method":"ridge","n":5,"mae6":0.2611676797245335,"mae12":0.21943598961385857},{"topic":"game","classifier":"roberta","day":"2026-12-20","method":"chronos2","n":5,"mae6":0.22086749722560245,"mae12":0.28254284759362536},{"topic":"game","classifier":"roberta","day":"2026-12-20","method":"timestral","n":5,"mae6":0.23333370064695674,"mae12":0.2673114561786254}],coverage=[{"variant":"main","topic":"news","usable":"72","windows":"48","cases":"47","dec19":"23","dec20":"24"},{"variant":"main","topic":"work","usable":"71","windows":"30","cases":"29","dec19":"23","dec20":"6"},{"variant":"main","topic":"game","usable":"70","windows":"9","cases":"8","dec19":"3","dec20":"5"},{"variant":"main","topic":"weather","usable":"68","windows":"0","cases":"0","dec19":"0","dec20":"0"},{"variant":"main","topic":"life","usable":"63","windows":"0","cases":"0","dec19":"0","dec20":"0"},{"variant":"main","topic":"art","usable":"61","windows":"0","cases":"0","dec19":"0","dec20":"0"}];
-const el=id=>document.getElementById(id);
-const names={last_value:"Last value",ridge:"Ridge",chronos2:"Chronos-2",timestral:"Timestral"};
-const table=(heads,body)=>'<table><thead><tr>'+heads.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table>';
-el('cov').innerHTML=table(['Topic','Usable hours','Dec 19','Dec 20','Cases'],coverage.map(r=>'<tr>'+[r.topic,r.usable,r.dec19,r.dec20,r.cases].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join(''));
-function update(){
- const [c,t,d,w]=['c','t','d','w'].map(k=>el(k).value);
- el('w').disabled=t!='all';
- const part=data.filter(r=>r.classifier==c&&r.day==d&&(t=='all'?r.topic!='all':r.topic==t));
- if(!part.length){
-  el('top').textContent='No forecast cases for this query';
-  el('sub').textContent='The sample lacked enough uninterrupted history for evaluation.';
-  el('scores').innerHTML='';el('note').textContent='An unavailable estimate is different from zero error.';return;
- }
- const rows=Object.entries(names).map(([m,name])=>{
-  const a=part.filter(r=>r.method==m),n=a.reduce((s,r)=>s+r.n,0);
-  const avg=k=>a.reduce((s,r)=>s+r[k]*(w=='case'?r.n/n:1/a.length),0);
-  return {name,n,x:avg('mae6'),y:avg('mae12')};
- });
- const best=k=>Math.min(...rows.map(r=>r[k]));
- const scale=Math.max(...rows.flatMap(r=>[r.x,r.y]))||1;
- const bar=v=>'<div class="bar"><i style="width:'+(v/scale*100)+'%"></i></div>';
- el('top').textContent=rows.find(r=>r.y==best('y')).name+' has the lowest MAE at twelve posts';
- el('sub').textContent=rows[0].n+' matched cases. '+(t=='all'&&w=='topic'?'Each contributing topic has equal weight.':'Each matched case has equal weight.')+' Lower MAE is better.';
- el('scores').innerHTML=table(['Forecaster','<span class="legend"><b>6</b> vs <em>12</em> posts</span>','6 posts','12 posts','Gain'],rows.map(r=>
-  '<tr><td>'+r.name+'</td><td class="chart"><div class="bars" aria-hidden="true">'+bar(r.x)+bar(r.y)+'</div></td>'+
-  ['x','y'].map(k=>'<td class="'+(r[k]==best(k)?'win':'')+'">'+r[k].toFixed(5)+'</td>').join('')+
-  '<td class="'+(r.y>r.x?'loss':'gain')+'">'+(r.x>0?((1-r.y/r.x)*100).toFixed(2)+'%':'N/A')+'</td></tr>').join(''));
- el('scores').querySelector('thead th:nth-child(2)').className='chart';
- el('note').textContent='Twelve posts reduced error for '+rows.filter(r=>r.y<r.x).length+' of the four methods.';
+"use strict";
+const DATA={"points":[["game","roberta",1,0.0,0.20886830985546112,0.1768421083688736,0.1944321244955063,0.1822013109922409,0.1666666666666666,0.1666666666666666,0.0,0.1666666666666666],["game","roberta",2,0.3333333333333333,0.23976483941078186,0.13776960968971252,0.20927900075912476,0.1294044703245163,0.14594017094017092,0.04380341880341875,0.1666666666666666,0.0],["game","roberta",3,0.0,0.21751269698143005,0.1750238835811615,0.22542113065719604,0.18674886226654053,0.13117389862533776,0.24278377085293798,0.5,0.3333333333333333],["game","roberta",29,-0.3333333333333333,0.07052288204431534,0.015135133638978004,0.07505889236927032,-0.010876800864934921,-0.07837000449198203,-0.07753324422868427,0.1666666666666666,0.0],["game","roberta",30,0.1666666666666666,0.036114536225795746,-0.0762508362531662,0.08668141067028046,-0.15494157373905182,-0.19142650200043676,-0.14638511718450117,-0.3333333333333333,-0.3333333333333333],["game","roberta",31,0.4166666666666667,0.05535263568162918,-0.0021884217858314514,0.042879119515419006,-0.028988730162382126,0.06984153239820502,0.15287882895018928,0.1666666666666666,0.1666666666666666],["game","roberta",32,0.0,0.05377252772450447,0.13883760571479797,0.057219892740249634,0.11452503502368927,-0.13877569061053896,-0.1308318996479573,0.3333333333333333,0.4166666666666667],["game","roberta",33,0.25,0.03282640129327774,0.06252138316631317,0.06504743546247482,0.04153096675872803,0.0428189237647879,0.11629166225095867,0.0,0.0],["game","vader",1,0.25,0.37412506341934204,0.3332524001598358,0.39014679193496704,0.379497230052948,0.5833333333333334,0.5833333333333334,0.5,0.5833333333333334],["game","vader",2,0.3333333333333333,0.40647101402282715,0.3021160066127777,0.3924567401409149,0.27946463227272034,0.2866666666666666,0.3534188034188035,0.5,0.25],["game","vader",3,-0.0833333333333333,0.5913609266281128,0.32250380516052246,0.6058885455131531,0.31946903467178345,0.3093888110280595,0.3078611710159289,1.0,0.3333333333333333],["game","vader",29,0.1666666666666666,0.22852197289466858,0.2939563989639282,0.19330884516239166,0.2842172384262085,0.831122928967051,0.7627705872488993,0.5,0.4166666666666667],["game","vader",30,0.1666666666666666,0.22645488381385803,0.2146603763103485,0.21994590759277344,0.20886676013469696,0.28758244008793454,0.15686227226527827,0.3333333333333333,0.1666666666666666],["game","vader",31,0.6666666666666666,0.1380542665719986,0.21053022146224976,0.12136542052030563,0.1426077038049698,0.3969696768911517,0.21631579026256384,0.0,0.1666666666666666],["game","vader",32,0.25,0.27225592732429504,0.33824020624160767,0.21834209561347961,0.3350585401058197,0.15218655933893022,0.003038202224545568,0.6666666666666666,0.6666666666666666],["game","vader",33,0.5,0.2210506796836853,0.2965919077396393,0.17830254137516022,0.31257539987564087,0.2782488480585889,0.12751616980898123,0.1666666666666666,0.25],["news","roberta",1,-0.0833333333333333,-0.05072099715471268,-0.05166112631559372,-0.050504401326179504,-0.03477077931165695,0.0833333333333333,0.0833333333333333,0.0,0.0833333333333333],["news","roberta",2,0.0833333333333333,-0.12403499335050583,-0.0847795158624649,-0.13418947160243988,-0.0648692175745964,0.04166666666666665,0.11458333333333323,-0.1666666666666666,-0.0833333333333333],["news","roberta",3,-0.0833333333333333,-0.04643987864255905,-0.025635801255702972,-0.03767096623778343,0.0034899748861789703,0.08736303353415424,0.12379074539369855,0.0,0.0833333333333333],["news","roberta",4,-0.1666666666666666,-0.10975611954927444,-0.03246399760246277,-0.11839649081230164,-0.03655329346656799,0.10892394729794315,0.02386537378550964,-0.1666666666666666,-0.0833333333333333],["news","roberta",5,-0.1666666666666666,-0.12098225951194763,-0.08735568821430206,-0.1420779526233673,-0.12046799063682556,-0.1050114090317872,-0.04727890733870942,-0.1666666666666666,-0.1666666666666666],["news","roberta",6,-0.0833333333333333,-0.23334002494812012,-0.145187109708786,-0.2419220209121704,-0.15673458576202393,0.0651587979861531,-0.0040300533247749504,-0.3333333333333333,-0.1666666666666666],["news","roberta",7,0.0833333333333333,-0.11774392426013947,-0.10270050168037415,-0.11383867263793945,-0.1279297024011612,-0.10850738136785705,-0.17584714950516336,0.0,-0.0833333333333333],["news","roberta",8,0.0,0.008225031197071075,-0.036273691803216934,0.011220239102840424,-0.05624651908874512,-0.03998374801165277,-0.045155364563580734,0.1666666666666666,0.0833333333333333],["news","roberta",9,0.0,-0.04478039592504501,-0.04277360811829567,-0.04772467911243439,-0.055429354310035706,-0.04007808415241946,-0.04536363773479454,0.0,0.0],["news","roberta",10,0.0,-0.18460166454315186,-0.038278594613075256,-0.18779367208480835,-0.05494566261768341,0.007592699579036524,-0.04400446324765131,-0.3333333333333333,0.0],["news","roberta",11,-0.1666666666666666,-0.07876234501600266,-0.02032148465514183,-0.09269752353429794,-0.0414772666990757,-0.021464389035181587,-0.015364023335176868,0.0,0.0],["news","roberta",12,-0.1666666666666666,-0.04976389557123184,-0.0816037505865097,-0.08093100041151047,-0.10489201545715332,0.06499915846958479,-0.013567382677475544,0.0,-0.1666666666666666],["news","roberta",13,-0.0833333333333333,-0.18341724574565887,-0.09127963334321976,-0.2373633086681366,-0.11063402891159058,0.02552401707520462,-0.031306476769575584,-0.5,-0.1666666666666666],["news","roberta",14,-0.25,-0.08307923376560211,-0.06524312496185303,-0.07688476145267487,-0.06350459903478622,-0.04505071445463104,-0.01101655511020886,0.0,-0.0833333333333333],["news","roberta",15,-0.0833333333333333,-0.11038406193256378,-0.08217580616474152,-0.11746051162481308,-0.11453881859779358,-0.06579228186989051,-0.042189690276380726,-0.1666666666666666,-0.25],["news","roberta",16,-0.0833333333333333,-0.05775037780404091,-0.09873613715171814,-0.07286036014556885,-0.10881821066141129,-0.0773293477231509,-0.05164491707160451,0.0,-0.0833333333333333],["news","roberta",17,0.0833333333333333,-0.11530368030071259,-0.07058081775903702,-0.1482178121805191,-0.09962449967861176,-0.03959951227277367,-0.044411862340181796,-0.3333333333333333,-0.0833333333333333],["news","roberta",18,-0.3333333333333333,-0.14968082308769226,-0.034631021320819855,-0.17640890181064606,-0.04681513085961342,-0.1002308656367232,-0.04531501659147868,-0.3333333333333333,0.0833333333333333],["news","roberta",19,-0.0833333333333333,-0.1814270317554474,-0.1062965840101242,-0.23023834824562073,-0.14464108645915985,-0.08467742788300885,0.029658222942202005,-0.3333333333333333,-0.3333333333333333],["news","roberta",20,0.25,-0.16734333336353302,-0.08729357272386551,-0.17197303473949432,-0.09539532661437988,-0.12619636898488412,-0.11058253904710647,-0.1666666666666666,-0.0833333333333333],["news","roberta",21,0.1666666666666666,-0.11911480873823166,-0.01690160296857357,-0.09170310944318771,0.0015395879745483398,-0.02681950280749717,-0.0658251509941493,0.1666666666666666,0.25],["news","roberta",22,-0.25,-0.10207534581422806,0.015707146376371384,-0.09395409375429153,0.04034256190061569,-0.07158619919190087,-0.1330843557013332,0.0,0.1666666666666666],["news","roberta",23,-0.0833333333333333,-0.08519283682107925,-0.09397608041763306,-0.09971356391906738,-0.10237368941307068,-0.19705264176608647,-0.22834022128510137,0.0,-0.25],["news","roberta",24,-0.1666666666666666,-0.055501312017440796,-0.06201690807938576,-0.07037407904863358,-0.06968159973621368,-0.08661946355221795,0.01824375769449194,0.0,-0.0833333333333333],["news","roberta",25,-0.0833333333333333,-0.1533256471157074,-0.09129410982131958,-0.15817981958389282,-0.10779277235269547,-0.1029275623738079,-0.0471263414297505,-0.3333333333333333,-0.1666666666666666],["news","roberta",26,-0.1666666666666666,-0.12453867495059967,-0.08347564190626144,-0.1413472592830658,-0.09519374370574951,-0.04236316221631668,-0.05262668187512612,-0.1666666666666666,-0.0833333333333333],["news","roberta",27,-0.1666666666666666,-0.0921255499124527,-0.10061527788639069,-0.060474611818790436,-0.11250267922878265,-0.05200241290841394,-0.060851199177140214,0.0,-0.1666666666666666],["news","roberta",28,-0.0833333333333333,-0.12676535546779633,-0.1242513433098793,-0.12482833862304688,-0.1430470049381256,-0.038823518220438745,-0.023068102851718304,-0.1666666666666666,-0.1666666666666666],["news","roberta",29,-0.1666666666666666,-0.13077175617218018,-0.08707541227340698,-0.15182451903820038,-0.09970244765281677,-0.074268640621553,-0.04287419876988645,-0.1666666666666666,-0.0833333333333333],["news","roberta",30,-0.25,-0.1284722536802292,-0.12396155297756195,-0.15474921464920044,-0.13661038875579834,-0.07889675317008157,-0.05724556345925584,-0.1666666666666666,-0.1666666666666666],["news","roberta",31,-0.1666666666666666,-0.16571667790412903,-0.144331693649292,-0.21870377659797668,-0.1857944130897522,-0.05245451506483493,-0.058045505519764874,-0.3333333333333333,-0.25],["news","roberta",32,-0.0833333333333333,-0.15100683271884918,-0.13401925563812256,-0.16170477867126465,-0.16335849463939667,-0.06209582421561696,-0.030683153095487067,-0.1666666666666666,-0.1666666666666666],["news","roberta",33,0.0833333333333333,-0.11077609658241272,-0.11972899734973907,-0.11120320856571198,-0.1247149184346199,-0.08961687647730449,-0.050559058546226,0.0,-0.0833333333333333],["news","roberta",34,-0.4166666666666667,-0.004750203341245651,-0.11073124408721924,0.05464397370815277,-0.11204702407121658,-0.07435319486553897,-0.07784282682039935,0.1666666666666666,0.0833333333333333],["news","roberta",35,0.0833333333333333,-0.17398154735565186,-0.17219318449497223,-0.1723444014787674,-0.1883409321308136,-0.07418889396729057,-0.14482928570224057,-0.5,-0.4166666666666667],["news","roberta",36,-0.1666666666666666,-0.09872511774301529,-0.07639474421739578,-0.1087731122970581,-0.10926570743322372,-0.22492870408112958,-0.09024858028617203,0.1666666666666666,0.0833333333333333],["news","roberta",37,-0.0833333333333333,-0.12103238701820374,-0.08085159212350845,-0.11878456920385361,-0.07241640985012054,-0.04798709977841305,-0.07158050674218559,-0.1666666666666666,-0.1666666666666666],["news","roberta",38,0.25,-0.14814156293869019,-0.1769830584526062,-0.13846182823181152,-0.19119739532470703,-0.11387655081487978,-0.12704099975018845,-0.1666666666666666,-0.0833333333333333],["news","roberta",39,-0.3333333333333333,-0.0025377608835697174,-0.009108606725931168,0.009057998657226562,-0.011302120983600616,-0.08365193528424351,-0.13192928918132887,0.3333333333333333,0.25],["news","roberta",40,0.0,-0.22190332412719727,-0.10247594118118286,-0.2099212408065796,-0.1019449234008789,-0.07013368663212134,-0.06233397915572082,-0.5,-0.3333333333333333],["news","roberta",41,-0.25,-0.10317879915237427,-0.08547328412532806,-0.11802633851766586,-0.07124175876379013,-0.11457114952351659,-0.09252466496788639,0.0,0.0],["news","roberta",42,-0.0833333333333333,-0.1508750319480896,-0.12264028191566467,-0.15323391556739807,-0.1280372440814972,0.023842555824046038,-0.05895569614957773,-0.5,-0.25],["news","roberta",43,0.0,-0.1331614851951599,-0.10380493104457855,-0.16983017325401306,-0.12066572159528732,-0.17217405747357226,-0.08790544836224372,0.1666666666666666,-0.0833333333333333],["news","roberta",44,-0.0833333333333333,-0.08515478670597076,-0.09958670288324356,-0.08128401637077332,-0.07056152820587158,0.010868224365450343,-0.1291380390104837,-0.1666666666666666,0.0],["news","roberta",45,-0.25,-0.11232584714889526,-0.10650335997343063,-0.11662878096103668,-0.08489590883255005,-0.10912639438099637,-0.049462126697433814,-0.1666666666666666,-0.0833333333333333],["news","roberta",46,-0.0833333333333333,-0.0856274664402008,-0.0892382264137268,-0.13375791907310486,-0.10608057677745819,-0.026808074408664836,-0.10245975297674662,-0.3333333333333333,-0.25],["news","roberta",47,0.1666666666666666,-0.10701407492160797,-0.11716542392969131,-0.1600855141878128,-0.1218428760766983,-0.11500004481880025,-0.044431531385795774,-0.1666666666666666,-0.0833333333333333],["news","vader",1,0.25,0.046413931995630264,0.06905816495418549,0.1411949098110199,0.10594822466373444,0.3333333333333333,0.3333333333333333,0.5,0.3333333333333333],["news","vader",2,0.25,0.025320012122392654,0.08452785015106201,0.20357225835323334,0.1201658621430397,0.30092592592592593,0.302991452991453,0.1666666666666666,0.25],["news","vader",3,-0.1666666666666666,0.04444101080298424,0.13524767756462097,-0.1762305647134781,-0.02276621386408806,0.2763606490039022,0.22308210876433732,0.1666666666666666,0.25],["news","vader",4,-0.0833333333333333,-0.015341456979513168,0.002807662356644869,-0.11049218475818634,-0.01731858216226101,-0.02260388980835485,0.11284097912520287,0.0,-0.1666666666666666],["news","vader",5,0.25,0.020860865712165833,0.01978727988898754,-0.3156734108924866,-0.04972223937511444,0.05140387655561442,0.1729274376614835,0.1666666666666666,-0.0833333333333333],["news","vader",6,0.1666666666666666,-0.20888738334178925,0.09861858934164047,-0.32382631301879883,0.11211639642715454,0.20160684532853673,0.24481091598189236,-0.3333333333333333,0.25],["news","vader",7,0.0,0.1596190184354782,0.10175423324108124,0.2919001579284668,0.14597830176353455,0.16339866001209138,0.23997764842266817,0.3333333333333333,0.1666666666666666],["news","vader",8,0.0,0.03747917711734772,0.03283069282770157,0.09267812222242355,0.06197274476289749,0.11452541905761923,0.0894695403967256,0.0,0.0],["news","vader",9,-0.0833333333333333,0.0569097176194191,0.04114013537764549,0.0643727034330368,0.018492931500077248,0.023521250680809316,0.20910292709080303,0.1666666666666666,0.0],["news","vader",10,0.0,-0.08724570274353027,0.0056922547519207,-0.09927896410226822,-0.03739301860332489,0.10643983345301018,0.18407857469227665,-0.5,-0.0833333333333333],["news","vader",11,-0.1666666666666666,-0.02186441794037819,0.019237259402871132,-0.0021697059273719788,-0.01986338198184967,0.06018416059392665,0.16390730170347828,0.1666666666666666,0.0],["news","vader",12,0.1666666666666666,0.06567531824111938,-0.07275906950235367,0.02923254668712616,-0.06451092660427094,0.2294732968324,0.11167260164983306,0.1666666666666666,-0.1666666666666666],["news","vader",13,-0.4166666666666667,-0.021945036947727203,0.018978627398610115,-0.040053609758615494,0.039140842854976654,0.0543788257953353,0.17757139503130814,-0.1666666666666666,0.1666666666666666],["news","vader",14,0.0,-0.007905460894107819,-0.07918757945299149,-0.062287576496601105,-0.02976464480161667,0.09210642126074477,0.05391153201391426,-0.3333333333333333,-0.4166666666666667],["news","vader",15,-0.25,-0.060520563274621964,-0.06722468137741089,-0.15753290057182312,-0.12378926575183868,-0.0400775237546587,-0.11374579748762476,-0.1666666666666666,0.0],["news","vader",16,0.0833333333333333,-0.10387296974658966,-0.06257899105548859,-0.20159949362277985,-0.11240511387586594,-0.0713785108668552,-0.039916301855958125,-0.3333333333333333,-0.25],["news","vader",17,0.0833333333333333,-0.06032617390155792,-0.027477223426103592,-0.11573784053325653,-0.054651305079460144,0.18304849199965492,-0.03205736081359058,0.0,0.0833333333333333],["news","vader",18,-0.1666666666666666,-0.07647571712732315,0.009080401621758938,-0.11089061945676804,0.004994858987629414,0.09511091544143566,0.0681456640124718,-0.1666666666666666,0.0833333333333333],["news","vader",19,-0.0833333333333333,-0.07765542715787888,-0.028400519862771034,-0.0850851982831955,-0.045933693647384644,-0.03177462529051678,0.049335110983840594,0.0,-0.1666666666666666],["news","vader",20,0.4166666666666667,-0.06480538100004196,-0.03130507841706276,-0.12133492529392242,-0.06989643722772598,-0.016584113632954513,-0.06486641700241466,-0.1666666666666666,-0.0833333333333333],["news","vader",21,0.3333333333333333,0.0536428838968277,0.10529430210590363,0.09089376032352448,0.09455130994319916,-0.06806856103793438,0.03613362368057271,0.6666666666666666,0.4166666666666667],["news","vader",22,-0.1666666666666666,0.17886631190776825,0.16436553001403809,0.17081409692764282,0.1940096914768219,0.03602880609917065,0.11277675776658502,0.3333333333333333,0.3333333333333333],["news","vader",23,0.1666666666666666,-0.06935197114944458,-0.0219165850430727,-0.09694279730319977,-0.0029497966170310974,-0.23316306517975047,-0.06468825178877813,-0.5,-0.1666666666666666],["news","vader",24,-0.1666666666666666,0.09027738869190216,0.09168270975351334,0.09020731598138809,0.10919860005378723,0.0980367202914379,0.05034663179713164,0.3333333333333333,0.1666666666666666],["news","vader",25,-0.25,0.004415636416524649,0.007488969713449478,0.033990781754255295,0.006901055574417114,0.0806756084182998,0.12052335225546264,-0.3333333333333333,-0.1666666666666666],["news","vader",26,-0.1666666666666666,-0.0713265985250473,-0.03640531748533249,-0.15086250007152557,-0.06176387146115303,0.054489149535001134,0.005636969824354358,-0.5,-0.25],["news","vader",27,0.1666666666666666,-0.09162983298301697,-0.06533430516719818,-0.15691763162612915,-0.1256667673587799,0.0492367351051584,-0.00912077033965252,-0.1666666666666666,-0.1666666666666666],["news","vader",28,0.25,-0.10863387584686279,0.00566618237644434,-0.13597138226032257,-0.002041515428572893,0.06776756798949563,0.05675154010566179,-0.1666666666666666,0.1666666666666666],["news","vader",29,-0.0833333333333333,-0.08066755533218384,0.06736461818218231,-0.10973940789699554,0.07432211935520172,0.05819080898280771,0.04977365404424967,0.0,0.25],["news","vader",30,-0.1666666666666666,-0.04658973962068558,-0.005255208350718021,-0.06182495132088661,-0.030038008466362953,0.0725831419382579,-0.008482946647201138,0.0,-0.0833333333333333],["news","vader",31,-0.0833333333333333,-0.04336049035191536,-0.043962787836790085,-0.04489171877503395,-0.07233024388551712,-0.014755230242548507,-0.008335001933037146,0.0,-0.1666666666666666],["news","vader",32,0.1666666666666666,-0.11057873070240021,-0.030487146228551865,-0.12158196419477463,-0.06845112890005112,0.06551548148242634,0.04921369345219522,-0.3333333333333333,-0.0833333333333333],["news","vader",33,0.5833333333333334,-0.113711878657341,-0.02153618074953556,-0.11101146042346954,-0.0052168890833854675,0.05550575493199927,0.07758099668755371,0.0,0.1666666666666666],["news","vader",34,-0.1666666666666666,0.05243870988488197,0.12966066598892212,0.02070782333612442,0.12757158279418945,-0.00022825731207719475,0.06245219211327816,0.6666666666666666,0.5833333333333334],["news","vader",35,0.0,-0.023164359852671623,-0.018954096361994743,-0.09463274478912354,-0.015913551673293114,-0.02133413428282287,-0.005941665784345861,-0.1666666666666666,-0.1666666666666666],["news","vader",36,0.0,-0.03568832948803902,0.009247501380741596,-0.08501500636339188,-0.0023233313113451004,-0.08386179445257834,-0.07601897446204484,0.1666666666666666,0.0],["news","vader",37,-0.5,0.024391818791627884,-0.05436631292104721,0.0404905304312706,-0.027466997504234314,-0.061490293601780266,0.09773513156849822,0.3333333333333333,0.0],["news","vader",38,0.5,-0.18242037296295166,-0.1465749889612198,-0.1553308069705963,-0.2104131579399109,-0.08666689656151202,-0.03306877085936394,-1.0,-0.5],["news","vader",39,0.1666666666666666,-0.008854368701577187,0.1013665646314621,-0.07803040742874146,0.12582871317863464,0.08192085276956829,0.11288167474893146,0.1666666666666666,0.5],["news","vader",40,0.5,-0.1371714025735855,0.057572364807128906,-0.18276691436767578,0.04435807466506958,0.10382478555538942,0.04148589483352504,-0.3333333333333333,0.1666666666666666],["news","vader",41,-0.1666666666666666,0.0023036785423755646,0.15508422255516052,0.004594549536705017,0.18739764392375946,0.038917752804687886,-0.08868883084484779,0.1666666666666666,0.5],["news","vader",42,0.0,-0.06503777205944061,-0.007257768884301186,-0.106551893055439,0.015265697613358498,0.11046198650450348,-0.02798179637828943,-0.3333333333333333,-0.1666666666666666],["news","vader",43,-0.0833333333333333,-0.04193957522511482,0.021395673975348473,-0.02798159420490265,-0.0023657381534576416,-0.1080482829244949,-0.08822809635970774,0.6666666666666666,0.0],["news","vader",44,0.5833333333333334,0.01925426721572876,0.07613351941108704,-0.022499965503811836,0.014958880841732025,0.06540069822854518,0.14852757031862374,-0.6666666666666666,-0.0833333333333333],["news","vader",45,-0.3333333333333333,-0.0760049819946289,0.20032861828804016,-0.1442379504442215,0.1474105417728424,0.005646492031333742,0.2035687098838419,0.5,0.5833333333333334],["news","vader",46,0.0,0.06469285488128662,0.03265982121229172,0.10427283495664597,0.017648780718445778,0.25485484917656015,0.13170071194615646,-0.8333333333333334,-0.3333333333333333],["news","vader",47,0.1666666666666666,-0.16019511222839355,-0.02442159131169319,-0.14873385429382324,0.0005951598286628723,0.052859235723980456,-0.07827341796998669,-0.1666666666666666,0.0],["work","roberta",1,-0.1666666666666666,0.18601158261299133,0.1780657321214676,0.2104140818119049,0.2023462951183319,0.1666666666666666,0.1666666666666666,0.3333333333333333,0.1666666666666666],["work","roberta",2,-0.0833333333333333,-0.051693834364414215,0.03935056924819946,-0.04919649660587311,0.05981028452515602,0.020202020202020134,-0.07407407407407401,-0.3333333333333333,-0.1666666666666666],["work","roberta",3,0.0,-0.02591005712747574,0.03091260977089405,-0.03533503785729408,0.0013559944927692413,0.21319018798433825,0.06280318158092588,-0.1666666666666666,-0.0833333333333333],["work","roberta",4,-0.5,0.028100628405809402,0.02442237176001072,-0.018527772277593613,0.0035174116492271423,0.061896473345017175,0.027649938357753603,0.0,0.0],["work","roberta",5,-0.0833333333333333,-0.06291170418262482,-0.19330964982509613,-0.10535529255867004,-0.1917709857225418,-0.20318360043384048,-0.2332837027496522,-0.1666666666666666,-0.5],["work","roberta",6,0.0833333333333333,0.06852644681930542,-0.08849764615297318,0.07943645864725113,-0.11621496081352234,-0.08279611003943761,-0.15080779303383565,0.1666666666666666,-0.0833333333333333],["work","roberta",7,-0.0833333333333333,-0.06172071769833565,0.08287464082241058,-0.0775025337934494,0.0585574172437191,-0.06666913672139949,-0.24990574667204712,-0.1666666666666666,0.0833333333333333],["work","roberta",8,0.0833333333333333,-0.0841573029756546,-0.008125171065330505,-0.16537384688854218,-0.011708524078130722,0.11178270859447452,0.0032257032583222003,-0.3333333333333333,-0.0833333333333333],["work","roberta",9,0.0,0.00570989865809679,0.0435672253370285,-0.0037473849952220917,0.06836143881082535,-0.10092030597464707,0.00016469975409336493,0.3333333333333333,0.0833333333333333],["work","roberta",10,0.1666666666666666,-0.01790769025683403,-0.013187137432396412,-0.0041046831756830215,0.017398761585354805,-0.12421138731832339,0.1601002977074338,0.1666666666666666,0.0],["work","roberta",11,-0.4166666666666667,-0.06766846776008606,0.06258928030729294,-0.028867613524198532,0.10290233790874481,0.039244190965898845,0.07192755035296099,-0.3333333333333333,0.1666666666666666],["work","roberta",12,0.25,-0.07763929665088654,-0.10798534750938416,-0.05564253032207489,-0.08878733217716217,-0.015800130356427758,0.03309325113650439,-0.1666666666666666,-0.4166666666666667],["work","roberta",13,-0.1666666666666666,-0.020294925197958946,0.010167411528527737,-0.031558725982904434,-0.0012847688049077988,-0.08651340983399794,0.019569637568420437,0.1666666666666666,0.25],["work","roberta",14,0.3333333333333333,-0.03815815970301628,-0.048902202397584915,-0.0696370005607605,-0.052942730486392975,-0.174622041403151,0.05752920327818147,-0.1666666666666666,-0.1666666666666666],["work","roberta",15,0.1666666666666666,-0.011072056367993355,0.03787270188331604,-0.01902674324810505,0.07125779986381531,-0.03306667623322577,-0.11909886857523076,0.1666666666666666,0.3333333333333333],["work","roberta",16,0.0,-0.03459435701370239,0.0857393890619278,0.07208698242902756,0.13710999488830566,-0.07325751231899155,0.1541998690015068,0.3333333333333333,0.1666666666666666],["work","roberta",17,-0.5,0.054653070867061615,0.04057132080197334,0.08029672503471375,0.04745880141854286,0.005886507604726546,0.13922374641166502,0.1666666666666666,0.0],["work","roberta",18,0.1666666666666666,-0.012428514659404755,-0.07357238978147507,-0.007906340062618256,-0.0725807324051857,-0.19783554543651893,0.02919996657805303,-0.3333333333333333,-0.5],["work","roberta",19,-0.25,0.034269146621227264,0.010588081553578377,0.043570879846811295,0.013043989427387714,-0.10366395873148926,-0.08491806459118469,0.1666666666666666,0.1666666666666666],["work","roberta",20,0.5,0.007493353448808193,-0.0007320847362279892,-0.012250819243490696,-0.02148042432963848,0.052318112780723534,0.11757874680250402,-0.1666666666666666,-0.25],["work","roberta",21,0.0,0.03923504799604416,0.06506086885929108,0.041597988456487656,0.05337892100214958,0.03557537534582883,-0.05854738353471959,0.3333333333333333,0.5],["work","roberta",22,-0.25,0.0440681092441082,0.03846737742424011,0.05566762760281563,0.05964465066790581,-0.11130845081771355,0.13670846013528623,0.1666666666666666,0.0],["work","roberta",23,-0.0833333333333333,0.07812783122062683,-0.036495085805654526,0.07696258276700974,-0.025327835232019424,-0.283419759973091,-0.36193017766041813,0.1666666666666666,-0.25],["work","roberta",24,-0.1666666666666666,0.06515221297740936,-0.011988917365670204,0.05075880512595177,-0.025213217362761497,0.010048022862852066,0.025634103521849413,0.0,-0.0833333333333333],["work","roberta",25,-0.25,0.002216322347521782,-0.028343448415398598,-0.020646799355745316,-0.07202102243900299,-0.13552785814282403,-0.004747789769688475,-0.1666666666666666,-0.1666666666666666],["work","roberta",26,0.4166666666666667,-0.06988036632537842,-0.02151648700237274,-0.10963424295186996,-0.09434674680233002,0.13023471440925335,0.168602210488664,-0.5,-0.25],["work","roberta",27,-0.1666666666666666,0.10425325483083725,-0.04470500349998474,0.1250116229057312,-0.015599223785102367,0.18508101387564982,-0.00395301560839998,0.5,0.4166666666666667],["work","roberta",28,0.3333333333333333,-0.018332814797759056,-0.03495524823665619,-0.03799346461892128,-0.013370806351304054,0.153948530008937,0.06275880205612897,-0.1666666666666666,-0.1666666666666666],["work","roberta",29,-0.3333333333333333,0.03461937606334686,-0.12293902784585953,0.05628811940550804,-0.09985331445932388,-0.2542443197876373,-0.17054658654761387,0.1666666666666666,0.3333333333333333],["work","vader",1,0.75,0.33352798223495483,0.3325895667076111,0.38365045189857483,0.3428892493247986,0.4166666666666667,0.4166666666666667,0.8333333333333334,0.4166666666666667],["work","vader",2,-0.0833333333333333,0.3983307480812073,0.4105498194694519,0.46144330501556396,0.485758900642395,0.667948717948718,0.7851851851851852,0.5,0.75],["work","vader",3,0.25,0.4747774600982666,0.286885142326355,0.4416913688182831,0.2669548988342285,-0.19318343442415287,0.4098942385630945,-0.3333333333333333,-0.0833333333333333],["work","vader",4,0.0,0.3435451090335846,0.30403411388397217,0.26489022374153137,0.26020392775535583,0.410442891206205,0.31616195266786845,0.1666666666666666,0.25],["work","vader",5,0.1666666666666666,0.41432803869247437,0.22423550486564636,0.2962816059589386,0.18294307589530945,0.34804280348668865,0.6471574145698925,0.3333333333333333,0.0],["work","vader",6,0.25,0.2963583171367645,0.22847509384155273,0.24501681327819824,0.187502920627594,0.2633573229929189,0.2966454237442072,0.0,0.1666666666666666],["work","vader",7,0.3333333333333333,0.18234702944755554,0.2634216248989105,0.15671010315418243,0.2535867691040039,0.0807579602633664,0.5197490494348892,0.0,0.25],["work","vader",8,0.3333333333333333,0.23365257680416107,0.28025466203689575,0.16035430133342743,0.27032899856567383,-0.008583477361687929,0.11383532752342512,0.1666666666666666,0.3333333333333333],["work","vader",9,0.4166666666666667,0.1952558010816574,0.29918795824050903,0.21477341651916504,0.3046085238456726,0.28320620482375936,0.25592662163844054,0.3333333333333333,0.3333333333333333],["work","vader",10,0.3333333333333333,0.21808597445487976,0.31152966618537903,0.19329985976219177,0.32152920961380005,0.3168809039042412,0.21279981952581795,0.1666666666666666,0.4166666666666667],["work","vader",11,-0.0833333333333333,0.14464613795280457,0.3067640960216522,0.03815846145153046,0.3250614404678345,0.22420384672964255,0.2692030801342225,-0.3333333333333333,0.3333333333333333],["work","vader",12,0.4166666666666667,0.14094890654087067,0.1892857551574707,0.04116404056549072,0.15057745575904846,0.16980063281741656,0.2561281773902726,0.0,-0.0833333333333333],["work","vader",13,-0.0833333333333333,0.1341748833656311,0.2862143814563751,0.1544329673051834,0.26390036940574646,0.20913629514025595,0.36840105983594323,0.3333333333333333,0.4166666666666667],["work","vader",14,0.1666666666666666,0.07965651154518127,0.17113320529460907,0.056967735290527344,0.1664429008960724,0.36223531458318625,0.3304573252237094,0.0,-0.0833333333333333],["work","vader",15,0.0833333333333333,0.09406027942895889,0.21963417530059814,0.07268086075782776,0.17797109484672546,0.13535302233405164,0.21177763840416797,0.0,0.1666666666666666],["work","vader",16,0.25,-0.01797930896282196,0.18398989737033844,-0.11461949348449707,0.17737311124801636,0.07970726541125107,0.25221351300696365,-0.5,0.0833333333333333],["work","vader",17,0.25,0.3065778911113739,0.22664974629878998,0.24914848804473877,0.21333089470863342,0.372730055033415,0.14938534459842803,0.6666666666666666,0.25],["work","vader",18,0.0,0.2973969876766205,0.23374506831169128,0.38796865940093994,0.22553716599941254,0.2778277525434616,0.24626975497748346,0.6666666666666666,0.25],["work","vader",19,0.3333333333333333,0.295495867729187,0.17980340123176575,0.34989356994628906,0.16265591979026794,0.256026057749532,0.2882670664048217,0.3333333333333333,0.0],["work","vader",20,0.5,0.48924973607063293,0.2280491292476654,0.49316245317459106,0.18558673560619354,0.30688064526841574,0.22602121451601326,0.5,0.3333333333333333],["work","vader",21,0.25,0.21173864603042603,0.27946871519088745,0.26381802558898926,0.30701422691345215,0.200419345558432,0.2903757641958791,0.1666666666666666,0.5],["work","vader",22,-0.0833333333333333,0.37501776218414307,0.2393243908882141,0.45602089166641235,0.2682003974914551,0.3756425942447204,0.1976720471700107,0.6666666666666666,0.25],["work","vader",23,0.4166666666666667,0.30312657356262207,0.19681495428085327,0.35889333486557007,0.19395646452903748,0.17677731573744468,0.1764201724396676,0.3333333333333333,-0.0833333333333333],["work","vader",24,0.4166666666666667,0.4999115467071533,0.24320214986801147,0.5837924480438232,0.24106067419052124,0.4585630818075034,0.2695644799426233,0.8333333333333334,0.4166666666666667],["work","vader",25,0.5,0.35567575693130493,0.25149378180503845,0.39987361431121826,0.2692866325378418,0.2569713065132602,0.3446446352914929,0.3333333333333333,0.4166666666666667],["work","vader",26,0.25,0.46485427021980286,0.32411664724349976,0.4978258013725281,0.34733736515045166,0.1767847568760741,0.043392970169730254,0.6666666666666666,0.5],["work","vader",27,-0.0833333333333333,0.34664639830589294,0.28139105439186096,0.2870680093765259,0.2999604344367981,0.22225924563729602,0.2004727595820952,0.1666666666666666,0.25],["work","vader",28,0.75,0.21563668549060822,0.20198549330234528,0.155169278383255,0.19448256492614746,0.27326989963833426,0.14553237720302764,0.0,-0.0833333333333333],["work","vader",29,0.0,0.3347873389720917,0.314031720161438,0.3861517310142517,0.31781551241874695,0.2723346903899223,0.17691842651552006,0.6666666666666666,0.75]],"coverage":{"weather":{"0":[17,1],"1":[14,1],"2":[15,1],"3":[17,1],"4":[17,1],"5":[12,0],"6":[17,1],"7":[11,1],"8":[14,0],"9":[21,1],"10":[15,1],"11":[15,1],"12":[26,0],"13":[15,1],"14":[24,1],"15":[17,0],"16":[21,1],"17":[19,1],"18":[18,1],"19":[13,0],"20":[20,1],"21":[14,0],"22":[16,1],"23":[11,0],"24":[21,1],"25":[12,0],"26":[18,1],"27":[14,0],"28":[21,1],"29":[15,1],"30":[15,1],"31":[12,0],"32":[17,1],"33":[16,0],"34":[15,1],"35":[14,1],"36":[19,1],"37":[21,1],"38":[27,0],"39":[20,0],"40":[13,1],"41":[28,1],"42":[19,0],"43":[15,0],"44":[16,1],"45":[17,1],"46":[15,0],"47":[10,1],"48":[20,0],"49":[15,0],"50":[13,1],"51":[14,1],"52":[14,1],"53":[18,1],"54":[17,0],"55":[16,1],"56":[16,1],"57":[28,1],"58":[13,1],"59":[11,1],"60":[14,1],"61":[16,0],"62":[22,1],"63":[26,1],"64":[17,1],"65":[17,0],"66":[31,0],"67":[23,1],"68":[14,1],"69":[24,0],"70":[40,0],"71":[19,1]},"news":{"0":[28,1],"1":[42,1],"2":[28,1],"3":[23,1],"4":[32,1],"5":[19,0],"6":[20,1],"7":[28,1],"8":[29,0],"9":[29,1],"10":[26,1],"11":[32,1],"12":[30,0],"13":[36,1],"14":[52,1],"15":[47,0],"16":[58,1],"17":[46,1],"18":[45,1],"19":[42,0],"20":[44,1],"21":[37,0],"22":[31,1],"23":[37,0],"24":[26,1],"25":[27,0],"26":[29,1],"27":[27,0],"28":[14,1],"29":[17,1],"30":[18,1],"31":[19,0],"32":[18,1],"33":[22,0],"34":[20,1],"35":[36,1],"36":[20,1],"37":[38,1],"38":[39,0],"39":[35,0],"40":[28,1],"41":[35,1],"42":[32,0],"43":[29,0],"44":[22,1],"45":[24,1],"46":[18,0],"47":[29,1],"48":[26,0],"49":[25,0],"50":[20,1],"51":[15,1],"52":[14,1],"53":[19,1],"54":[13,0],"55":[20,1],"56":[19,1],"57":[17,1],"58":[22,1],"59":[26,1],"60":[30,1],"61":[28,0],"62":[42,1],"63":[41,1],"64":[30,1],"65":[37,0],"66":[25,0],"67":[47,1],"68":[26,1],"69":[27,0],"70":[26,0],"71":[28,1]},"game":{"0":[29,1],"1":[28,1],"2":[27,1],"3":[33,1],"4":[20,1],"5":[22,0],"6":[22,1],"7":[12,1],"8":[16,0],"9":[17,1],"10":[13,1],"11":[22,1],"12":[24,0],"13":[17,1],"14":[37,1],"15":[31,0],"16":[37,1],"17":[38,1],"18":[35,1],"19":[40,0],"20":[39,1],"21":[44,0],"22":[39,1],"23":[31,0],"24":[26,1],"25":[30,0],"26":[21,1],"27":[28,0],"28":[11,1],"29":[19,1],"30":[16,1],"31":[23,0],"32":[15,1],"33":[23,0],"34":[17,1],"35":[16,1],"36":[24,1],"37":[20,1],"38":[38,0],"39":[34,0],"40":[56,1],"41":[34,1],"42":[44,0],"43":[40,0],"44":[39,1],"45":[42,1],"46":[40,0],"47":[33,1],"48":[34,0],"49":[29,0],"50":[25,1],"51":[26,1],"52":[24,1],"53":[21,1],"54":[16,0],"55":[13,1],"56":[14,1],"57":[15,1],"58":[11,1],"59":[12,1],"60":[24,1],"61":[16,0],"62":[36,1],"63":[29,1],"64":[50,1],"65":[29,0],"66":[36,0],"67":[51,1],"68":[41,1],"69":[29,0],"70":[39,0],"71":[30,1]},"work":{"0":[25,1],"1":[27,1],"2":[24,1],"3":[22,1],"4":[25,1],"5":[20,0],"6":[18,1],"7":[12,1],"8":[17,0],"9":[18,1],"10":[27,1],"11":[18,1],"12":[26,0],"13":[23,1],"14":[39,1],"15":[54,0],"16":[47,1],"17":[49,1],"18":[43,1],"19":[54,0],"20":[44,1],"21":[38,0],"22":[42,1],"23":[37,0],"24":[39,1],"25":[27,0],"26":[31,1],"27":[16,0],"28":[20,1],"29":[23,1],"30":[20,1],"31":[12,0],"32":[20,1],"33":[22,0],"34":[23,1],"35":[16,1],"36":[17,1],"37":[22,1],"38":[30,0],"39":[43,0],"40":[43,1],"41":[32,1],"42":[28,0],"43":[35,0],"44":[31,1],"45":[41,1],"46":[32,0],"47":[33,1],"48":[26,0],"49":[28,0],"50":[14,1],"51":[22,1],"52":[18,1],"53":[18,1],"54":[9,0],"55":[18,1],"56":[18,1],"57":[21,1],"58":[17,1],"59":[14,1],"60":[26,1],"61":[28,0],"62":[29,1],"63":[34,1],"64":[24,1],"65":[40,0],"66":[40,0],"67":[26,1],"68":[31,1],"69":[40,0],"70":[27,0],"71":[22,1]},"life":{"0":[19,1],"1":[24,1],"2":[15,1],"3":[18,1],"4":[24,1],"5":[15,0],"6":[12,1],"7":[7,1],"8":[12,0],"9":[15,1],"10":[9,1],"11":[18,1],"12":[20,0],"13":[23,1],"14":[21,1],"15":[35,0],"16":[21,1],"17":[32,1],"18":[19,1],"19":[28,0],"20":[19,1],"21":[33,0],"22":[32,1],"23":[22,0],"24":[23,1],"25":[18,0],"26":[24,1],"27":[16,0],"28":[15,1],"29":[10,1],"30":[7,1],"31":[11,0],"32":[15,1],"33":[22,0],"34":[14,1],"35":[13,1],"36":[21,1],"37":[19,1],"38":[25,0],"39":[24,0],"40":[22,1],"41":[19,1],"42":[25,0],"43":[23,0],"44":[23,1],"45":[19,1],"46":[23,0],"47":[19,1],"48":[28,0],"49":[19,0],"50":[16,1],"51":[21,1],"52":[14,1],"53":[15,1],"54":[9,0],"55":[7,1],"56":[11,1],"57":[12,1],"58":[22,1],"59":[7,1],"60":[14,1],"61":[24,0],"62":[19,1],"63":[22,1],"64":[24,1],"65":[19,0],"66":[31,0],"67":[24,1],"68":[18,1],"69":[28,0],"70":[20,0],"71":[26,1]},"art":{"0":[24,1],"1":[27,1],"2":[16,1],"3":[21,1],"4":[12,1],"5":[14,0],"6":[15,1],"7":[10,1],"8":[17,0],"9":[13,1],"10":[6,1],"11":[14,1],"12":[12,0],"13":[15,1],"14":[11,1],"15":[23,0],"16":[32,1],"17":[25,1],"18":[28,1],"19":[25,0],"20":[24,1],"21":[22,0],"22":[27,1],"23":[17,0],"24":[23,1],"25":[29,0],"26":[19,1],"27":[16,0],"28":[17,1],"29":[17,1],"30":[7,1],"31":[19,0],"32":[13,1],"33":[13,0],"34":[11,1],"35":[19,1],"36":[13,1],"37":[13,1],"38":[12,0],"39":[15,0],"40":[33,1],"41":[21,1],"42":[31,0],"43":[17,0],"44":[25,1],"45":[32,1],"46":[26,0],"47":[20,1],"48":[21,0],"49":[21,0],"50":[21,1],"51":[14,1],"52":[11,1],"53":[16,1],"54":[10,0],"55":[5,1],"56":[8,1],"57":[17,1],"58":[5,1],"59":[8,1],"60":[18,1],"61":[14,0],"62":[20,1],"63":[21,1],"64":[29,1],"65":[25,0],"66":[33,0],"67":[25,1],"68":[29,1],"69":[28,0],"70":[29,0],"71":[26,1]}},"benchmark":{"vader":[0.5300390752197981,0.528820587817101,12284],"roberta":[0.7218332790621947,0.7240497134269229,12284],"linear":[0.5922338000651254,0.5601922147543003,12284],"bilstm_saved":[0.5946760013025073,0.5582414672064133,12284],"qwen":[0.48559101269944643,0.44141098645585974,12284]},"counts":{"main":84,"no_backfill":0,"strict20":0,"target16":3,"target8":84}};
+const models=['Timestral','Chronos-2','Ridge','Last value'], topics=['news','work','game','weather','life','art'];
+const names={roberta:'RoBERTa',vader:'VADER'}, blue='#4c51e8', teal='#008c80', coral='#db7155';
+const cap=t=>t[0].toUpperCase()+t.slice(1), avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const fmt=(x,n=4)=>x==null?'—':(Math.abs(x)<.5*10**(-n)?0:x).toFixed(n);
+const sign=(x,n=4)=>x==null?'—':(x>=.5*10**(-n)?'+':'')+fmt(x,n);
+const pc=x=>x==null?'—':sign(100*x,2)+'%';
+const stamp=h=>(19+Math.floor(h/24))+' Dec '+String(h%24).padStart(2,'0')+':00';
+const selected=(c,t,d)=>DATA.points.filter(r=>r[1]===c&&(t==='all'||r[0]===t)&&(d==='all'||Math.floor(r[2]/24)+19===+d));
+const pred=(r,m,k)=>r[4+2*m+(k===12?1:0)];
+function stats(rows,m,k,weight='case'){
+ const groups=weight==='topic'?[...new Set(rows.map(r=>r[0]))].map(t=>rows.filter(r=>r[0]===t)):[rows];
+ const mean=fn=>avg(groups.map(g=>avg(g.map(fn))));
+ const residual=r=>pred(r,m,k)-r[3],ae=r=>Math.abs(residual(r));
+ const mae=mean(ae),baseline=mean(r=>Math.abs(pred(r,3,k)-r[3]));
+ return {mae,rmse:Math.sqrt(mean(r=>residual(r)**2)),bias:mean(residual),skill:baseline?1-mae/baseline:null};
 }
-el('filters').addEventListener('change',update);update();
-</script></body></html>
+function pair(rows,m,w){
+ const a=stats(rows,m,6,w),b=stats(rows,m,12,w);
+ const delta=rows.map(r=>Math.abs(pred(r,m,6)-r[3])-Math.abs(pred(r,m,12)-r[3]));
+ const wins=delta.filter(x=>x>1e-12).length,losses=delta.filter(x=>x< -1e-12).length;
+ return {a,b,gain:a.mae?1-b.mae/a.mae:null,diff:a.mae-b.mae,wins,losses,ties:rows.length-wins-losses};
+}
+function windows(t){
+ const grid=DATA.coverage[t], valid=[];
+ for(let i=24;i<72;i++)if(Array.from({length:25},(_,j)=>grid[i-j][0]).every(n=>n>=12))valid.push(i);
+ return valid;
+}
+// End of the calculation layer.
+
+const $=id=>document.getElementById(id), val=id=>$(id).value;
+const paths={
+ book:'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20',
+ download:'M12 3V16M6 10L12 16L18 10M3 16V21H21V16',
+ info:'M12 22a10 10 0 1 1 0-20a10 10 0 1 1 0 20M12 11V17M12 7V7.3',
+ target:'M12 22a10 10 0 1 1 0-20a10 10 0 1 1 0 20M12 17a5 5 0 1 1 0-10a5 5 0 1 1 0 10M12 12h.1',
+ chart:'M3 21H21M6 17V10M12 17V4M18 17V8',
+ bias:'M2 12H22M5 8L9 4L13 8M9 4V12M11 16L15 20L19 16M15 20V12',
+ arrow:'M2 18L9 11L13 15L22 5M14 5H22V13'
+};
+const icon=n=>'<svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-hidden="true"><path d="'+paths[n]+'"/></svg>';
+document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
+function cards(id,items){
+ $(id).innerHTML=items.map(([k,v,s],i)=>'<div class="kpi"><div class="khead"><i>'+icon(['target','chart','bias','arrow'][i])+'</i>'+k+'</div><div class="big">'+v+'</div><div class="small">'+s+'</div></div>').join('');
+}
+function table(id,heads,rows){
+ const line=(r,tag)=>'<tr>'+r.map(x=>'<'+tag+'>'+x+'</'+tag+'>').join('')+'</tr>';
+ $(id).innerHTML='<table><thead>'+line(heads,'th')+'</thead><tbody>'+rows.map(r=>line(r,'td')).join('')+'</tbody></table>';
+}
+let budget=12, mode='series', csv=[], tab;
+const shade=(x,label)=>'<span class="'+(x>1e-12?'good':x< -1e-12?'bad':'')+'">'+label+'</span>';
+const track=(x,max,cls='')=>'<div class="track"><i class="'+cls+'" style="width:'+(100*x/(max||1))+'%"></i></div>';
+const bar=(label,x,max,cls='')=>'<div class="series"><div class="between"><span>'+label+'</span><span>'+fmt(x)+'</span></div>'+track(x,max,cls)+'</div>';
+function download(name,content,type){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([content],{type}));
+ a.download=name;
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+$('export').onclick=()=>download('bluesky-'+tab+'.csv',csv.map(row=>row.join(',')).join('\r\n'),'text/csv;charset=utf-8');
+const svgText=(x,y,text,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+text+'</text>';
+function plot(rows,m){
+ const plot=$('plot'), W=plot.clientWidth, H=267, L=37, R=W-13, T=14, B=H-39;
+ const low=val('d')==='20'?24:0, high=val('d')==='19'?23:47, step=(R-L)/(high-low);
+ const points=rows.map(r=>({h:r[2],a:r[3],p:pred(r,m,budget),e:pred(r,m,budget)-r[3]}));
+ const residual=mode==='error', peak=Math.max(...points.flatMap(q=>residual?[Math.abs(q.e)]:[Math.abs(q.a),Math.abs(q.p)]));
+ const tick=Math.max(1,Math.ceil(peak*5))/10, lim=2*tick;
+ const x=h=>L+(h-low)*step, y=v=>T+(B-T)*(.5-v/(2*lim));
+ const svg=(w,h)=>'<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="graph" viewBox="0 0 '+w+' '+h+'">';
+ const line=(x1,y1,x2,y2,stroke='#dfe5ef',dash='4 4')=>'<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="'+stroke+'" stroke-dasharray="'+dash+'"/>';
+ const rect=(cx,base,top,width,color)=>'<rect x="'+(cx-width/2)+'" y="'+Math.min(base,top)+'" width="'+width+'" height="'+Math.abs(base-top)+'" rx="2" fill="'+color+'"/>';
+ const ticks=(fn,bottom)=>{
+  let out='';
+  const interval=step*3>=62?3:step*6>=56?6:12;
+  for(let h=low;h<=high;h+=interval){
+   const xx=fn(h);
+   if(xx>fn(high)-10)continue;
+   out+=svgText(xx,bottom+23,h%24?stamp(h).slice(-5):stamp(h).slice(0,6));
+  }
+  return out;
+ };
+ let chart='<defs><linearGradient id="fill" x2="0%" y2="100%"><stop stop-color="'+blue+'" stop-opacity=".16"/><stop offset="1" stop-color="'+blue+'" stop-opacity=".01"/></linearGradient></defs>';
+ for(let n=-2;n<=2;n++){
+  const yy=y(tick*n);
+  chart+=line(L,yy,R,yy,n?'#dde4ef':'#a8b8cf',n?'4 4':'none')+svgText(L-8,yy+4,fmt(n*tick,1),'end');
+ }
+ chart+=ticks(x,B);
+ if(low===0&&high===47)chart+=line(x(24),T,x(24),B,'#c7d2e6');
+ const chunks=[];
+ for(const q of points){
+  if(!chunks.length||chunks.at(-1).at(-1).h!==q.h-1)chunks.push([]);
+  chunks.at(-1).push(q);
+ }
+ const width=Math.max(2,Math.min(19,.64*step));
+ if(residual){
+  for(const q of points)chart+=rect(x(q.h),y(0),y(q.e),width,q.e>0?coral:teal);
+ }else{
+  for(const key of ['a','p']){
+   const color=key==='a'?blue:teal;
+   for(const group of chunks){
+    const path='M'+group.map(q=>x(q.h)+' '+y(q[key])).join('L');
+    if(key==='a')chart+='<path d="'+path+'V'+B+'H'+x(group[0].h)+'Z" fill="url(#fill)"/>';
+    chart+='<path d="'+path+'" stroke="'+color+'" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>';
+    for(const q of group)chart+='<circle class="dot" cx="'+x(q.h)+'" cy="'+y(q[key])+'" r="'+(step<10?2.1:3.1)+'" fill="'+color+'"/>';
+   }
+  }
+ }
+ $('legend').innerHTML=residual?'<span><i class="swatch coral"></i>Overprediction</span><span><i class="swatch teal"></i>Underprediction</span>':'<span><i class="swatch"></i>Actual · '+names[val('c')]+'</span><span><i class="swatch teal"></i>Predicted · '+models[m]+'</span>';
+ $('chartTitle').textContent=residual?'Signed errors over time':'Actual vs predicted sentiment';
+ $('chartNote').textContent=residual?'Residual = prediction − actual. Zero means an exact match.':'Actual = mean sentiment of 12 posts. Gaps mark untested hours.';
+ plot.innerHTML=svg(W,H)+chart+'<path id="cursor" stroke="#7182a3" stroke-dasharray="3 3"/></svg><div id="tip" class="tooltip" role="status" hidden></div>';
+ let hover=low;
+ function inspect(h){
+  hover=Math.max(low,Math.min(high,h));
+  const tip=$('tip'),p=points.find(q=>q.h===hover);
+  $('cursor').setAttribute('d','M'+x(hover)+' '+T+'V'+B);
+  tip.innerHTML='<strong>'+stamp(hover)+' UTC</strong>'+(p?['Actual','Predicted','Residual','Absolute error'].map((name,i)=>'<div>'+name+'<b>'+[fmt(p.a),fmt(p.p),sign(p.e),fmt(Math.abs(p.e))][i]+'</b></div>').join(''):'<div>No test case</div>');
+  tip.hidden=false;
+  tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x(hover)+(x(hover)>W/2?-tip.offsetWidth-10:10)))+'px';
+ }
+ plot.onpointermove=plot.onclick=e=>inspect(low+Math.round((e.clientX-plot.getBoundingClientRect().left-L)/step));
+ plot.onpointerleave=plot.onblur=()=>{$('tip').hidden=true;$('cursor').removeAttribute('d')};
+ plot.onkeydown=e=>{
+  if(e.key==='Escape')plot.onblur();
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();inspect($('tip').hidden?points[0].h:hover+(e.key==='ArrowLeft'?-1:1))}
+ };
+ const EW=$('errors').clientWidth, eh=177, eb=145, ex=h=>L+(EW-L-12)*(h-low)/(high-low);
+ const worst=points.reduce((a,b)=>Math.abs(a.e)>=Math.abs(b.e)?a:b);
+ const max=Math.max(.2,Math.ceil(5*Math.abs(worst.e))*.2);
+ let err=svg(EW,eh);
+ for(let v of [0,max/2,max]){
+  const top=eb-120*v/max;
+  err+=line(L,top,EW-12,top)+svgText(L-8,top+4,fmt(v,1),'end');
+ }
+ for(const q of points)err+='<g><title>'+stamp(q.h)+' UTC · '+fmt(Math.abs(q.e))+'</title>'+rect(ex(q.h),eb,eb-120*Math.abs(q.e)/max,Math.min(16,(ex(low+1)-L)*.68),q===worst?coral:'#8389ed')+'</g>';
+ $('errors').innerHTML=err+ticks(ex,eb)+'</svg>';
+ $('worst').innerHTML='Largest absolute error <b>'+fmt(Math.abs(worst.e))+'</b> on '+stamp(worst.h)+' UTC.';
+ $('saveChart').onclick=()=>{
+  const heading=$('chartTitle').textContent+' · '+cap(val('t'))+' · '+names[val('c')]+' · '+models[m];
+  const key=residual?'Overprediction':'Actual',other=residual?'Underprediction':'Predicted';
+  const sw=Math.max(550,W+30);
+  const file='<svg xmlns="http://www.w3.org/2000/svg" width="'+sw+'" height="'+(H+117)+'"><style>text{font:12px sans-serif;fill:#435572}.dot{stroke:white;stroke-width:1.4}</style><rect width="100%" height="100%" fill="white"/>'+svgText(18,21,heading,'start')+svgText(18,42,$('d').selectedOptions[0].text+' UTC · '+budget+' posts per input hour · '+rows.length+' cases · 1 h ahead','start')+line(18,62,41,62,residual?coral:blue,'none')+svgText(46,66,key,'start')+line(166,62,189,62,teal,'none')+svgText(195,66,other,'start')+'<g transform="translate('+((sw-W)/2)+' 80)">'+chart+'</g>'+svgText(18,H+100,'Historical replay · Target = mean classifier score of 12 posts · Gaps = untested hours','start')+'</svg>';
+  download('bluesky-'+val('t')+'-'+mode+'.svg',file,'image/svg+xml');
+ };
+}
+function forecast(){
+ const t=val('t'), m=+val('m'), rows=selected(val('c'),t,val('d')), n=rows.length;
+ $('empty').hidden=!!n;
+ $('hasData').hidden=$('export').disabled=!n;
+ if(!n){
+  $('emptyTitle').textContent='No matched forecasts for '+t;
+  $('emptyText').textContent='This selection has no eligible test windows after training. See Coverage for the hourly breakdown.';
+  return;
+ }
+ const all=models.map((name,i)=>({name,i,...stats(rows,i,budget)})).sort((a,b)=>a.mae-b.mae);
+ const s=all.find(a=>a.i===m);
+ cards('stats',[
+  ['Mean absolute error',fmt(s.mae),n+' matched hours · lower is better'],
+  ['RMSE',fmt(s.rmse),'Gives larger misses more weight'],
+  ['Mean bias',sign(s.bias),Math.abs(s.bias)<.00005?'Balanced on average':s.bias>0?'Overpredicts on average':'Underpredicts on average'],
+  ['Skill vs last value',shade(s.skill,pc(s.skill)),m===3?'Reference forecast':s.skill===null?'Reference MAE is zero':s.skill<0?'Higher MAE than baseline':'Reduction in baseline MAE']
+ ]);
+ $('context').textContent=cap(t)+' · 1 hour ahead · '+n+' targets · UTC';
+ plot(rows,m);
+ diagnose(rows,m);
+ $('ranks').innerHTML=all.map((r,j)=>'<button class="rank" aria-pressed="'+(r.i===m)+'" data-model="'+r.i+'"><div class="between"><span class="row"><span class="num">0'+(j+1)+'</span>'+r.name+'</span><b>'+fmt(r.mae)+'</b></div>'+track(r.mae,all.at(-1).mae)+'</button>').join('');
+ $('rankmsg').innerHTML='<b>'+all[0].name+'</b> has the lowest MAE for '+t+' with '+budget+' input posts per hour.';
+ const p=pair(rows,m), max=Math.max(p.a.mae,p.b.mae);
+ $('paired').innerHTML=bar('6 posts · MAE',p.a.mae,max)+bar('12 posts · MAE',p.b.mae,max,'mint')+'<div class="between"><b>MAE reduction</b><b>'+shade(p.diff,pc(p.gain))+'</b></div><p class="small" style="margin-top:12px">With twelve posts, '+models[m]+' improved in <b>'+p.wins+'</b> hours, tied in <b>'+p.ties+'</b> and worsened in <b>'+p.losses+'</b>.</p>';
+ const records=rows.map(r=>[stamp(r[2]),r[3],pred(r,m,budget),pred(r,m,budget)-r[3],Math.abs(pred(r,m,budget)-r[3])]);
+ table('records',['Target (UTC)','Actual','Prediction','Residual','Absolute error'],records.map(([h,a,f,e,b])=>[h,fmt(a),fmt(f),sign(e),fmt(b)]));
+ csv=[['topic','sentiment_model','forecast_model','input_posts','target_utc','actual','prediction','residual','absolute_error'],...records.map(([h,...r],i)=>[t,val('c'),models[m],budget,new Date(Date.UTC(2026,11,19,rows[i][2])).toISOString(),...r])];
+}
+function diagnose(rows,m){
+ const a=rows.map(r=>r[3]), f=rows.map(r=>pred(r,m,budget));
+ const ae=a.map((v,i)=>Math.abs(v-f[i])).sort((x,y)=>x-y);
+ const quantile=p=>{
+  const k=(ae.length-1)*p, i=Math.floor(k);
+  return ae[i]+(k-i)*(ae[Math.ceil(k)]-ae[i]);
+ };
+ const cov=(x,y)=>{
+  const ax=avg(x),ay=avg(y);
+  return x.reduce((s,v,i)=>s+(v-ax)*(y[i]-ay),0)/(x.length-1);
+ };
+ const sa=Math.sqrt(cov(a,a)), sf=Math.sqrt(cov(f,f));
+ const corr=sa>1e-12&&sf>1e-12?cov(a,f)/sa/sf:null;
+ table('diagnostics',['Metric','Value'],[
+  ['Observed standard deviation',fmt(sa)],['Forecast standard deviation',fmt(sf)],
+  ['Pearson correlation',fmt(corr,3)],['Median absolute error',fmt(quantile(.5))],
+  ['90th percentile absolute error',fmt(quantile(.9))]
+ ]);
+ $('spread').textContent=sa>1e-12?'Forecast spread was '+fmt(100*sf/sa,1)+'% of observed spread. A model can have low average error while missing large swings.':'The observed series is constant, so correlation is undefined.';
+ const W=$('scatter').clientWidth, side=Math.min(265,W-78), lim=Math.ceil(5*Math.max(.2,...a.map(Math.abs),...f.map(Math.abs)))/5;
+ const cx=W/2+11, cy=side/2+22, scale=side/(2*lim), x=v=>cx+scale*v,y=v=>cy-scale*v;
+ let graph='<svg xmlns="http://www.w3.org/2000/svg" class="graph" viewBox="0 0 '+W+' '+(side+74)+'" role="img" aria-label="Predictions by observed score, compared against the line of equality">';
+ for(let i=-2;i<=2;i++){
+  const v=lim*i/2;
+  graph+='<path d="M'+x(v)+' 22v'+side+'M'+x(-lim)+' '+y(v)+'h'+side+'" stroke="'+(i?'#e1e6f0':'#b5c3d9')+'"/>'+svgText(x(v),side+42,fmt(v,1))+svgText(x(-lim)-5,y(v)+4,fmt(v,1),'end');
+ }
+ graph+=svgText(cx,side+64,'Actual sentiment')+'<g transform="translate('+(x(-lim)-39)+' '+cy+') rotate(-90)">'+svgText(0,0,'Predicted')+'</g>';
+ graph+='<path d="M'+x(-lim)+' '+y(-lim)+'L'+x(lim)+' 22" stroke="#778aaa" stroke-width="1.6" stroke-dasharray="5 4"/>';
+ for(let i=0;i<a.length;i++)graph+='<circle cx="'+x(a[i])+'" cy="'+y(f[i])+'" r="4.5" fill="'+blue+'" fill-opacity=".5" stroke="white" stroke-width=".65"><title>'+stamp(rows[i][2])+' UTC · Actual '+fmt(a[i])+' · Prediction '+fmt(f[i])+'</title></circle>';
+ $('scatter').innerHTML=graph+'</svg>';
+}
+function compare(){
+ const c=val('c'), d=val('d'), w=val('w'), rows=selected(c,'all',d), groups=topics.map(t=>[t,selected(c,t,d)]).filter(([,r])=>r.length);
+ const pairs=models.map((_,m)=>pair(rows,m,w)), maximum=Math.max(...pairs.flatMap(p=>[p.a.mae,p.b.mae]));
+ $('weightNote').innerHTML='<div><b>'+rows.length+' matched cases</b> across '+groups.map(([t,g])=>t+' ('+g.length+')').join(', ')+'. '+(w==='case'?'Each case counts equally. Topics with more cases have more influence.':'Each topic counts equally, even when it has fewer cases. This is a post hoc sensitivity check.')+'</div>';
+ $('barCompare').innerHTML=pairs.map((p,i)=>'<div class="series"><div class="between"><span>'+models[i]+'</span><span>'+fmt(p.a.mae,5)+' → '+fmt(p.b.mae,5)+'</span></div>'+track(p.a.mae,maximum)+track(p.b.mae,maximum,'mint')+'</div>').join('');
+ const heat=groups.map(([t,g])=>[cap(t),...models.map((_,m)=>pair(g,m,w).diff)]);
+ const max=Math.max(...heat.flatMap(r=>r.slice(1).map(Math.abs)));
+ table('heat',['Topic',...models],heat.map(([t,...diffs])=>[t,...diffs.map(v=>shade(v,sign(v)))]));
+ $('heat').querySelectorAll('td span').forEach(el=>{
+  const v=+el.textContent;
+  el.parentElement.style.background='rgba('+(v<0?'222,104,76':'0,168,149')+','+(.07+.18*Math.abs(v)/(max||1))+')';
+ });
+ const alt=pair(rows,0,w==='case'?'topic':'case');
+ $('effectText').textContent='Timestral’s MAE reduction is '+sign(pairs[0].diff,5)+' with the selected weighting and '+sign(alt.diff,5)+' with equal weight per '+(w==='case'?'topic':'case')+'. '+(alt.diff*pairs[0].diff<0?'The preferred sample size reverses.':'');
+ const best=pairs.reduce((i,p,j)=>p.b.mae<pairs[i].b.mae?j:i,0);
+ $('scope').textContent=models[best]+' has the lowest twelve-post MAE under the selected weighting. Reduction = MAE at six posts minus MAE at twelve. Relative change uses six posts as the reference. Win, tie and loss counts are unweighted.';
+ const display=pairs.map((p,i)=>[models[i],fmt(p.a.mae,5),fmt(p.b.mae,5),shade(p.diff,sign(p.diff,5)),shade(p.diff,pc(p.gain)),fmt(p.a.rmse,5),fmt(p.b.rmse,5),p.wins,p.ties,p.losses]);
+ table('scores',['Model','MAE · 6','MAE · 12','Reduction','Reduction %','RMSE · 6','RMSE · 12','Wins','Ties','Losses'],display);
+ const days=['19','20'].filter(day=>d==='all'||d===day);
+ table('byDay',['Date (UTC)','Cases',...models],days.map(day=>{
+  const cases=selected(c,'all',day);
+  return [day+' Dec',cases.length,...models.map((_,i)=>{const p=pair(cases,i,w);return shade(p.diff,sign(p.diff,5))})];
+ }));
+ csv=[['classifier','day_dec_2026','weight','model','n','mae6','mae12','mae_reduction','relative_reduction_pct','rmse6','rmse12','wins','ties','losses'],...pairs.map((p,i)=>[c,d,w,models[i],rows.length,p.a.mae,p.b.mae,p.diff,p.gain==null?'':100*p.gain,p.a.rmse,p.b.rmse,p.wins,p.ties,p.losses])];
+}
+function coverage(){
+ const grid=DATA.coverage, slots=Object.values(grid).flatMap(Object.values), delay=val('mapMode')==='delay';
+ const summary=topics.map(t=>[cap(t),Object.values(grid[t]).length,Object.values(grid[t]).filter(([n])=>n>=12).length,Object.values(grid[t]).filter(([,b])=>b).length,windows(t).length,selected('roberta',t,'all').length]);
+ const totals=summary.reduce((a,row)=>a.map((v,i)=>v+row[i+1]),[0,0,0,0,0]);
+ cards('coverageStats',[
+  ['Search responses',slots.length,'6 topics × 72 hours'],
+  ['Usable hours',totals[1],'At least twelve qualifying posts'],
+  ['Delayed responses',totals[2],'Recovered after the original slot'],
+  ['Matched cases',totals[4],totals[3]+' windows before training exclusions']
+ ]);
+ csv=[['topic','utc','usable_posts','delayed','complete_window','tested']];
+ $('map').innerHTML='<div class="axis"><div>UTC</div><span>18 Dec</span><span>19 Dec</span><span>20 Dec</span></div>'+topics.map(t=>{
+  const test=new Set(selected('roberta',t,'all').map(r=>r[2]+24)),valid=windows(t);
+  const days=[0,1,2].map(day=>'<div class="tiles">'+Array.from({length:24},(_,h)=>{
+   const i=day*24+h,[n,late]=grid[t][i],tested=test.has(i);
+   const status=delay?(late?'gap':'ok'):tested?'tested':n>=12?'ok':'gap';
+   const note=cap(t)+' · '+(18+day)+' Dec '+String(h).padStart(2,'0')+':00 UTC · '+n+' usable posts · '+(late?'Delayed':'Original slot')+' · '+(tested?'Test case':valid.includes(i)?'Training example':n<12?'Below threshold':'No complete window');
+   csv.push([t,new Date(Date.UTC(2026,11,18,i)).toISOString(),n,late,+valid.includes(i),+tested]);
+   return '<span title="'+note+'" class="'+status+'"></span>';
+  }).join('')+'</div>').join('');
+  return '<div class="strip">'+cap(t)+days+'</div>';
+ }).join('');
+ $('mapKey').innerHTML=(delay?[['ok','Original slot'],['gap','Delayed']]:[['tested','Test target'],['ok','Usable, outside test set'],['gap','Below 12 posts']]).map(([cls,label])=>'<span><i class="chip '+cls+'"></i>'+label+'</span>').join('');
+ $('cellNote').textContent='All evaluated windows included at least one delayed response.';
+ $('map').onpointerover=$('map').onclick=e=>{if(e.target.title)$('cellNote').textContent=e.target.title};
+ table('coverageTable',['Topic','Responses','Usable','Delayed','25-hour windows','Test cases'],[...summary,['Total',...totals]]);
+ const conditions={main:'Main · 12 target posts',target8:'8 target posts',target16:'16 target posts',strict20:'Minimum 20 eligible posts',no_backfill:'Exclude delayed responses'};
+ table('variants',['Condition','Matched cases'],Object.keys(conditions).map(k=>[conditions[k],DATA.counts[k]]));
+}
+function methods(){
+ const terms=[
+  ['MAE · Mean absolute error','Average absolute distance between the forecast and target, in sentiment units. Smaller is better.'],
+  ['RMSE · Root mean squared error','Square root of the average squared error. Large misses carry extra weight. With equal topic weights, we average topic mean squared errors before taking the square root.'],
+  ['Mean bias and residuals','Each residual is predicted minus actual sentiment. Mean bias averages these signed errors. A value near zero can hide large misses in both directions.'],
+  ['Skill against last value','One minus the model MAE divided by last-value MAE for the same cases and post budget. Positive skill indicates lower error. Skill is undefined when the reference error is zero.'],
+  ['Paired wins, ties and losses','For each matched hour, compare absolute errors. A win means twelve posts beat six. Differences within 10⁻¹² count as ties.'],
+  ['Variation and error percentiles','Sample standard deviation measures spread across matched hours. Pearson r measures linear association and is undefined for a constant series. A high correlation can coexist with large misses. We use linear interpolation at (n − 1) × p in the sorted absolute errors for percentile p.'],
+  ['Accuracy and macro F1','Accuracy is the share of correct labels. Macro F1 averages the three class F1 scores equally. Each F1 is the harmonic mean of precision and recall.']
+ ];
+ $('definitions').innerHTML=terms.map(([name,text],i)=>'<details '+(i===0?'open':'')+'><summary>'+name+'</summary><p>'+text+'</p></details>').join('');
+ const labels={roberta:'Twitter RoBERTa',linear:'Linear classifier',bilstm_saved:'BiLSTM',vader:'VADER',qwen:'Qwen'};
+ const scores=Object.entries(DATA.benchmark).sort((a,b)=>b[1][1]-a[1][1]).map(([k,[a,f,n]])=>[labels[k],n,a,f]);
+ table('benchmark',['Classifier','Examples','Accuracy','Macro F1'],scores.map(([k,n,a,f])=>[k,n.toLocaleString('en-US'),fmt(a),fmt(f)]));
+ csv=[['classifier','examples','accuracy','macro_f1'],...scores];
+}
+const views={
+ forecast:['Sentiment forecasting','Explore one-hour-ahead predictions against observed classifier scores on Bluesky.',forecast],
+ compare:['Model comparison','Compare six and twelve input posts per hour against the same next-hour targets across all eligible topics.',compare],
+ coverage:['Data coverage','Trace 72 hours of sampling from 18 to 20 December 2026 through to the final test set.',coverage],
+ methods:['Research methods','How we built the sentiment series, compared forecasts and measured error.',methods]
+};
+function render(){
+ const hash=location.hash.slice(1);
+ tab=Object.hasOwn(views,hash)?hash:'forecast';
+ for(const k of Object.keys(views))$(k).hidden=k!==tab;
+ for(const a of document.querySelectorAll('nav a')){
+  const active=a.hash==='#'+tab;
+  a.classList.toggle('active',active);
+  if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+ }
+ $('filters').hidden=tab!=='forecast'&&tab!=='compare';
+ for(const id of ['topicField','modelField','budgetField'])$(id).hidden=tab!=='forecast';
+ $('weightField').hidden=tab!=='compare';
+ $('filters').style.gridTemplateColumns=tab==='compare'&&innerWidth>630?'repeat(3,minmax(0,1fr))':'';
+ $('export').disabled=false;
+ $('title').textContent=views[tab][0];
+ $('desc').textContent=views[tab][1];
+ for(const btn of document.querySelectorAll('.seg button'))btn.setAttribute('aria-pressed',btn.dataset.value===String(btn.parentElement.id==='mode'?mode:budget));
+ views[tab][2]();
+}
+$('filters').onchange=$('mapMode').onchange=render;
+$('filters').onsubmit=e=>e.preventDefault();
+$('budget').onclick=e=>{if(e.target.dataset.value){budget=+e.target.dataset.value;render()}};
+$('mode').onclick=e=>{if(e.target.dataset.value){mode=e.target.dataset.value;render()}};
+$('showNews').onclick=()=>{$('t').value='news';render()};
+$('ranks').onclick=e=>{
+ const btn=e.target.closest('button');
+ if(btn){$('m').value=btn.dataset.model;render();$('ranks').querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+};
+window.onhashchange=()=>{render();window.scrollTo(0,0)};
+let resize;
+window.onresize=()=>{clearTimeout(resize);resize=setTimeout(()=>{if(tab==='forecast'||tab==='compare')render()},100)};
+render();
+</script>
+</body>
+</html>

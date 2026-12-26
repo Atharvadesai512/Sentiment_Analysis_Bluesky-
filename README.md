@@ -4,7 +4,15 @@
 
 [**Open the interactive dashboard**](https://atharvadesai512.github.io/Sentiment_Analysis_Bluesky-/) · [Research paper](research/paper/final/Bluesky-IEEE.pdf) · [Results](README_RESULTS.md) · [Presentation](research/paper/final/Bluesky-Viva.pptx)
 
-[![Dashboard showing RoBERTa forecasts for all 84 test cases at both input sizes](research/paper/final/dashboard-preview.png)](https://atharvadesai512.github.io/Sentiment_Analysis_Bluesky-/)
+[![Observed RoBERTa news scores and one-hour Timestral forecasts for 47 matched hours](research/paper/final/dashboard-preview.png)](https://atharvadesai512.github.io/Sentiment_Analysis_Bluesky-/)
+
+### Explore the forecasts
+
+- **[Forecasts](https://atharvadesai512.github.io/Sentiment_Analysis_Bluesky-/#forecast)** opens on news, the longest series. Select a model in the ranking, inspect individual hours and switch to residuals. Download the current plot as SVG or export the hourly values as CSV.
+- **[Comparison](https://atharvadesai512.github.io/Sentiment_Analysis_Bluesky-/#compare)** shows the paired effect of doubling the input sample by model, topic and day.
+- **[Coverage](https://atharvadesai512.github.io/Sentiment_Analysis_Bluesky-/#coverage)** shows which windows qualified and which requests arrived late. **[Methods](https://atharvadesai512.github.io/Sentiment_Analysis_Bluesky-/#methods)** explains the metrics and separates the TweetEval benchmark from the Bluesky forecasts.
+
+On the 47 news targets with RoBERTa and twelve input posts, Timestral reduced MAE by 29.27% compared with repeating the previous value. Its forecasts had only 28.4% of the observed standard deviation. Low average error can coexist with missed sentiment swings. This is a descriptive diagnostic for one selection.
 
 ## What changed when we doubled the sample?
 
@@ -19,7 +27,7 @@ Timestral gave the lowest mean absolute error (MAE) at both input sizes for each
 
 Lower MAE is better. Compare forecasters within a column. Each classifier defines its own outcome. [Download the full scorecard](research/paper/final/scorecard.csv) for unrounded MAE, RMSE and paired changes.
 
-**Try the weighting control on the dashboard.** Select RoBERTa, all queries and both dates. Giving every case equal weight favors twelve posts for Timestral by 0.00180 MAE. Giving every contributing topic equal weight favors six by 0.00631. News supplied 47 cases, work 29 and game eight. The extra labels helped on news but hurt on the other two queries. This weighting comparison was a post hoc check.
+**Try the weighting control in [Comparison](https://atharvadesai512.github.io/Sentiment_Analysis_Bluesky-/#compare).** Select RoBERTa and both dates. Giving every case equal weight favors twelve posts for Timestral by 0.00180 MAE. Giving every contributing topic equal weight favors six by 0.00631. News supplied 47 cases, work 29 and game eight. The extra labels helped on news but hurt on the other two queries. This weighting comparison was a post hoc check.
 
 ## Experiment design
 
