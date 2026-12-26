@@ -2,6 +2,7 @@
 import csv
 import hashlib
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -23,7 +24,27 @@ def require(ok, message):
 def compare(file, rebuilt):
     stored = (ROOT / file).read_text(encoding="utf8")
     generated = (rebuilt / file).read_text(encoding="utf8")
-    require(stored == generated, f"Stale generated file: {file}")
+    if stored == generated:
+        return
+    # Platform math libraries can round the last bit of a derived statistic
+    # differently. Keep identities, sample counts and input hashes exact.
+    require(file.suffix == ".csv", f"Stale generated file: {file}")
+    old = list(csv.reader(stored.splitlines()))
+    new = list(csv.reader(generated.splitlines()))
+    require(len(old) == len(new) and old[0] == new[0], f"Shape or header mismatch in {file}")
+    metrics = {"mae6", "mae12", "rmse6", "rmse12", "target_sd", "scaled_delta",
+               "percent", "delta", "equal_day", "leave_min", "leave_max", "omit_delta"}
+    differences = {}
+    for index, (before, after) in enumerate(zip(old[1:], new[1:], strict=True), 2):
+        for field, left, right in zip(old[0], before, after, strict=True):
+            if left == right:
+                continue
+            label = f"{file} row {index} {field}: {left!r} vs {right!r}"
+            require(field in metrics and left and right, label)
+            gap = abs(float(left) - float(right))
+            require(math.isfinite(gap) and gap <= 1e-12, label)
+            differences[field] = max(gap, differences.get(field, 0))
+    print(f"{file} maximum absolute differences by metric: {differences}")
 
 
 def check_links():
