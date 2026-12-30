@@ -99,10 +99,11 @@ header{position:sticky;top:0;z-index:10}
 <article class="panel"><h2>Positive, neutral and negative share</h2><div class="legend"><span><i class="swatch teal"></i>Positive</span><span><i class="swatch neutral"></i>Neutral</span><span><i class="swatch coral"></i>Negative</span></div><div id="hourMix"></div></article>
 <article class="panel"><h2>Usable posts by hour</h2><p>The dashed line marks the twelve-post minimum. An empty slot indicates a missing response.</p><div id="hourVolume"></div></article>
 </div>
+<article class="panel section"><div class="between head"><div><h2>Live one-hour-ahead forecast</h2><p>Forecasts are issued from the latest collected hour and matched with the next hour when its sample arrives. Compare Ridge with and without past post counts.</p></div><span class="pill" id="forecastStatus"></span></div><div id="liveForecast"></div><div id="liveScores" class="scroll"></div><h3>By date and model</h3><div id="liveBreakdown" class="scroll"></div></article>
 <article class="panel section"><div class="between head"><div><h2>Trending topics</h2><p>Topics are ranked by the change in net sentiment between the latest two complete hours. Volume and sample quality remain visible beside the rank.</p></div><span class="pill" id="trendWindow">Latest hours</span></div><div id="trending"></div></article>
 <details class="panel section"><summary>Hourly values and retrieval status</summary><div id="hourRows" class="scroll"></div></details>
 </div>
-<div class="notice"><i data-icon="info"></i><div>Samples cover the first minute of each UTC hour. The ongoing feed uses VADER and a rolling thirty-day window. It can contain delayed and incomplete search responses. Forecast scores use the December 18–20 archive.</div></div>
+<div class="notice"><i data-icon="info"></i><div>Samples cover the first minute of each UTC hour. Live forecasts use the previous 24 complete hours and are timestamped against their input cutoff. Delayed target availability is shown in the live scorecard. The ongoing feed uses VADER and retains ten days of aggregates.</div></div>
 </section>
 <section id="forecast" hidden>
 <div id="empty" class="panel empty" hidden><h2 id="emptyTitle"></h2><p id="emptyText"></p><button class="textbtn" id="showNews">Show news forecasts</button></div>
@@ -495,7 +496,7 @@ function hourly() {
  const now = Date.now();
  const last = recent ? Math.max(...data.map(r=>Date.parse(r.hour))) : archiveStart+71*hourMs;
  const start = recent ? Math.min(...data.map(r=>Date.parse(r.hour))) : archiveStart;
- const periods = recent ? [['24','Latest 24 hours'],['72','Latest 72 hours'],['168','Latest 7 days']]
+ const periods = recent ? [['24','Latest 24 hours'],['72','Latest 72 hours'],['168','Latest 7 days'],['240','Latest 10 days']]
   : [['72','All 72 hours'],['18','18 December 2026'],['19','19 December 2026'],['20','20 December 2026']];
  if (selectedSource !== val('hourSource')) {
   selectedSource = val('hourSource');
@@ -505,21 +506,17 @@ function hourly() {
  const period = $('hourDay').value || selectedPeriod;
  const first = recent ? Math.max(start,last-(+period-1)*hourMs) : archiveStart+(period==='72'?0:(+period-18)*24*hourMs);
  const end = recent || period==='72' ? last : first+23*hourMs;
- const series = name => {
-  const indexed = new Map(data?.filter(r=>r.topic===name).map(r=>[Date.parse(r.hour),r]));
-  const rows = [];
-  for (let h=first;h<=end;h+=hourMs) {
-   const i = (h-archiveStart)/hourMs;
-   const item = recent ? indexed.get(h) : {
-    counts:DATA.composition[name][i][classifier==='roberta'?0:1],
-    usable:DATA.coverage[name][i][0], backfilled:!!DATA.coverage[name][i][1], status:'complete'
-   };
-   const net = item?.counts ? (item.counts[2]-item.counts[0])/12 : null;
-   rows.push({h,item,net,smooth:null});
-  }
-  return rows;
- };
- const rows = series(topic);
+ const indexed = new Map(data?.filter(r=>r.topic===topic).map(r=>[Date.parse(r.hour),r]));
+ const rows = [];
+ for (let h=first;h<=end;h+=hourMs) {
+  const i = (h-archiveStart)/hourMs;
+  const item = recent ? indexed.get(h) : {
+   counts:DATA.composition[topic][i][classifier==='roberta'?0:1],
+   usable:DATA.coverage[topic][i][0], backfilled:!!DATA.coverage[topic][i][1], status:'complete'
+  };
+  const net = item?.counts ? (item.counts[2]-item.counts[0])/12 : null;
+  rows.push({h,item,net,smooth:null});
+ }
  for (let i=5;i<rows.length;i++) {
   const six = rows.slice(i-5,i+1).map(r=>r.net);
   if (six.every(x=>x!==null)) rows[i].smooth = avg(six);
@@ -547,13 +544,10 @@ function hourly() {
   ['Highest hourly score',best?sign(best.net,3):'—',best?utcLabel(best.h)+' UTC':'No usable sample'],
   ['Lowest hourly score',worst?sign(worst.net,3):'—',worst?utcLabel(worst.h)+' UTC':'No usable sample']
  ]);
- const mean = values.length?avg(values):null;
- const lean = mean===null?'':Math.abs(mean)<.02?'was balanced overall':(Math.abs(mean)<.15?'leaned slightly ':'leaned clearly ')+(mean>0?'positive':'negative');
- $('hourSummary').textContent = mean===null?'No hour in this selection has enough posts to score.':
-  cap(topic)+' '+lean+': '+values.filter(v=>v>0).length+' hours above zero, '+values.filter(v=>v<0).length+' below and '+values.filter(v=>v===0).length+' at zero.';
- overview(topics.map(name=>[name,series(name)]),topic);
  hourlyCharts.forEach(chart=>chart());
  hourlyCharts = ['hourTrend','hourMix','hourVolume'].map(id=>drawHourly(id,rows));
+ renderTrending(recent ? data : rows.map(r=>({topic,r:r.item,hour:new Date(r.h).toISOString(),usable:r.item?.usable,counts:r.item?.counts,status:r.item?.status,backfilled:r.item?.backfilled})));
+ renderLiveForecast(recent ? data : []);
  const statusOf = r=>r.item?(r.item.status==='partial'?'Partial':r.item.backfilled?'Delayed':'On time'):'Missing';
  table('hourRows',['Hour (UTC)','Net score','Positive','Neutral','Negative','Usable posts','Status'],
   rows.map(r=>[utcLabel(r.h),sign(r.net,3),r.item?.counts?.[2]??'—',r.item?.counts?.[1]??'—',r.item?.counts?.[0]??'—',r.item?.usable??'—',statusOf(r)]));
@@ -561,26 +555,79 @@ function hourly() {
   ...rows.map(r=>[recent?'ongoing_vader':'study_archive',topic,classifier,new Date(r.h).toISOString(),r.net,
    r.item?.counts?.[2],r.item?.counts?.[1],r.item?.counts?.[0],r.item?.usable,statusOf(r),r.smooth])];
 }
-function overview(all, current) {
- const stats = all.map(([name,rows])=>{
-  const scored = rows.filter(r=>r.net!==null);
-  const share = j=>scored.length?avg(scored.map(r=>r.item.counts[j]/12)):null;
-  return {name,scored:scored.length,total:rows.length,net:scored.length?avg(scored.map(r=>r.net)):null,pos:share(2),neg:share(0)};
- }).sort((a,b)=>(b.net??-2)-(a.net??-2));
- const scale = Math.max(.05,...stats.map(s=>Math.abs(s.net??0)));
- const percent = v=>v===null?'—':fmt(100*v,1)+'%';
- const meter = v=>v===null?'':'<span class="diverge" aria-hidden="true"><i class="'+(v<0?'down':'up')+'" style="width:'+50*Math.abs(v)/scale+'%"></i></span>';
- table('overview',['Topic','Mean net score','Direction','Positive','Negative','Scorable hours'],stats.map(s=>[
-  '<button type="button" class="textbtn" data-topic="'+s.name+'" aria-pressed="'+(s.name===current)+'">'+cap(s.name)+'</button>',
-  sign(s.net,3),meter(s.net),percent(s.pos),percent(s.neg),s.scored+' / '+s.total]));
+function renderTrending(sourceRows) {
+ const byTopic = new Map();
+ for (const row of sourceRows) {
+  const counts = row.counts;
+  if (!counts || row.status === 'partial' || Number(row.usable) < 12) continue;
+  const score = (counts[2]-counts[0])/12;
+  const item = byTopic.get(row.topic) || [];
+  item.push({time:Date.parse(row.hour), score, usable:Number(row.usable)});
+  byTopic.set(row.topic,item);
+ }
+ const rankings=[];
+ for (const [topic,items] of byTopic) {
+  items.sort((a,b)=>a.time-b.time);
+  if (items.length<2) continue;
+  const latest=items.at(-1), previous=items.at(-2);
+  rankings.push({topic,delta:latest.score-previous.score,score:latest.score,usable:latest.usable,time:latest.time});
+ }
+ rankings.sort((a,b)=>b.delta-a.delta);
+ $('trendWindow').textContent=rankings.length?'Latest complete hours':'Waiting for two complete hours';
+ $('trending').innerHTML=rankings.length?rankings.map((r,i)=>'<div class="series"><div class="between"><span><b>'+(i+1)+'. '+cap(r.topic)+'</b> <span class="muted">'+r.usable+' usable posts</span></span><b class="'+(r.delta>=0?'good':'bad')+'">'+sign(r.delta,3)+'</b></div>'+track(Math.abs(r.delta),Math.max(...rankings.map(x=>Math.abs(x.delta)))||1,r.delta>=0?'mint':'')+'<div class="small">Latest net sentiment '+sign(r.score,3)+' · '+utcLabel(r.time)+' UTC</div></div>').join(''):'<p class="muted">The live feed needs two complete hourly samples per topic before ranking trends.</p>';
 }
-$('overview').onclick = e=>{
- const btn = e.target.closest('button');
- if (!btn) return;
- $('hourTopic').value = btn.dataset.topic;
- render();
- $('overview').querySelector('[aria-pressed=true]').focus({preventScroll:true});
-};
+function renderLiveForecast(sourceRows) {
+ const byTopicHour = new Map(sourceRows.map(row=>[row.topic+'|'+row.hour,row]));
+ const targets=[];
+ for (const origin of sourceRows) {
+  const forecast=origin.forecast;
+  if (!forecast || forecast.status!=='ready') continue;
+  const observed=byTopicHour.get(origin.topic+'|'+forecast.target_hour);
+  if (!observed?.counts || observed.status!=='complete') continue;
+  const actual=(observed.counts[2]-observed.counts[0])/12;
+  for (const [model,prediction] of Object.entries(forecast.predictions)) targets.push({
+   topic:origin.topic, hour:forecast.target_hour, issued_at:forecast.issued_at,
+   input_cutoff:forecast.input_cutoff, actual, prediction, model,
+   posts:observed.usable, error:Math.abs(actual-prediction), delay:observed.backfilled
+  });
+ }
+ const topic=val('hourTopic'), topicRows=targets.filter(r=>r.topic===topic);
+ const pairs=new Map();
+ for(const r of topicRows){const x=pairs.get(r.hour)||{hour:r.hour,actual:r.actual,delay:r.delay,values:{}};x.values[r.model]=r.prediction;pairs.set(r.hour,x)}
+ const matched=[...pairs.values()].sort((a,b)=>a.hour.localeCompare(b.hour));
+ const models=['last_value','trailing_mean','ridge_no_counts','ridge_with_counts'];
+ $('forecastStatus').textContent=matched.length?matched.length+' matched target hours':'Forecast warm-up';
+ table('liveScores',['Model','Cases','MAE','RMSE','Mean bias'],models.map(model=>{
+  const records=topicRows.filter(r=>r.model===model);
+  return [model==='last_value'?'Last value':model==='trailing_mean'?'24-hour mean':model==='ridge_no_counts'?'Ridge · no counts':'Ridge · with counts',records.length,
+   records.length?fmt(avg(records.map(r=>r.error)),4):'—',
+   records.length?fmt(Math.sqrt(avg(records.map(r=>r.error**2))),4):'—',
+   records.length?sign(avg(records.map(r=>r.prediction-r.actual)),4):'—'];
+ }));
+ const breakdown=new Map();
+ for(const r of targets){const key=[r.topic,r.hour.slice(0,10),r.model].join('|');const group=breakdown.get(key)||[];group.push(r);breakdown.set(key,group)}
+ table('liveBreakdown',['Topic','Date (UTC)','Model','Cases','MAE'],[...breakdown].sort(([a],[b])=>a.localeCompare(b)).map(([key,group])=>{
+  const [t,day,model]=key.split('|');return [cap(t),day,model,group.length,fmt(avg(group.map(r=>r.error)),4)];
+ }));
+ const graphRows=matched.map(x=>({h:Date.parse(x.hour),item:{status:'complete',backfilled:x.delay},net:x.actual,smooth:x.values.ridge_with_counts??null,forecast:x.values.ridge_no_counts??null}));
+ if(graphRows.length){
+  const canvas=document.createElement('canvas'),width=$('liveForecast').clientWidth,height=250,dpr=devicePixelRatio||1;
+  canvas.width=width*dpr;canvas.height=height*dpr;canvas.style.cssText='display:block;width:100%;height:'+height+'px';
+  canvas.setAttribute('aria-label','Live next-hour actual sentiment and Ridge predictions');
+  $('liveForecast').replaceChildren(canvas);const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+  const left=48,right=width-14,top=15,bottom=height-35,step=(right-left)/Math.max(1,graphRows.length-1);
+  const x=i=>left+i*step,y=v=>top+(1-Math.max(-1,Math.min(1,v)))*(bottom-top)/2;
+  ctx.font='12px system-ui';ctx.textAlign='right';
+  for(let v=-1;v<=1.001;v+=.5){ctx.strokeStyle=v===0?'#a8b6cf':'#e1e6f2';ctx.beginPath();ctx.moveTo(left,y(v));ctx.lineTo(right,y(v));ctx.stroke();ctx.fillStyle='#566681';ctx.fillText(v.toFixed(1),left-7,y(v)+4)}
+  for(const [key,color] of [['net','#4c51e8'],['forecast','#db7155'],['smooth','#008c80']]){
+   ctx.strokeStyle=color;ctx.lineWidth=key==='net'?2.4:1.8;ctx.beginPath();let active=false;
+   graphRows.forEach((r,i)=>{if(r[key]===null){active=false;return}if(!active){ctx.moveTo(x(i),y(r[key]));active=true}else ctx.lineTo(x(i),y(r[key]))});ctx.stroke();
+  }
+  graphRows.forEach((r,i)=>{if(r.delay){ctx.fillStyle='#db7155';ctx.fillRect(x(i)-1.5,bottom+4,3,3)}});
+  ctx.fillStyle='#566681';ctx.textAlign='center';const interval=Math.max(1,Math.ceil(graphRows.length/8));
+  graphRows.forEach((r,i)=>{if(i%interval===0)ctx.fillText(utcLabel(r.h).slice(5),x(i),height-8)});
+ }else $('liveForecast').innerHTML='<p class="muted">Forecasts begin after 24 consecutive hourly samples. Model scores appear when the forecast target has been collected.</p>';
+}
 function utcLabel(t) {
  const date = new Date(t).toISOString();
  return date.slice(0,10)+' '+date.slice(11,16);
@@ -593,11 +640,8 @@ function drawHourly(id, rows) {
  const height = trend?300:214;
  const left = 43, right = width-14, top = 12, bottom = height-36;
  const dx = (right-left)/rows.length;
- // Symmetric limit in steps of 0.2 so small movements stay visible.
- const peak = Math.max(0,...rows.flatMap(r=>[r.net,r.smooth]).filter(v=>v!==null).map(Math.abs));
- const limit = Math.min(1,Math.max(1,Math.ceil(peak*5-1e-9))/5);
- const max = trend ? limit : mix ? 100 : Math.max(20,Math.ceil(Math.max(...rows.map(r=>r.item?.usable??0))/10)*10);
- const min = trend?-limit:0, x=i=>left+(i+.5)*dx, y=v=>bottom-(v-min)*(bottom-top)/(max-min);
+ const max = trend ? 1 : mix ? 100 : Math.max(20,Math.ceil(Math.max(...rows.map(r=>r.item?.usable??0))/10)*10);
+ const min = trend?-1:0, x=i=>left+(i+.5)*dx, y=v=>bottom-(v-min)*(bottom-top)/(max-min);
  const ratio = window.devicePixelRatio || 1;
  const canvas = document.createElement('canvas');
  canvas.width = width*ratio;

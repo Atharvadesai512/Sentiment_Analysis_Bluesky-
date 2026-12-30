@@ -3,7 +3,7 @@ name: Bluesky hourly sentiment
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/bluesky-hourly.yml', 'scripts/collect_hourly.py']
+    paths: ['.github/workflows/bluesky-hourly.yml', 'scripts/collect_hourly.py', 'scripts/live_forecasts.py']
   schedule:
     - cron: '13,43 * * * *'
   workflow_dispatch:

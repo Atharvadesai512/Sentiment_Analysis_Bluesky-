@@ -50,7 +50,7 @@ function hourly() {
  const now = Date.now();
  const last = recent ? Math.max(...data.map(r=>Date.parse(r.hour))) : archiveStart+71*hourMs;
  const start = recent ? Math.min(...data.map(r=>Date.parse(r.hour))) : archiveStart;
- const periods = recent ? [['24','Latest 24 hours'],['72','Latest 72 hours'],['168','Latest 7 days']]
+ const periods = recent ? [['24','Latest 24 hours'],['72','Latest 72 hours'],['168','Latest 7 days'],['240','Latest 10 days']]
   : [['72','All 72 hours'],['18','18 December 2026'],['19','19 December 2026'],['20','20 December 2026']];
  if (selectedSource !== val('hourSource')) {
   selectedSource = val('hourSource');
@@ -101,6 +101,7 @@ function hourly() {
  hourlyCharts.forEach(chart=>chart());
  hourlyCharts = ['hourTrend','hourMix','hourVolume'].map(id=>drawHourly(id,rows));
  renderTrending(recent ? data : rows.map(r=>({topic,r:r.item,hour:new Date(r.h).toISOString(),usable:r.item?.usable,counts:r.item?.counts,status:r.item?.status,backfilled:r.item?.backfilled})));
+ renderLiveForecast(recent ? data : []);
  const statusOf = r=>r.item?(r.item.status==='partial'?'Partial':r.item.backfilled?'Delayed':'On time'):'Missing';
  table('hourRows',['Hour (UTC)','Net score','Positive','Neutral','Negative','Usable posts','Status'],
   rows.map(r=>[utcLabel(r.h),sign(r.net,3),r.item?.counts?.[2]??'—',r.item?.counts?.[1]??'—',r.item?.counts?.[0]??'—',r.item?.usable??'—',statusOf(r)]));
@@ -128,6 +129,58 @@ function renderTrending(sourceRows) {
  rankings.sort((a,b)=>b.delta-a.delta);
  $('trendWindow').textContent=rankings.length?'Latest complete hours':'Waiting for two complete hours';
  $('trending').innerHTML=rankings.length?rankings.map((r,i)=>'<div class="series"><div class="between"><span><b>'+(i+1)+'. '+cap(r.topic)+'</b> <span class="muted">'+r.usable+' usable posts</span></span><b class="'+(r.delta>=0?'good':'bad')+'">'+sign(r.delta,3)+'</b></div>'+track(Math.abs(r.delta),Math.max(...rankings.map(x=>Math.abs(x.delta)))||1,r.delta>=0?'mint':'')+'<div class="small">Latest net sentiment '+sign(r.score,3)+' · '+utcLabel(r.time)+' UTC</div></div>').join(''):'<p class="muted">The live feed needs two complete hourly samples per topic before ranking trends.</p>';
+}
+function renderLiveForecast(sourceRows) {
+ const byTopicHour = new Map(sourceRows.map(row=>[row.topic+'|'+row.hour,row]));
+ const targets=[];
+ for (const origin of sourceRows) {
+  const forecast=origin.forecast;
+  if (!forecast || forecast.status!=='ready') continue;
+  const observed=byTopicHour.get(origin.topic+'|'+forecast.target_hour);
+  if (!observed?.counts || observed.status!=='complete') continue;
+  const actual=(observed.counts[2]-observed.counts[0])/12;
+  for (const [model,prediction] of Object.entries(forecast.predictions)) targets.push({
+   topic:origin.topic, hour:forecast.target_hour, issued_at:forecast.issued_at,
+   input_cutoff:forecast.input_cutoff, actual, prediction, model,
+   posts:observed.usable, error:Math.abs(actual-prediction), delay:observed.backfilled
+  });
+ }
+ const topic=val('hourTopic'), topicRows=targets.filter(r=>r.topic===topic);
+ const pairs=new Map();
+ for(const r of topicRows){const x=pairs.get(r.hour)||{hour:r.hour,actual:r.actual,delay:r.delay,values:{}};x.values[r.model]=r.prediction;pairs.set(r.hour,x)}
+ const matched=[...pairs.values()].sort((a,b)=>a.hour.localeCompare(b.hour));
+ const models=['last_value','trailing_mean','ridge_no_counts','ridge_with_counts'];
+ $('forecastStatus').textContent=matched.length?matched.length+' matched target hours':'Forecast warm-up';
+ table('liveScores',['Model','Cases','MAE','RMSE','Mean bias'],models.map(model=>{
+  const records=topicRows.filter(r=>r.model===model);
+  return [model==='last_value'?'Last value':model==='trailing_mean'?'24-hour mean':model==='ridge_no_counts'?'Ridge · no counts':'Ridge · with counts',records.length,
+   records.length?fmt(avg(records.map(r=>r.error)),4):'—',
+   records.length?fmt(Math.sqrt(avg(records.map(r=>r.error**2))),4):'—',
+   records.length?sign(avg(records.map(r=>r.prediction-r.actual)),4):'—'];
+ }));
+ const breakdown=new Map();
+ for(const r of targets){const key=[r.topic,r.hour.slice(0,10),r.model].join('|');const group=breakdown.get(key)||[];group.push(r);breakdown.set(key,group)}
+ table('liveBreakdown',['Topic','Date (UTC)','Model','Cases','MAE'],[...breakdown].sort(([a],[b])=>a.localeCompare(b)).map(([key,group])=>{
+  const [t,day,model]=key.split('|');return [cap(t),day,model,group.length,fmt(avg(group.map(r=>r.error)),4)];
+ }));
+ const graphRows=matched.map(x=>({h:Date.parse(x.hour),item:{status:'complete',backfilled:x.delay},net:x.actual,smooth:x.values.ridge_with_counts??null,forecast:x.values.ridge_no_counts??null}));
+ if(graphRows.length){
+  const canvas=document.createElement('canvas'),width=$('liveForecast').clientWidth,height=250,dpr=devicePixelRatio||1;
+  canvas.width=width*dpr;canvas.height=height*dpr;canvas.style.cssText='display:block;width:100%;height:'+height+'px';
+  canvas.setAttribute('aria-label','Live next-hour actual sentiment and Ridge predictions');
+  $('liveForecast').replaceChildren(canvas);const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+  const left=48,right=width-14,top=15,bottom=height-35,step=(right-left)/Math.max(1,graphRows.length-1);
+  const x=i=>left+i*step,y=v=>top+(1-Math.max(-1,Math.min(1,v)))*(bottom-top)/2;
+  ctx.font='12px system-ui';ctx.textAlign='right';
+  for(let v=-1;v<=1.001;v+=.5){ctx.strokeStyle=v===0?'#a8b6cf':'#e1e6f2';ctx.beginPath();ctx.moveTo(left,y(v));ctx.lineTo(right,y(v));ctx.stroke();ctx.fillStyle='#566681';ctx.fillText(v.toFixed(1),left-7,y(v)+4)}
+  for(const [key,color] of [['net','#4c51e8'],['forecast','#db7155'],['smooth','#008c80']]){
+   ctx.strokeStyle=color;ctx.lineWidth=key==='net'?2.4:1.8;ctx.beginPath();let active=false;
+   graphRows.forEach((r,i)=>{if(r[key]===null){active=false;return}if(!active){ctx.moveTo(x(i),y(r[key]));active=true}else ctx.lineTo(x(i),y(r[key]))});ctx.stroke();
+  }
+  graphRows.forEach((r,i)=>{if(r.delay){ctx.fillStyle='#db7155';ctx.fillRect(x(i)-1.5,bottom+4,3,3)}});
+  ctx.fillStyle='#566681';ctx.textAlign='center';const interval=Math.max(1,Math.ceil(graphRows.length/8));
+  graphRows.forEach((r,i)=>{if(i%interval===0)ctx.fillText(utcLabel(r.h).slice(5),x(i),height-8)});
+ }else $('liveForecast').innerHTML='<p class="muted">Forecasts begin after 24 consecutive hourly samples. Model scores appear when the forecast target has been collected.</p>';
 }
 function utcLabel(t) {
  const date = new Date(t).toISOString();

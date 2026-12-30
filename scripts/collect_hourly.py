@@ -14,6 +14,7 @@ URL = "https://api.bsky.app/xrpc/app.bsky.feed.searchPosts"
 HOUR = timedelta(hours=1)
 MINUTE = timedelta(minutes=1)
 FEED = Path("docs/data/hourly.json")
+MAX_REQUESTS_PER_RUN = 36
 
 
 def utc():
@@ -77,12 +78,16 @@ def pending(feed, current):
     first = datetime.fromisoformat(feed["start"])
     existing = {(r["topic"], r["hour"]) for r in feed["rows"]}
     # Check the newest slot and retry gaps in the last six hours.
-    for age in range(6):
+    scheduled = 0
+    for age in range(10 * 24):
         hour = current - age * HOUR
         if hour >= first:
             for topic in TOPICS:
                 if (topic, hour.isoformat()) not in existing:
                     yield topic, hour
+                scheduled += 1
+                if scheduled >= MAX_REQUESTS_PER_RUN:
+                    return
 
 
 def main():
@@ -120,6 +125,9 @@ def main():
         floor = (current - timedelta(days=10)).isoformat()
         feed["rows"] = sorted((r for r in feed["rows"] if r["hour"] > floor),
                               key=lambda r: (r["hour"], r["topic"]))
+        # Append genuine next-hour forecasts using only samples already collected.
+        from live_forecasts import append_forecasts
+        append_forecasts(feed, utc())
         path.parent.mkdir(parents=True, exist_ok=True)
         temp = path.with_suffix(".tmp")
         temp.write_text(json.dumps(feed, separators=(",", ":")) + "\n", encoding="utf8")
