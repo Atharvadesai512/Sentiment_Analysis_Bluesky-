@@ -43,6 +43,7 @@ select:hover{border-color:#99a9d9}.seg{background:#f0f3f9;border-radius:8px;padd
 .notice{display:flex;gap:12px;align-items:flex-start;padding:15px 18px;background:#ebeffb;border:1px solid #dfe5f9;color:#415278;border-radius:10px;margin:12px 0 20px}.notice svg{margin-top:2px;color:var(--blue)}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;margin-top:12px}th,td{text-align:right;border-bottom:1px solid #e7ebf3;padding:11px 12px}th{font-size:12px;color:var(--muted);font-weight:600;background:#f6f8fc}td:first-child,th:first-child{text-align:left;font-weight:600}tr:last-child td{border-bottom:0}
 .bars{margin-top:16px}.series{margin:14px 0}.series .between{font-size:13px;font-weight:600}.series .track{height:10px;margin-top:5px}.series .track i{background:var(--blue)}.series .track i.mint{background:var(--mint)}
+.topic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}.topic-card{display:block;text-align:left;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:#fff;min-width:0}.topic-card:hover{border-color:#aeb8ee;background:#fafaff}.topic-card[aria-pressed=true]{border-color:#7478e7;background:#f4f4ff;box-shadow:0 0 0 2px #7478e71a}.topic-card .between{align-items:flex-start}.topic-name{font-size:14px;font-weight:700}.topic-score{font-size:23px;font-weight:700;letter-spacing:-.6px;line-height:1.15;margin:8px 0 3px}.topic-mood{font-size:12px;color:var(--muted)}.topic-change{font-size:12px;font-weight:700}.topic-card .track{margin-top:10px;height:6px}.topic-card .track i{background:var(--blue)}.trend-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px;margin-top:5px}.trend-list .series{margin:8px 0}.trend-list .small{font-size:12px}.trend-copy{margin-top:6px;color:var(--muted);font-size:13px}.warming{padding:16px;border-radius:11px;background:#f5f6fc;border:1px solid var(--line);margin-top:14px}.warming strong{display:block;font-size:15px}.warming p{margin-top:5px}.warming .track{height:9px;margin-top:12px}.warming .track i{background:var(--blue)}.expert{margin-top:12px}.expert summary{color:#3c4b69}.expert[open]{border-top:1px solid var(--line)}
 #heat td:not(:first-child){font-weight:600;border:3px solid white;text-align:center;border-radius:8px}#heat th{text-align:center}#heat th:first-child{text-align:left}
 .section{margin-bottom:18px}.wide{margin:20px 0 12px}.axis,.strip{display:grid;grid-template-columns:65px 1fr 1fr 1fr;gap:5px;align-items:center;margin-top:10px;font-size:13px;font-weight:600}
 .axis{font-size:12px;text-align:center;color:var(--muted)}.tiles{display:grid;grid-template-columns:repeat(24,1fr);gap:2px}.tiles span{height:28px;border-radius:3px;background:#d9e0ef}.tiles .ok,.chip.ok{background:#9adbd2}.tiles .tested,.chip.tested{background:var(--blue)}.tiles .gap,.chip.gap{background:#ef9b81}
@@ -56,8 +57,8 @@ header{position:sticky;top:0;z-index:10}
 #overview button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
 [hidden]{display:none!important}
 @media(max-width:1050px){.wrap{width:95%}nav{gap:16px}header .wrap{gap:3vw}.controls{gap:10px;padding:14px}.kpis,.duo,.equal,.trio{gap:12px}.kpi{padding:13px}.khead{font-size:12px}.links a:last-child span{display:none}.duo{grid-template-columns:minmax(0,1.85fr) minmax(260px,1fr)}}
-@media(max-width:900px){.duo,.equal{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.controls{grid-template-columns:repeat(3,minmax(0,1fr))}.controls .filterLabel{grid-column:span 2}.intro p{max-width:540px}header .wrap{flex-wrap:wrap;padding-top:13px;gap:12px}nav{order:3;width:100%;height:43px}.trio{grid-template-columns:1fr}#ranks{grid-template-columns:1fr 1fr}.tiles{gap:1px}}
-@media(max-width:630px){header nav{justify-content:flex-start;overflow-x:auto;gap:14px;padding-bottom:2px}.hourly-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{width:93%}.intro{margin:20px 0 16px;align-items:flex-start}.intro .row{gap:6px}.intro .pill{display:none}.intro p{font-size:13px}.intro h1{font-size:24px}.btn{padding:9px}.btn span{display:none}.brand{font-size:18px;gap:7px}.brand svg{width:29px}.links{gap:12px}.links a{font-size:12px}nav{justify-content:space-between;gap:6px}nav a{font-size:13px}.controls{grid-template-columns:1fr 1fr;gap:9px 12px;padding:13px}.controls select{margin-top:3px;height:35px}.controls,.kpis,.duo,.equal{margin-bottom:12px}.kpi{padding:12px}.big{font-size:24px}.khead i{height:22px;width:22px}.khead{gap:6px;font-size:12px}.kpi .small{font-size:11.5px}.kpi .icon{width:14px}.between.head{flex-wrap:wrap}.panel{padding:15px}h2{font-size:17px}.small,.meta,.panel p{font-size:12px}.legend{font-size:12px;gap:12px}.rank{padding:8px}.rank .between{gap:5px;flex-wrap:wrap}.rank .num{display:none}.axis,.strip{grid-template-columns:50px 1fr 1fr 1fr;gap:3px;font-size:11px}.tiles span{height:21px;border-radius:1px}.tiles{gap:0}.tiles .gap{border-left:1px solid white}.seg button{font-size:12px;padding:5px 9px}th,td{padding:9px 7px;font-size:12px}.chartfoot{font-size:11.5px}.links a:first-child .icon{display:none}}
+@media(max-width:900px){.duo,.equal{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.controls{grid-template-columns:repeat(3,minmax(0,1fr))}.controls .filterLabel{grid-column:span 2}.intro p{max-width:540px}header .wrap{flex-wrap:wrap;padding-top:13px;gap:12px}nav{order:3;width:100%;height:43px}.trio{grid-template-columns:1fr}#ranks{grid-template-columns:1fr 1fr}.tiles{gap:1px}.topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:630px){header nav{justify-content:flex-start;overflow-x:auto;gap:14px;padding-bottom:2px}.hourly-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{width:93%}.intro{margin:20px 0 16px;align-items:flex-start}.intro .row{gap:6px}.intro .pill{display:none}.intro p{font-size:13px}.intro h1{font-size:24px}.btn{padding:9px}.btn span{display:none}.brand{font-size:18px;gap:7px}.brand svg{width:29px}.links{gap:12px}.links a{font-size:12px}nav{justify-content:space-between;gap:6px}nav a{font-size:13px}.controls{grid-template-columns:1fr 1fr;gap:9px 12px;padding:13px}.controls select{margin-top:3px;height:35px}.controls,.kpis,.duo,.equal{margin-bottom:12px}.kpi{padding:12px}.big{font-size:24px}.khead i{height:22px;width:22px}.khead{gap:6px;font-size:12px}.kpi .small{font-size:11.5px}.kpi .icon{width:14px}.between.head{flex-wrap:wrap}.panel{padding:15px}h2{font-size:17px}.small,.meta,.panel p{font-size:12px}.legend{font-size:12px;gap:12px}.rank{padding:8px}.rank .between{gap:5px;flex-wrap:wrap}.rank .num{display:none}.axis,.strip{grid-template-columns:50px 1fr 1fr 1fr;gap:3px;font-size:11px}.tiles span{height:21px;border-radius:1px}.tiles{gap:0}.tiles .gap{border-left:1px solid white}.seg button{font-size:12px;padding:5px 9px}th,td{padding:9px 7px;font-size:12px}.chartfoot{font-size:11.5px}.links a:first-child .icon{display:none}.topic-grid{gap:7px}.topic-card{padding:10px}.topic-score{font-size:20px}.trend-list{grid-template-columns:1fr}}
 @media(max-width:370px){.intro h1{font-size:21px}.brand{font-size:16px}nav a{font-size:12px}.links a:first-child{font-size:11px}.wrap{width:94%}.khead i{display:none}.kpi{padding:10px}.big{font-size:22px}}
 @media(max-width:900px){header{position:static}}
 @media print{header,.controls,.btn,.textbtn:not([data-topic]),footer .resources{display:none!important}header{position:static}body{background:#fff}.panel,.kpi{box-shadow:none;break-inside:avoid}}
@@ -70,7 +71,7 @@ header{position:sticky;top:0;z-index:10}
 <div class="links"><a href="Bluesky-IEEE.pdf"><span data-icon="book"></span>Research paper</a><a href="https://github.com/Atharvadesai512/Sentiment_Analysis_Bluesky-" aria-label="GitHub repository"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.82-.26.82-.58v-2.23c-3.35.73-4.06-1.41-4.06-1.41-.55-1.4-1.34-1.77-1.34-1.77-1.1-.76.08-.74.08-.74 1.21.09 1.85 1.25 1.85 1.25 1.08 1.85 2.82 1.31 3.51 1 .11-.78.42-1.31.76-1.62-2.67-.3-5.48-1.33-5.48-5.94 0-1.31.47-2.38 1.24-3.22-.12-.31-.54-1.53.12-3.19 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6.02 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.19.77.84 1.24 1.91 1.24 3.22 0 4.62-2.82 5.63-5.5 5.93.43.37.81 1.1.81 2.23v3.3c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg><span>GitHub</span></a></div>
 </div></header>
 <main class="wrap">
-<div class="between intro"><div><div class="row"><h1 id="title">Sentiment forecasting</h1><span class="pill">Exploratory study</span></div><p id="desc"></p></div>
+<div class="between intro"><div><div class="row"><h1 id="title">Bluesky sentiment pulse</h1><span class="pill">Updated hourly</span></div><p id="desc"></p></div>
 <button class="btn" id="export" aria-label="Download CSV" title="Download the selected data as CSV"><i data-icon="download"></i><span>Export CSV</span></button></div>
 <form id="filters" class="controls">
 <label id="topicField">Topic<select id="t"><option value="news">News</option><option value="work">Work</option><option value="game">Game</option><option value="weather">Weather</option><option value="life">Life</option><option value="art">Art</option></select></label>
@@ -84,26 +85,28 @@ header{position:sticky;top:0;z-index:10}
 <form id="hourControls" class="controls hourly-controls">
 <label>Source<select id="hourSource"><option value="study">Study archive · Dec 18–20</option><option value="recent">Ongoing collection · UTC</option></select></label>
 <label>Topic<select id="hourTopic"><option value="news">News</option><option value="work">Work</option><option value="game">Game</option><option value="weather">Weather</option><option value="life">Life</option><option value="art">Art</option></select></label>
-<label>Sentiment classifier<select id="hourClassifier"><option value="roberta">RoBERTa</option><option value="vader">VADER</option></select></label>
+<label id="hourClassifierField">Sentiment model<select id="hourClassifier"><option value="roberta">RoBERTa</option><option value="vader">VADER</option></select></label>
 <label>Period<select id="hourDay"></select></label>
 </form>
 <p class="feed-status" id="hourStatus" aria-live="polite"></p>
 <div id="hourView" hidden>
 <p class="summary" id="hourSummary" aria-live="polite"></p>
 <div class="kpis" id="hourKpi"></div>
-<article class="panel section"><div class="between head"><div><h2>Observed sentiment by hour</h2><p>Net sentiment = positive share minus negative share. Each usable hour uses twelve posts. The vertical axis fits the selection.</p></div><a class="textbtn" href="#forecast">View forecasts →</a></div>
+<div class="equal topic-overview">
+<article class="panel"><div class="between head"><div><h2>Each topic right now</h2><p>Current mood and how it changed since the previous complete hour.</p></div><span class="pill">6 tracked topics</span></div><div id="overview" class="topic-grid"></div></article>
+<article class="panel"><div class="between head"><div><h2>Topics changing most</h2><p>Ranked by the latest shift in sentiment. A high rank means mood moved, not that the topic has more posts.</p></div><span class="pill" id="trendWindow">Latest hours</span></div><div id="trending" class="trend-list"></div><p class="trend-copy">Mood score runs from −1 (more negative) to +1 (more positive).</p></article>
+</div>
+<article class="panel section"><div class="between head"><div><h2>Mood over time</h2><p>Each point summarizes twelve posts: higher means more positive, lower means more negative.</p></div><a class="textbtn" href="#forecast">See the one-hour forecast →</a></div>
 <div class="legend"><span><i class="swatch"></i>Hourly score</span><span><i class="swatch teal"></i>6-hour trailing mean</span><span><i class="chip gap"></i>Delayed retrieval</span></div>
 <div id="hourTrend"></div></article>
-<article class="panel section"><h2>All topics at a glance</h2><p>Same source, classifier and period. Select a topic to chart it.</p><div id="overview" class="scroll"></div></article>
-<div class="equal">
+<details class="panel section"><summary>Sentiment mix and post counts</summary><p>These charts show how many sampled posts were positive, neutral or negative, and how many qualifying posts were available each hour.</p><div class="equal">
 <article class="panel"><h2>Positive, neutral and negative share</h2><div class="legend"><span><i class="swatch teal"></i>Positive</span><span><i class="swatch neutral"></i>Neutral</span><span><i class="swatch coral"></i>Negative</span></div><div id="hourMix"></div></article>
 <article class="panel"><h2>Usable posts by hour</h2><p>The dashed line marks the twelve-post minimum. An empty slot indicates a missing response.</p><div id="hourVolume"></div></article>
-</div>
-<article class="panel section"><div class="between head"><div><h2>Live one-hour-ahead forecast</h2><p>Forecasts record issue time and input availability, then match the next hour when its sample arrives. Compare Ridge with and without past post counts.</p></div><span class="pill" id="forecastStatus"></span></div><div id="liveForecast"></div><div id="liveScores" class="scroll"></div><h3>By date and model</h3><div id="liveBreakdown" class="scroll"></div></article>
-<article class="panel section"><div class="between head"><div><h2>Trending topics</h2><p>Topics are ranked by the change in net sentiment between the latest two complete hours. Volume and sample quality remain visible beside the rank.</p></div><span class="pill" id="trendWindow">Latest hours</span></div><div id="trending"></div></article>
+</div></details>
+<article class="panel section"><div class="between head"><div><h2>Next-hour outlook</h2><p>We compare a simple recent-history estimate with time-series models that learn from past sentiment and post counts.</p></div><span class="pill" id="forecastStatus"></span></div><div id="liveForecast"></div><details class="expert"><summary>Research scorecard and timing details</summary><div id="liveScores" class="scroll"></div><h3>Results by topic, date and model</h3><div id="liveBreakdown" class="scroll"></div></details></article>
 <details class="panel section"><summary>Hourly values and retrieval status</summary><div id="hourRows" class="scroll"></div></details>
 </div>
-<div class="notice"><i data-icon="info"></i><div>Samples cover the first minute of each UTC hour. Last-value and trailing-mean forecasts warm up after 24 contiguous complete hours; Ridge requires at least 36. Input arrival, forecast issue time and target arrival are recorded so model scores can be interpreted with collection latency. The ongoing feed uses VADER and retains ten days of aggregates.</div></div>
+<div class="notice"><i data-icon="info"></i><div><b>About this view.</b> The cloud collector samples Bluesky posts for six selected topic categories and refreshes hourly. Live sentiment uses VADER. Forecasts appear after enough consecutive complete hours are collected; timing and model-by-model evidence are available in the research scorecard.</div></div>
 </section>
 <section id="forecast" hidden>
 <div id="empty" class="panel empty" hidden><h2 id="emptyTitle"></h2><p id="emptyText"></p><button class="textbtn" id="showNews">Show news forecasts</button></div>
@@ -471,6 +474,7 @@ function hourly() {
  const recent = val('hourSource') === 'recent';
  const topic = val('hourTopic'), classifier = recent ? 'vader' : val('hourClassifier');
  $('hourClassifier').disabled = recent;
+ $('hourClassifierField').hidden = recent;
  const status = $('hourStatus');
  if (recent && !ongoing) {
   status.textContent = feedError ? 'The ongoing feed is unavailable. Select the study archive or retry.' : 'Loading ongoing collection…';
@@ -527,7 +531,7 @@ function hourly() {
  const worst = valid.reduce((a,r)=>!a||r.net<a.net?r:a,null);
  const latest = recent ? Math.max(...data.map(r=>Date.parse(r.fetched_at))) : null;
  status.textContent = recent ?
-  'Last response saved '+utcLabel(latest)+' UTC · VADER · '+(now-latest>2*hourMs?'Feed is stale. Check GitHub Actions.':'Scheduled cloud collection.')
+  'Updated '+utcLabel(latest)+' UTC · '+(now-latest>2*hourMs?'Collection delayed · check GitHub Actions':'refreshes about once an hour')
   : 'Study archive · '+names[classifier]+' · '+rows.filter(r=>r.item?.backfilled).length+' delayed responses in this selection.';
  if (recent) {
   const refresh=document.createElement('button');
@@ -539,13 +543,14 @@ function hourly() {
  }
  $('hourView').hidden = false;
  cards('hourKpi',[
-  ['Mean net sentiment',values.length?sign(avg(values),3):'—','Average over usable hours'],
-  ['Scorable hours',valid.length+' / '+rows.length,'At least twelve eligible posts'],
-  ['Highest hourly score',best?sign(best.net,3):'—',best?utcLabel(best.h)+' UTC':'No usable sample'],
-  ['Lowest hourly score',worst?sign(worst.net,3):'—',worst?utcLabel(worst.h)+' UTC':'No usable sample']
+  ['Average mood score',values.length?sign(avg(values),3):'—','−1 more negative · +1 more positive'],
+  ['Hours with a score',valid.length+' / '+rows.length,'At least 12 posts sampled'],
+  ['Most positive hour',best?sign(best.net,3):'—',best?utcLabel(best.h)+' UTC':'No usable sample'],
+  ['Most negative hour',worst?sign(worst.net,3):'—',worst?utcLabel(worst.h)+' UTC':'No usable sample']
  ]);
  hourlyCharts.forEach(chart=>chart());
  hourlyCharts = ['hourTrend','hourMix','hourVolume'].map(id=>drawHourly(id,rows));
+ renderOverview(recent?data:null,first,end,topic,classifier,recent);
  renderTrending(recent ? data : rows.map(r=>({topic,r:r.item,hour:new Date(r.h).toISOString(),usable:r.item?.usable,counts:r.item?.counts,status:r.item?.status,backfilled:r.item?.backfilled})));
  renderLiveForecast(recent ? data : []);
  const statusOf = r=>r.item?(r.item.status==='partial'?'Partial':r.item.backfilled?'Delayed':'On time'):'Missing';
@@ -554,6 +559,27 @@ function hourly() {
  csv = [['source','topic','classifier','hour_utc','net_score','positive','neutral','negative','usable_posts','retrieval','trailing_6h'],
   ...rows.map(r=>[recent?'ongoing_vader':'study_archive',topic,classifier,new Date(r.h).toISOString(),r.net,
    r.item?.counts?.[2],r.item?.counts?.[1],r.item?.counts?.[0],r.item?.usable,statusOf(r),r.smooth])];
+}
+function renderOverview(data, first, end, selected, classifier, recent) {
+ const topics=['news','work','game','weather','life','art'];
+ const cardsByTopic=topics.map(topic=>{
+  let series=[];
+  if(recent) series=data.filter(r=>r.topic===topic&&Date.parse(r.hour)>=first&&Date.parse(r.hour)<=end&&r.status==='complete'&&r.counts&&Number(r.usable)>=12)
+   .map(r=>({time:Date.parse(r.hour),score:(r.counts[2]-r.counts[0])/12,posts:Number(r.usable)}));
+  else for(let h=first;h<=end;h+=hourMs){
+   const i=(h-archiveStart)/hourMs, counts=DATA.composition[topic][i]?.[classifier==='roberta'?0:1], coverage=DATA.coverage[topic][i];
+   if(counts&&coverage?.[0]>=12)series.push({time:h,score:(counts[2]-counts[0])/12,posts:coverage[0]});
+  }
+  series.sort((a,b)=>a.time-b.time);
+  const latest=series.at(-1), previous=series.at(-2);
+  const delta=latest&&previous?latest.score-previous.score:null;
+  const mood=!latest?'Waiting for a complete sample':latest.score>.2?'More positive':latest.score<-.2?'More negative':'Mixed / near neutral';
+  const change=delta===null?'No previous hour':Math.abs(delta)<.01?'Little change':(delta>0?'↑ Mood moved up ':'↓ Mood moved down ')+sign(delta,3)+' since last hour';
+  const width=latest?Math.min(100,Math.abs(latest.score)*100):0;
+  return '<button type="button" class="topic-card" data-topic="'+topic+'" aria-pressed="'+(topic===selected)+'"><div class="between"><span class="topic-name">'+cap(topic)+'</span><span class="topic-change '+(delta===null?'':delta>=0?'good':'bad')+'">'+change+'</span></div><div class="topic-score '+(latest?(latest.score>=0?'good':'bad'):'')+'">'+(latest?sign(latest.score,3):'—')+'</div><div class="topic-mood">'+mood+'</div><div class="track"><i style="width:'+width+'%"></i></div><div class="small">'+(latest?latest.posts+' eligible posts · '+utcLabel(latest.time)+' UTC':'No qualifying hour yet')+'</div></button>';
+ }).join('');
+ $('overview').innerHTML=cardsByTopic;
+ $('overview').onclick=e=>{const card=e.target.closest('[data-topic]');if(card){$('hourTopic').value=card.dataset.topic;render()}};
 }
 function renderTrending(sourceRows) {
  const byTopic = new Map();
@@ -574,9 +600,14 @@ function renderTrending(sourceRows) {
  }
  rankings.sort((a,b)=>b.delta-a.delta);
  $('trendWindow').textContent=rankings.length?'Latest complete hours':'Waiting for two complete hours';
- $('trending').innerHTML=rankings.length?rankings.map((r,i)=>'<div class="series"><div class="between"><span><b>'+(i+1)+'. '+cap(r.topic)+'</b> <span class="muted">'+r.usable+' usable posts</span></span><b class="'+(r.delta>=0?'good':'bad')+'">'+sign(r.delta,3)+'</b></div>'+track(Math.abs(r.delta),Math.max(...rankings.map(x=>Math.abs(x.delta)))||1,r.delta>=0?'mint':'')+'<div class="small">Latest net sentiment '+sign(r.score,3)+' · '+utcLabel(r.time)+' UTC</div></div>').join(''):'<p class="muted">The live feed needs two complete hourly samples per topic before ranking trends.</p>';
+ $('trending').innerHTML=rankings.length?rankings.map((r,i)=>'<div class="series"><div class="between"><span><b>'+(i+1)+'. '+cap(r.topic)+'</b> <span class="muted">· '+r.usable+' posts available</span></span><b class="'+(r.delta>=0?'good':'bad')+'">'+(r.delta>=0?'↑ ':'↓ ')+sign(r.delta,3)+'</b></div>'+track(Math.abs(r.delta),Math.max(...rankings.map(x=>Math.abs(x.delta)))||1,r.delta>=0?'mint':'')+'<div class="small">Current mood '+sign(r.score,3)+' · '+utcLabel(r.time)+' UTC</div></div>').join(''):'<p class="muted">Waiting for two complete hourly samples for each topic.</p>';
 }
 function renderLiveForecast(sourceRows) {
+ if(val('hourSource')!=='recent'){
+  $('forecastStatus').textContent='Live collection only';
+  $('liveForecast').innerHTML='<div class="warming"><strong>Open the ongoing collection to see live forecasts.</strong><p>The study archive below contains the completed historical model comparison.</p></div>';
+  $('liveScores').textContent='Live model scores appear when ongoing collection is selected.';$('liveBreakdown').replaceChildren();return;
+ }
  const byTopicHour = new Map(sourceRows.map(row=>[row.topic+'|'+row.hour,row]));
  const targets=[];
  for (const origin of sourceRows) {
@@ -600,21 +631,22 @@ function renderLiveForecast(sourceRows) {
  for(const r of topicRows){const x=pairs.get(r.hour)||{hour:r.hour,actual:r.actual,delay:r.delay,values:{}};x.values[r.model]=r.prediction;pairs.set(r.hour,x)}
  const matched=[...pairs.values()].sort((a,b)=>a.hour.localeCompare(b.hour));
  const models=['last_value','trailing_mean','ridge_no_counts','ridge_with_counts'];
- $('forecastStatus').textContent=matched.length?matched.length+' matched target hours':'Forecast warm-up';
- table('liveScores',['Model','Cases','MAE','RMSE','Mean bias'],models.map(model=>{
+ $('forecastStatus').textContent=matched.length?matched.length+' target hours checked':'Building forecast history';
+ if(topicRows.length)table('liveScores',['Model','Hours checked','Average error','Typical error','Over / under estimate'],models.map(model=>{
   const records=topicRows.filter(r=>r.model===model);
   return [model==='last_value'?'Last value':model==='trailing_mean'?'24-hour mean':model==='ridge_no_counts'?'Ridge · no counts':'Ridge · with counts',records.length,
    records.length?fmt(avg(records.map(r=>r.error)),4):'—',
    records.length?fmt(Math.sqrt(avg(records.map(r=>r.error**2))),4):'—',
    records.length?sign(avg(records.map(r=>r.prediction-r.actual)),4):'—'];
  }));
+ else $('liveScores').textContent='Forecast scorecard will fill in after a forecast target is collected.';
  const breakdown=new Map();
  for(const r of targets){const key=[r.topic,r.hour.slice(0,10),r.model].join('|');const group=breakdown.get(key)||[];group.push(r);breakdown.set(key,group)}
  const median=values=>{const sorted=values.filter(Number.isFinite).sort((a,b)=>a-b);return sorted.length?sorted[Math.floor(sorted.length/2)]:null};
- table('liveBreakdown',['Topic','Date (UTC)','Model','Cases','MAE','Median input age at issue (s)','Median target arrival lag (min)'],[...breakdown].sort(([a],[b])=>a.localeCompare(b)).map(([key,group])=>{
+ if(breakdown.size)table('liveBreakdown',['Topic','Date (UTC)','Model','Cases','MAE','Input age at issue (s)','Target arrival lag (min)'],[...breakdown].sort(([a],[b])=>a.localeCompare(b)).map(([key,group])=>{
   const [t,day,model]=key.split('|');return [cap(t),day,model,group.length,fmt(avg(group.map(r=>r.error)),4),
    fmt(median(group.map(r=>r.input_to_issue_seconds)),1),fmt(median(group.map(r=>r.target_latency_seconds))/60,2)];
- }));
+ })); else $('liveBreakdown').textContent='Per-topic and per-day results will appear as target hours arrive.';
  const graphRows=matched.map(x=>({h:Date.parse(x.hour),item:{status:'complete',backfilled:x.delay},net:x.actual,smooth:x.values.ridge_with_counts??null,forecast:x.values.ridge_no_counts??null}));
  if(graphRows.length){
   const canvas=document.createElement('canvas'),width=$('liveForecast').clientWidth,height=250,dpr=devicePixelRatio||1;
@@ -632,7 +664,14 @@ function renderLiveForecast(sourceRows) {
   graphRows.forEach((r,i)=>{if(r.delay){ctx.fillStyle='#db7155';ctx.fillRect(x(i)-1.5,bottom+4,3,3)}});
   ctx.fillStyle='#566681';ctx.textAlign='center';const interval=Math.max(1,Math.ceil(graphRows.length/8));
   graphRows.forEach((r,i)=>{if(i%interval===0)ctx.fillText(utcLabel(r.h).slice(5),x(i),height-8)});
- }else $('liveForecast').innerHTML='<p class="muted">Last-value and trailing-mean forecasts begin after 24 consecutive hourly samples. Ridge needs at least 36; scores appear after each target sample arrives.</p>';
+ }else {
+  const history=sourceRows.filter(r=>r.topic===topic&&r.forecast).sort((a,b)=>Date.parse(a.hour)-Date.parse(b.hour)).at(-1)?.forecast;
+  const ready=sourceRows.some(r=>r.topic===topic&&r.forecast?.status==='ready');
+  if(ready)$('liveForecast').innerHTML='<div class="warming"><strong>The next-hour estimate is ready.</strong><p>It will be checked when the next complete hour arrives. Until then there is no actual value to compare against.</p></div>';
+  else {const hours=Math.min(24,history?.history_hours||0), pct=Math.round(hours/24*100);
+   $('liveForecast').innerHTML='<div class="warming"><strong>Learning the recent hourly pattern</strong><p>'+hours+' of 24 consecutive complete hours collected for the basic forecast. The time-series Ridge models start after 36 hours.</p><div class="track" role="progressbar" aria-label="Forecast history collected" aria-valuemin="0" aria-valuemax="24" aria-valuenow="'+hours+'"><i style="width:'+pct+'%"></i></div></div>';
+  }
+ }
 }
 function utcLabel(t) {
  const date = new Date(t).toISOString();
