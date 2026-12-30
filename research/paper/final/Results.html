@@ -99,11 +99,11 @@ header{position:sticky;top:0;z-index:10}
 <article class="panel"><h2>Positive, neutral and negative share</h2><div class="legend"><span><i class="swatch teal"></i>Positive</span><span><i class="swatch neutral"></i>Neutral</span><span><i class="swatch coral"></i>Negative</span></div><div id="hourMix"></div></article>
 <article class="panel"><h2>Usable posts by hour</h2><p>The dashed line marks the twelve-post minimum. An empty slot indicates a missing response.</p><div id="hourVolume"></div></article>
 </div>
-<article class="panel section"><div class="between head"><div><h2>Live one-hour-ahead forecast</h2><p>Forecasts are issued from the latest collected hour and matched with the next hour when its sample arrives. Compare Ridge with and without past post counts.</p></div><span class="pill" id="forecastStatus"></span></div><div id="liveForecast"></div><div id="liveScores" class="scroll"></div><h3>By date and model</h3><div id="liveBreakdown" class="scroll"></div></article>
+<article class="panel section"><div class="between head"><div><h2>Live one-hour-ahead forecast</h2><p>Forecasts record issue time and input availability, then match the next hour when its sample arrives. Compare Ridge with and without past post counts.</p></div><span class="pill" id="forecastStatus"></span></div><div id="liveForecast"></div><div id="liveScores" class="scroll"></div><h3>By date and model</h3><div id="liveBreakdown" class="scroll"></div></article>
 <article class="panel section"><div class="between head"><div><h2>Trending topics</h2><p>Topics are ranked by the change in net sentiment between the latest two complete hours. Volume and sample quality remain visible beside the rank.</p></div><span class="pill" id="trendWindow">Latest hours</span></div><div id="trending"></div></article>
 <details class="panel section"><summary>Hourly values and retrieval status</summary><div id="hourRows" class="scroll"></div></details>
 </div>
-<div class="notice"><i data-icon="info"></i><div>Samples cover the first minute of each UTC hour. Live forecasts use the previous 24 complete hours and are timestamped against their input cutoff. Delayed target availability is shown in the live scorecard. The ongoing feed uses VADER and retains ten days of aggregates.</div></div>
+<div class="notice"><i data-icon="info"></i><div>Samples cover the first minute of each UTC hour. Last-value and trailing-mean forecasts warm up after 24 contiguous complete hours; Ridge requires at least 36. Input arrival, forecast issue time and target arrival are recorded so model scores can be interpreted with collection latency. The ongoing feed uses VADER and retains ten days of aggregates.</div></div>
 </section>
 <section id="forecast" hidden>
 <div id="empty" class="panel empty" hidden><h2 id="emptyTitle"></h2><p id="emptyText"></p><button class="textbtn" id="showNews">Show news forecasts</button></div>
@@ -587,7 +587,11 @@ function renderLiveForecast(sourceRows) {
   const actual=(observed.counts[2]-observed.counts[0])/12;
   for (const [model,prediction] of Object.entries(forecast.predictions)) targets.push({
    topic:origin.topic, hour:forecast.target_hour, issued_at:forecast.issued_at,
-   input_cutoff:forecast.input_cutoff, actual, prediction, model,
+   input_cutoff:forecast.input_cutoff, input_available_at:forecast.input_available_at,
+   target_available_at:forecast.target_available_at||observed.fetched_at,
+   target_latency_seconds:forecast.target_latency_seconds??(Date.parse(observed.fetched_at)-Date.parse(forecast.target_hour))/1000,
+   input_to_issue_seconds:forecast.input_to_issue_seconds??(Date.parse(forecast.issued_at)-Date.parse(forecast.input_available_at))/1000,
+   actual, prediction, model,
    posts:observed.usable, error:Math.abs(actual-prediction), delay:observed.backfilled
   });
  }
@@ -606,8 +610,10 @@ function renderLiveForecast(sourceRows) {
  }));
  const breakdown=new Map();
  for(const r of targets){const key=[r.topic,r.hour.slice(0,10),r.model].join('|');const group=breakdown.get(key)||[];group.push(r);breakdown.set(key,group)}
- table('liveBreakdown',['Topic','Date (UTC)','Model','Cases','MAE'],[...breakdown].sort(([a],[b])=>a.localeCompare(b)).map(([key,group])=>{
-  const [t,day,model]=key.split('|');return [cap(t),day,model,group.length,fmt(avg(group.map(r=>r.error)),4)];
+ const median=values=>{const sorted=values.filter(Number.isFinite).sort((a,b)=>a-b);return sorted.length?sorted[Math.floor(sorted.length/2)]:null};
+ table('liveBreakdown',['Topic','Date (UTC)','Model','Cases','MAE','Median input age at issue (s)','Median target arrival lag (min)'],[...breakdown].sort(([a],[b])=>a.localeCompare(b)).map(([key,group])=>{
+  const [t,day,model]=key.split('|');return [cap(t),day,model,group.length,fmt(avg(group.map(r=>r.error)),4),
+   fmt(median(group.map(r=>r.input_to_issue_seconds)),1),fmt(median(group.map(r=>r.target_latency_seconds))/60,2)];
  }));
  const graphRows=matched.map(x=>({h:Date.parse(x.hour),item:{status:'complete',backfilled:x.delay},net:x.actual,smooth:x.values.ridge_with_counts??null,forecast:x.values.ridge_no_counts??null}));
  if(graphRows.length){
@@ -626,7 +632,7 @@ function renderLiveForecast(sourceRows) {
   graphRows.forEach((r,i)=>{if(r.delay){ctx.fillStyle='#db7155';ctx.fillRect(x(i)-1.5,bottom+4,3,3)}});
   ctx.fillStyle='#566681';ctx.textAlign='center';const interval=Math.max(1,Math.ceil(graphRows.length/8));
   graphRows.forEach((r,i)=>{if(i%interval===0)ctx.fillText(utcLabel(r.h).slice(5),x(i),height-8)});
- }else $('liveForecast').innerHTML='<p class="muted">Forecasts begin after 24 consecutive hourly samples. Model scores appear when the forecast target has been collected.</p>';
+ }else $('liveForecast').innerHTML='<p class="muted">Last-value and trailing-mean forecasts begin after 24 consecutive hourly samples. Ridge needs at least 36; scores appear after each target sample arrives.</p>';
 }
 function utcLabel(t) {
  const date = new Date(t).toISOString();

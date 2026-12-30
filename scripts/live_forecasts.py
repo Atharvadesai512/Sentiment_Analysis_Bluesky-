@@ -56,6 +56,25 @@ def ridge(training, outcomes, current):
 def append_forecasts(feed, issued):
     """Write one next-hour prediction per topic, based on prior complete hours."""
     issued = issued.astimezone(timezone.utc)
+    # Once a target sample arrives, preserve when it became observable on the
+    # forecast that predicted it. This keeps forecast availability auditable.
+    rows_by_topic = {}
+    for row in feed["rows"]:
+        rows_by_topic.setdefault(row["topic"], []).append(row)
+    for rows in rows_by_topic.values():
+        by_hour = {parse_hour(row): row for row in rows}
+        for origin in rows:
+            forecast = origin.get("forecast")
+            if not forecast or forecast.get("status") != "ready":
+                continue
+            target = by_hour.get(datetime.fromisoformat(forecast["target_hour"]).astimezone(timezone.utc))
+            if not target or target.get("status") != "complete" or not target.get("counts"):
+                continue
+            target_available = datetime.fromisoformat(target["fetched_at"]).astimezone(timezone.utc)
+            target_start = parse_hour(target)
+            forecast["target_available_at"] = target_available.isoformat()
+            forecast["target_latency_seconds"] = round((target_available - target_start).total_seconds(), 3)
+
     for topic in sorted({row["topic"] for row in feed["rows"]}):
         rows = sorted((row for row in feed["rows"] if row["topic"] == topic), key=parse_hour)
         rows = [row for row in rows if row.get("status") == "complete" and row.get("counts") and row["usable"] >= 12]
@@ -81,6 +100,8 @@ def append_forecasts(feed, issued):
                                         history_hours=len(values), predictions={})
             continue
         window = values[-24:]
+        input_available = max(datetime.fromisoformat(row["fetched_at"]).astimezone(timezone.utc)
+                              for row in rows[-24:])
         prediction = {"last_value": window[-1], "trailing_mean": sum(window) / 24}
         if len(values) >= 36:
             train_y = values[24:-1]
@@ -91,4 +112,6 @@ def append_forecasts(feed, issued):
                 prediction["ridge_with_counts"] = ridge(train_x_counts, train_y, features(values, counts, len(values), True))
         rows[-1]["forecast"] = dict(status="ready", issued_at=issued.isoformat(),
                                     input_cutoff=latest.isoformat(), target_hour=(latest + timedelta(hours=1)).isoformat(),
+                                    input_available_at=input_available.isoformat(),
+                                    input_to_issue_seconds=round((issued - input_available).total_seconds(), 3),
                                     history_hours=24, predictions=prediction)

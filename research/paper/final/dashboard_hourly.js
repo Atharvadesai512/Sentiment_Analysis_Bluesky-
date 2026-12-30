@@ -141,7 +141,11 @@ function renderLiveForecast(sourceRows) {
   const actual=(observed.counts[2]-observed.counts[0])/12;
   for (const [model,prediction] of Object.entries(forecast.predictions)) targets.push({
    topic:origin.topic, hour:forecast.target_hour, issued_at:forecast.issued_at,
-   input_cutoff:forecast.input_cutoff, actual, prediction, model,
+   input_cutoff:forecast.input_cutoff, input_available_at:forecast.input_available_at,
+   target_available_at:forecast.target_available_at||observed.fetched_at,
+   target_latency_seconds:forecast.target_latency_seconds??(Date.parse(observed.fetched_at)-Date.parse(forecast.target_hour))/1000,
+   input_to_issue_seconds:forecast.input_to_issue_seconds??(Date.parse(forecast.issued_at)-Date.parse(forecast.input_available_at))/1000,
+   actual, prediction, model,
    posts:observed.usable, error:Math.abs(actual-prediction), delay:observed.backfilled
   });
  }
@@ -160,8 +164,10 @@ function renderLiveForecast(sourceRows) {
  }));
  const breakdown=new Map();
  for(const r of targets){const key=[r.topic,r.hour.slice(0,10),r.model].join('|');const group=breakdown.get(key)||[];group.push(r);breakdown.set(key,group)}
- table('liveBreakdown',['Topic','Date (UTC)','Model','Cases','MAE'],[...breakdown].sort(([a],[b])=>a.localeCompare(b)).map(([key,group])=>{
-  const [t,day,model]=key.split('|');return [cap(t),day,model,group.length,fmt(avg(group.map(r=>r.error)),4)];
+ const median=values=>{const sorted=values.filter(Number.isFinite).sort((a,b)=>a-b);return sorted.length?sorted[Math.floor(sorted.length/2)]:null};
+ table('liveBreakdown',['Topic','Date (UTC)','Model','Cases','MAE','Median input age at issue (s)','Median target arrival lag (min)'],[...breakdown].sort(([a],[b])=>a.localeCompare(b)).map(([key,group])=>{
+  const [t,day,model]=key.split('|');return [cap(t),day,model,group.length,fmt(avg(group.map(r=>r.error)),4),
+   fmt(median(group.map(r=>r.input_to_issue_seconds)),1),fmt(median(group.map(r=>r.target_latency_seconds))/60,2)];
  }));
  const graphRows=matched.map(x=>({h:Date.parse(x.hour),item:{status:'complete',backfilled:x.delay},net:x.actual,smooth:x.values.ridge_with_counts??null,forecast:x.values.ridge_no_counts??null}));
  if(graphRows.length){
@@ -180,7 +186,7 @@ function renderLiveForecast(sourceRows) {
   graphRows.forEach((r,i)=>{if(r.delay){ctx.fillStyle='#db7155';ctx.fillRect(x(i)-1.5,bottom+4,3,3)}});
   ctx.fillStyle='#566681';ctx.textAlign='center';const interval=Math.max(1,Math.ceil(graphRows.length/8));
   graphRows.forEach((r,i)=>{if(i%interval===0)ctx.fillText(utcLabel(r.h).slice(5),x(i),height-8)});
- }else $('liveForecast').innerHTML='<p class="muted">Forecasts begin after 24 consecutive hourly samples. Model scores appear when the forecast target has been collected.</p>';
+ }else $('liveForecast').innerHTML='<p class="muted">Last-value and trailing-mean forecasts begin after 24 consecutive hourly samples. Ridge needs at least 36; scores appear after each target sample arrives.</p>';
 }
 function utcLabel(t) {
  const date = new Date(t).toISOString();
