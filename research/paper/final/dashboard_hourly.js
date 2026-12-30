@@ -99,6 +99,18 @@ function hourly() {
   ['Most positive hour',best?sign(best.net,3):'—',best?utcLabel(best.h)+' UTC':'No usable sample'],
   ['Most negative hour',worst?sign(worst.net,3):'—',worst?utcLabel(worst.h)+' UTC':'No usable sample']
  ]);
+ const selectedRows=rows.filter(r=>r.net!==null), latestMood=selectedRows.at(-1), previousMood=selectedRows.at(-2);
+ $('topicDetailTitle').textContent=cap(topic)+' · mood over time';
+ if(latestMood){
+  const current=sign(latestMood.net,3), prior=previousMood?sign(previousMood.net,3):'not available';
+  const change=previousMood?latestMood.net-previousMood.net:null;
+  const direction=change===null?'There is not yet a prior complete hour to compare.':Math.abs(change)<.01?'The score is nearly unchanged from the previous complete hour.':change>0?'The score moved in a more positive direction.':'The score moved in a more negative direction.';
+  $('topicDetailSummary').textContent=recent?'VADER score '+current+' · '+direction:' '+names[classifier]+' score '+current+' · '+direction;
+  $('topicChangeNote').innerHTML='<div><b>What changed?</b> '+cap(topic)+' moved from '+prior+' to '+current+' between the latest complete hours. Each score is based on twelve sampled posts; '+latestMood.item.usable+' eligible posts were available for this hour. This shows a change in the sample, not proof that a particular news event caused it.</div>';
+ }else{
+  $('topicDetailSummary').textContent='No complete hourly sample is available for this topic and period.';
+  $('topicChangeNote').innerHTML='<div>No qualifying sample is available in this selection, so there is no score or change to explain.</div>';
+ }
  hourlyCharts.forEach(chart=>chart());
  hourlyCharts = ['hourTrend','hourMix','hourVolume'].map(id=>drawHourly(id,rows));
  renderOverview(recent?data:null,first,end,topic,classifier,recent);
