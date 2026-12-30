@@ -116,7 +116,8 @@ def main():
         feed["rows"].append(dict(topic=topic, hour=hour.isoformat(), **row))
         added += 1
     if added:
-        floor = (current - timedelta(days=30)).isoformat()
+        # Keep a bounded ten-day monitoring window for the live dashboard.
+        floor = (current - timedelta(days=10)).isoformat()
         feed["rows"] = sorted((r for r in feed["rows"] if r["hour"] > floor),
                               key=lambda r: (r["hour"], r["topic"]))
         path.parent.mkdir(parents=True, exist_ok=True)

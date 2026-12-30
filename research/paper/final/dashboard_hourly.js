@@ -100,12 +100,34 @@ function hourly() {
  ]);
  hourlyCharts.forEach(chart=>chart());
  hourlyCharts = ['hourTrend','hourMix','hourVolume'].map(id=>drawHourly(id,rows));
+ renderTrending(recent ? data : rows.map(r=>({topic,r:r.item,hour:new Date(r.h).toISOString(),usable:r.item?.usable,counts:r.item?.counts,status:r.item?.status,backfilled:r.item?.backfilled})));
  const statusOf = r=>r.item?(r.item.status==='partial'?'Partial':r.item.backfilled?'Delayed':'On time'):'Missing';
  table('hourRows',['Hour (UTC)','Net score','Positive','Neutral','Negative','Usable posts','Status'],
   rows.map(r=>[utcLabel(r.h),sign(r.net,3),r.item?.counts?.[2]??'—',r.item?.counts?.[1]??'—',r.item?.counts?.[0]??'—',r.item?.usable??'—',statusOf(r)]));
  csv = [['source','topic','classifier','hour_utc','net_score','positive','neutral','negative','usable_posts','retrieval','trailing_6h'],
   ...rows.map(r=>[recent?'ongoing_vader':'study_archive',topic,classifier,new Date(r.h).toISOString(),r.net,
    r.item?.counts?.[2],r.item?.counts?.[1],r.item?.counts?.[0],r.item?.usable,statusOf(r),r.smooth])];
+}
+function renderTrending(sourceRows) {
+ const byTopic = new Map();
+ for (const row of sourceRows) {
+  const counts = row.counts;
+  if (!counts || row.status === 'partial' || Number(row.usable) < 12) continue;
+  const score = (counts[2]-counts[0])/12;
+  const item = byTopic.get(row.topic) || [];
+  item.push({time:Date.parse(row.hour), score, usable:Number(row.usable)});
+  byTopic.set(row.topic,item);
+ }
+ const rankings=[];
+ for (const [topic,items] of byTopic) {
+  items.sort((a,b)=>a.time-b.time);
+  if (items.length<2) continue;
+  const latest=items.at(-1), previous=items.at(-2);
+  rankings.push({topic,delta:latest.score-previous.score,score:latest.score,usable:latest.usable,time:latest.time});
+ }
+ rankings.sort((a,b)=>b.delta-a.delta);
+ $('trendWindow').textContent=rankings.length?'Latest complete hours':'Waiting for two complete hours';
+ $('trending').innerHTML=rankings.length?rankings.map((r,i)=>'<div class="series"><div class="between"><span><b>'+(i+1)+'. '+cap(r.topic)+'</b> <span class="muted">'+r.usable+' usable posts</span></span><b class="'+(r.delta>=0?'good':'bad')+'">'+sign(r.delta,3)+'</b></div>'+track(Math.abs(r.delta),Math.max(...rankings.map(x=>Math.abs(x.delta)))||1,r.delta>=0?'mint':'')+'<div class="small">Latest net sentiment '+sign(r.score,3)+' · '+utcLabel(r.time)+' UTC</div></div>').join(''):'<p class="muted">The live feed needs two complete hourly samples per topic before ranking trends.</p>';
 }
 function utcLabel(t) {
  const date = new Date(t).toISOString();

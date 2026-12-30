@@ -50,11 +50,17 @@ select:hover{border-color:#99a9d9}.seg{background:#f0f3f9;border-radius:8px;padd
 details{border-top:1px solid var(--line);padding:14px 0}summary{font-weight:600;cursor:pointer}details p{margin-top:9px;line-height:1.65}
 footer{font-size:13px;color:var(--muted);padding:18px 0 35px;flex-wrap:wrap}footer a{font-weight:600;text-decoration:none}.resources{display:flex;flex-wrap:wrap;gap:16px}
 .empty{display:grid;place-content:center;min-height:180px;text-align:center;gap:10px}.empty button{justify-self:center}
+header{position:sticky;top:0;z-index:10}
+.summary{font-size:16px;font-weight:600;color:var(--ink);margin:0 0 14px}
+.diverge{display:inline-block;position:relative;width:150px;height:8px;border-radius:4px;background:#e9edf6;vertical-align:middle}.diverge:after{content:"";position:absolute;left:50%;top:-3px;width:1px;height:14px;background:#8b98b0}.diverge i{position:absolute;top:0;height:8px}.diverge .up{left:50%;background:var(--mint)}.diverge .down{right:50%;background:#db7155}
+#overview button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
 [hidden]{display:none!important}
 @media(max-width:1050px){.wrap{width:95%}nav{gap:16px}header .wrap{gap:3vw}.controls{gap:10px;padding:14px}.kpis,.duo,.equal,.trio{gap:12px}.kpi{padding:13px}.khead{font-size:12px}.links a:last-child span{display:none}.duo{grid-template-columns:minmax(0,1.85fr) minmax(260px,1fr)}}
 @media(max-width:900px){.duo,.equal{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.controls{grid-template-columns:repeat(3,minmax(0,1fr))}.controls .filterLabel{grid-column:span 2}.intro p{max-width:540px}header .wrap{flex-wrap:wrap;padding-top:13px;gap:12px}nav{order:3;width:100%;height:43px}.trio{grid-template-columns:1fr}#ranks{grid-template-columns:1fr 1fr}.tiles{gap:1px}}
 @media(max-width:630px){header nav{justify-content:flex-start;overflow-x:auto;gap:14px;padding-bottom:2px}.hourly-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{width:93%}.intro{margin:20px 0 16px;align-items:flex-start}.intro .row{gap:6px}.intro .pill{display:none}.intro p{font-size:13px}.intro h1{font-size:24px}.btn{padding:9px}.btn span{display:none}.brand{font-size:18px;gap:7px}.brand svg{width:29px}.links{gap:12px}.links a{font-size:12px}nav{justify-content:space-between;gap:6px}nav a{font-size:13px}.controls{grid-template-columns:1fr 1fr;gap:9px 12px;padding:13px}.controls select{margin-top:3px;height:35px}.controls,.kpis,.duo,.equal{margin-bottom:12px}.kpi{padding:12px}.big{font-size:24px}.khead i{height:22px;width:22px}.khead{gap:6px;font-size:12px}.kpi .small{font-size:11.5px}.kpi .icon{width:14px}.between.head{flex-wrap:wrap}.panel{padding:15px}h2{font-size:17px}.small,.meta,.panel p{font-size:12px}.legend{font-size:12px;gap:12px}.rank{padding:8px}.rank .between{gap:5px;flex-wrap:wrap}.rank .num{display:none}.axis,.strip{grid-template-columns:50px 1fr 1fr 1fr;gap:3px;font-size:11px}.tiles span{height:21px;border-radius:1px}.tiles{gap:0}.tiles .gap{border-left:1px solid white}.seg button{font-size:12px;padding:5px 9px}th,td{padding:9px 7px;font-size:12px}.chartfoot{font-size:11.5px}.links a:first-child .icon{display:none}}
 @media(max-width:370px){.intro h1{font-size:21px}.brand{font-size:16px}nav a{font-size:12px}.links a:first-child{font-size:11px}.wrap{width:94%}.khead i{display:none}.kpi{padding:10px}.big{font-size:22px}}
+@media(max-width:900px){header{position:static}}
+@media print{header,.controls,.btn,.textbtn:not([data-topic]),footer .resources{display:none!important}header{position:static}body{background:#fff}.panel,.kpi{box-shadow:none;break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -83,14 +89,17 @@ footer{font-size:13px;color:var(--muted);padding:18px 0 35px;flex-wrap:wrap}foot
 </form>
 <p class="feed-status" id="hourStatus" aria-live="polite"></p>
 <div id="hourView" hidden>
+<p class="summary" id="hourSummary" aria-live="polite"></p>
 <div class="kpis" id="hourKpi"></div>
-<article class="panel section"><div class="between head"><div><h2>Observed sentiment by hour</h2><p>Net sentiment = positive share minus negative share. Each usable hour uses twelve posts.</p></div><a class="textbtn" href="#forecast">View forecasts →</a></div>
+<article class="panel section"><div class="between head"><div><h2>Observed sentiment by hour</h2><p>Net sentiment = positive share minus negative share. Each usable hour uses twelve posts. The vertical axis fits the selection.</p></div><a class="textbtn" href="#forecast">View forecasts →</a></div>
 <div class="legend"><span><i class="swatch"></i>Hourly score</span><span><i class="swatch teal"></i>6-hour trailing mean</span><span><i class="chip gap"></i>Delayed retrieval</span></div>
 <div id="hourTrend"></div></article>
+<article class="panel section"><h2>All topics at a glance</h2><p>Same source, classifier and period. Select a topic to chart it.</p><div id="overview" class="scroll"></div></article>
 <div class="equal">
 <article class="panel"><h2>Positive, neutral and negative share</h2><div class="legend"><span><i class="swatch teal"></i>Positive</span><span><i class="swatch neutral"></i>Neutral</span><span><i class="swatch coral"></i>Negative</span></div><div id="hourMix"></div></article>
 <article class="panel"><h2>Usable posts by hour</h2><p>The dashed line marks the twelve-post minimum. An empty slot indicates a missing response.</p><div id="hourVolume"></div></article>
 </div>
+<article class="panel section"><div class="between head"><div><h2>Trending topics</h2><p>Topics are ranked by the change in net sentiment between the latest two complete hours. Volume and sample quality remain visible beside the rank.</p></div><span class="pill" id="trendWindow">Latest hours</span></div><div id="trending"></div></article>
 <details class="panel section"><summary>Hourly values and retrieval status</summary><div id="hourRows" class="scroll"></div></details>
 </div>
 <div class="notice"><i data-icon="info"></i><div>Samples cover the first minute of each UTC hour. The ongoing feed uses VADER and a rolling thirty-day window. It can contain delayed and incomplete search responses. Forecast scores use the December 18–20 archive.</div></div>
@@ -496,17 +505,21 @@ function hourly() {
  const period = $('hourDay').value || selectedPeriod;
  const first = recent ? Math.max(start,last-(+period-1)*hourMs) : archiveStart+(period==='72'?0:(+period-18)*24*hourMs);
  const end = recent || period==='72' ? last : first+23*hourMs;
- const indexed = new Map(data?.filter(r=>r.topic===topic).map(r=>[Date.parse(r.hour),r]));
- const rows = [];
- for (let h=first;h<=end;h+=hourMs) {
-  const i = (h-archiveStart)/hourMs;
-  const item = recent ? indexed.get(h) : {
-   counts:DATA.composition[topic][i][classifier==='roberta'?0:1],
-   usable:DATA.coverage[topic][i][0], backfilled:!!DATA.coverage[topic][i][1], status:'complete'
-  };
-  const net = item?.counts ? (item.counts[2]-item.counts[0])/12 : null;
-  rows.push({h,item,net,smooth:null});
- }
+ const series = name => {
+  const indexed = new Map(data?.filter(r=>r.topic===name).map(r=>[Date.parse(r.hour),r]));
+  const rows = [];
+  for (let h=first;h<=end;h+=hourMs) {
+   const i = (h-archiveStart)/hourMs;
+   const item = recent ? indexed.get(h) : {
+    counts:DATA.composition[name][i][classifier==='roberta'?0:1],
+    usable:DATA.coverage[name][i][0], backfilled:!!DATA.coverage[name][i][1], status:'complete'
+   };
+   const net = item?.counts ? (item.counts[2]-item.counts[0])/12 : null;
+   rows.push({h,item,net,smooth:null});
+  }
+  return rows;
+ };
+ const rows = series(topic);
  for (let i=5;i<rows.length;i++) {
   const six = rows.slice(i-5,i+1).map(r=>r.net);
   if (six.every(x=>x!==null)) rows[i].smooth = avg(six);
@@ -534,6 +547,11 @@ function hourly() {
   ['Highest hourly score',best?sign(best.net,3):'—',best?utcLabel(best.h)+' UTC':'No usable sample'],
   ['Lowest hourly score',worst?sign(worst.net,3):'—',worst?utcLabel(worst.h)+' UTC':'No usable sample']
  ]);
+ const mean = values.length?avg(values):null;
+ const lean = mean===null?'':Math.abs(mean)<.02?'was balanced overall':(Math.abs(mean)<.15?'leaned slightly ':'leaned clearly ')+(mean>0?'positive':'negative');
+ $('hourSummary').textContent = mean===null?'No hour in this selection has enough posts to score.':
+  cap(topic)+' '+lean+': '+values.filter(v=>v>0).length+' hours above zero, '+values.filter(v=>v<0).length+' below and '+values.filter(v=>v===0).length+' at zero.';
+ overview(topics.map(name=>[name,series(name)]),topic);
  hourlyCharts.forEach(chart=>chart());
  hourlyCharts = ['hourTrend','hourMix','hourVolume'].map(id=>drawHourly(id,rows));
  const statusOf = r=>r.item?(r.item.status==='partial'?'Partial':r.item.backfilled?'Delayed':'On time'):'Missing';
@@ -543,6 +561,26 @@ function hourly() {
   ...rows.map(r=>[recent?'ongoing_vader':'study_archive',topic,classifier,new Date(r.h).toISOString(),r.net,
    r.item?.counts?.[2],r.item?.counts?.[1],r.item?.counts?.[0],r.item?.usable,statusOf(r),r.smooth])];
 }
+function overview(all, current) {
+ const stats = all.map(([name,rows])=>{
+  const scored = rows.filter(r=>r.net!==null);
+  const share = j=>scored.length?avg(scored.map(r=>r.item.counts[j]/12)):null;
+  return {name,scored:scored.length,total:rows.length,net:scored.length?avg(scored.map(r=>r.net)):null,pos:share(2),neg:share(0)};
+ }).sort((a,b)=>(b.net??-2)-(a.net??-2));
+ const scale = Math.max(.05,...stats.map(s=>Math.abs(s.net??0)));
+ const percent = v=>v===null?'—':fmt(100*v,1)+'%';
+ const meter = v=>v===null?'':'<span class="diverge" aria-hidden="true"><i class="'+(v<0?'down':'up')+'" style="width:'+50*Math.abs(v)/scale+'%"></i></span>';
+ table('overview',['Topic','Mean net score','Direction','Positive','Negative','Scorable hours'],stats.map(s=>[
+  '<button type="button" class="textbtn" data-topic="'+s.name+'" aria-pressed="'+(s.name===current)+'">'+cap(s.name)+'</button>',
+  sign(s.net,3),meter(s.net),percent(s.pos),percent(s.neg),s.scored+' / '+s.total]));
+}
+$('overview').onclick = e=>{
+ const btn = e.target.closest('button');
+ if (!btn) return;
+ $('hourTopic').value = btn.dataset.topic;
+ render();
+ $('overview').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+};
 function utcLabel(t) {
  const date = new Date(t).toISOString();
  return date.slice(0,10)+' '+date.slice(11,16);
@@ -555,8 +593,11 @@ function drawHourly(id, rows) {
  const height = trend?300:214;
  const left = 43, right = width-14, top = 12, bottom = height-36;
  const dx = (right-left)/rows.length;
- const max = trend ? 1 : mix ? 100 : Math.max(20,Math.ceil(Math.max(...rows.map(r=>r.item?.usable??0))/10)*10);
- const min = trend?-1:0, x=i=>left+(i+.5)*dx, y=v=>bottom-(v-min)*(bottom-top)/(max-min);
+ // Symmetric limit in steps of 0.2 so small movements stay visible.
+ const peak = Math.max(0,...rows.flatMap(r=>[r.net,r.smooth]).filter(v=>v!==null).map(Math.abs));
+ const limit = Math.min(1,Math.max(1,Math.ceil(peak*5-1e-9))/5);
+ const max = trend ? limit : mix ? 100 : Math.max(20,Math.ceil(Math.max(...rows.map(r=>r.item?.usable??0))/10)*10);
+ const min = trend?-limit:0, x=i=>left+(i+.5)*dx, y=v=>bottom-(v-min)*(bottom-top)/(max-min);
  const ratio = window.devicePixelRatio || 1;
  const canvas = document.createElement('canvas');
  canvas.width = width*ratio;
