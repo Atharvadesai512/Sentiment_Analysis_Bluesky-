@@ -94,19 +94,17 @@ function hourly() {
  }
  $('hourView').hidden = false;
  cards('hourKpi',[
-  ['Average mood score',values.length?sign(avg(values),3):'—','−1 more negative · +1 more positive'],
-  ['Hours with a score',valid.length+' / '+rows.length,'At least 12 posts sampled'],
-  ['Most positive hour',best?sign(best.net,3):'—',best?utcLabel(best.h)+' UTC':'No usable sample'],
-  ['Most negative hour',worst?sign(worst.net,3):'—',worst?utcLabel(worst.h)+' UTC':'No usable sample']
+  ['Average mood',values.length?(avg(values)>.2?'More positive':avg(values)<-.2?'More negative':'Mixed'): 'Waiting for data',values.length?sign(avg(values),2)+' on a −1 to +1 scale':'No complete hours yet'],
+  ['Hours included',valid.length+' of '+rows.length,valid.length+' hours had enough posts to summarize']
  ]);
  const selectedRows=rows.filter(r=>r.net!==null), latestMood=selectedRows.at(-1), previousMood=selectedRows.at(-2);
  $('topicDetailTitle').textContent=cap(topic)+' · mood over time';
  if(latestMood){
   const current=sign(latestMood.net,3), prior=previousMood?sign(previousMood.net,3):'not available';
   const change=previousMood?latestMood.net-previousMood.net:null;
-  const direction=change===null?'There is not yet a prior complete hour to compare.':Math.abs(change)<.01?'The score is nearly unchanged from the previous complete hour.':change>0?'The score moved in a more positive direction.':'The score moved in a more negative direction.';
-  $('topicDetailSummary').textContent=recent?'VADER score '+current+' · '+direction:' '+names[classifier]+' score '+current+' · '+direction;
-  $('topicChangeNote').innerHTML='<div><b>What changed?</b> '+cap(topic)+' moved from '+prior+' to '+current+' between the latest complete hours. Each score is based on twelve sampled posts; '+latestMood.item.usable+' eligible posts were available for this hour. This shows a change in the sample, not proof that a particular news event caused it.</div>';
+  const direction=change===null?'There is not yet a previous hour to compare.':Math.abs(change)<.01?'Mood is about the same as last hour.':change>0?'Mood is more positive than last hour.':'Mood is less positive than last hour.';
+  $('topicDetailSummary').textContent=direction+' Current mood: '+current+' (−1 is more negative; +1 is more positive).';
+  $('topicChangeNote').innerHTML='<div><b>Since last hour:</b> '+cap(topic)+' changed from '+prior+' to '+current+'. We summarize twelve posts each hour. This describes the posts in our sample; it does not tell us what caused the change.</div>';
  }else{
   $('topicDetailSummary').textContent='No complete hourly sample is available for this topic and period.';
   $('topicChangeNote').innerHTML='<div>No qualifying sample is available in this selection, so there is no score or change to explain.</div>';
@@ -137,9 +135,9 @@ function renderOverview(data, first, end, selected, classifier, recent) {
   const latest=series.at(-1), previous=series.at(-2);
   const delta=latest&&previous?latest.score-previous.score:null;
   const mood=!latest?'Waiting for a complete sample':latest.score>.2?'More positive':latest.score<-.2?'More negative':'Mixed / near neutral';
-  const change=delta===null?'No previous hour':Math.abs(delta)<.01?'Little change':(delta>0?'↑ Mood moved up ':'↓ Mood moved down ')+sign(delta,3)+' since last hour';
+  const change=delta===null?'No earlier hour':Math.abs(delta)<.01?'About the same':(delta>0?'More positive since last hour':'Less positive since last hour');
   const width=latest?Math.min(100,Math.abs(latest.score)*100):0;
-  return '<button type="button" class="topic-card" data-topic="'+topic+'" aria-pressed="'+(topic===selected)+'"><div class="between"><span class="topic-name">'+cap(topic)+'</span><span class="topic-change '+(delta===null?'':delta>=0?'good':'bad')+'">'+change+'</span></div><div class="topic-score '+(latest?(latest.score>=0?'good':'bad'):'')+'">'+(latest?sign(latest.score,3):'—')+'</div><div class="topic-mood">'+mood+'</div><div class="track"><i style="width:'+width+'%"></i></div><div class="small">'+(latest?latest.posts+' eligible posts · '+utcLabel(latest.time)+' UTC':'No qualifying hour yet')+'</div></button>';
+  return '<button type="button" class="topic-card" data-topic="'+topic+'" aria-pressed="'+(topic===selected)+'"><div class="between"><span class="topic-name">'+cap(topic)+'</span><span class="topic-change '+(delta===null?'':delta>=0?'good':'bad')+'">'+change+'</span></div><div class="topic-mood">'+mood+'</div><div class="topic-score '+(latest?(latest.score>=0?'good':'bad'):'')+'">'+(latest?'Mood '+sign(latest.score,2):'—')+'</div><div class="track"><i style="width:'+width+'%"></i></div><div class="small">'+(latest?'Based on 12 posts · '+utcLabel(latest.time)+' UTC':'No complete hour yet')+'</div></button>';
  }).join('');
  $('overview').innerHTML=cardsByTopic;
  $('overview').onclick=e=>{const card=e.target.closest('[data-topic]');if(card){$('hourTopic').value=card.dataset.topic;render()}};
@@ -161,14 +159,14 @@ function renderTrending(sourceRows) {
   const latest=items.at(-1), previous=items.at(-2);
   rankings.push({topic,delta:latest.score-previous.score,score:latest.score,usable:latest.usable,time:latest.time});
  }
- rankings.sort((a,b)=>b.delta-a.delta);
+ rankings.sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta));
  $('trendWindow').textContent=rankings.length?'Latest complete hours':'Waiting for two complete hours';
- $('trending').innerHTML=rankings.length?rankings.map((r,i)=>'<div class="series"><div class="between"><span><b>'+(i+1)+'. '+cap(r.topic)+'</b> <span class="muted">· '+r.usable+' posts available</span></span><b class="'+(r.delta>=0?'good':'bad')+'">'+(r.delta>=0?'↑ ':'↓ ')+sign(r.delta,3)+'</b></div>'+track(Math.abs(r.delta),Math.max(...rankings.map(x=>Math.abs(x.delta)))||1,r.delta>=0?'mint':'')+'<div class="small">Current mood '+sign(r.score,3)+' · '+utcLabel(r.time)+' UTC</div></div>').join(''):'<p class="muted">Waiting for two complete hourly samples for each topic.</p>';
+ $('trending').innerHTML=rankings.length?rankings.slice(0,3).map((r,i)=>'<div class="series"><div class="between"><span><b>'+cap(r.topic)+'</b></span><b class="'+(r.delta>=0?'good':'bad')+'">'+(r.delta>=0?'More positive':'Less positive')+'</b></div>'+track(Math.abs(r.delta),Math.max(...rankings.slice(0,3).map(x=>Math.abs(x.delta)))||1,r.delta>=0?'mint':'')+'<div class="small">Change since the previous hour · now '+sign(r.score,2)+'</div></div>').join(''):'<p class="muted">Waiting for two complete hours before comparing mood.</p>';
 }
 function renderLiveForecast(sourceRows) {
  if(val('hourSource')!=='recent'){
   $('forecastStatus').textContent='Live collection only';
-  $('liveForecast').innerHTML='<div class="warming"><strong>Open the ongoing collection to see live forecasts.</strong><p>The study archive below contains the completed historical model comparison.</p></div>';
+  $('liveForecast').innerHTML='<div class="warming"><strong>Choose “Live collection” to see the latest estimate.</strong><p>The completed study shows how the forecasting methods compared in the historical data.</p></div>';
   $('liveScores').textContent='Live model scores appear when ongoing collection is selected.';$('liveBreakdown').replaceChildren();return;
  }
  const byTopicHour = new Map(sourceRows.map(row=>[row.topic+'|'+row.hour,row]));
@@ -194,7 +192,7 @@ function renderLiveForecast(sourceRows) {
  for(const r of topicRows){const x=pairs.get(r.hour)||{hour:r.hour,actual:r.actual,delay:r.delay,values:{}};x.values[r.model]=r.prediction;pairs.set(r.hour,x)}
  const matched=[...pairs.values()].sort((a,b)=>a.hour.localeCompare(b.hour));
  const models=['last_value','trailing_mean','ridge_no_counts','ridge_with_counts'];
- $('forecastStatus').textContent=matched.length?matched.length+' target hours checked':'Building forecast history';
+ $('forecastStatus').textContent=matched.length?matched.length+' hours checked':'Forecast learning';
  if(topicRows.length)table('liveScores',['Model','Hours checked','Average error','Typical error','Over / under estimate'],models.map(model=>{
   const records=topicRows.filter(r=>r.model===model);
   return [model==='last_value'?'Last value':model==='trailing_mean'?'24-hour mean':model==='ridge_no_counts'?'Ridge · no counts':'Ridge · with counts',records.length,
@@ -215,7 +213,8 @@ function renderLiveForecast(sourceRows) {
   const canvas=document.createElement('canvas'),width=$('liveForecast').clientWidth,height=250,dpr=devicePixelRatio||1;
   canvas.width=width*dpr;canvas.height=height*dpr;canvas.style.cssText='display:block;width:100%;height:'+height+'px';
   canvas.setAttribute('aria-label','Live next-hour actual sentiment and Ridge predictions');
-  $('liveForecast').replaceChildren(canvas);const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+  const legend=document.createElement('div');legend.className='legend';legend.innerHTML='<span><i class="swatch"></i>Observed mood</span><span><i class="swatch coral"></i>Estimate from past mood</span><span><i class="swatch teal"></i>Estimate from mood and post counts</span>';
+  $('liveForecast').replaceChildren(legend,canvas);const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
   const left=48,right=width-14,top=15,bottom=height-35,step=(right-left)/Math.max(1,graphRows.length-1);
   const x=i=>left+i*step,y=v=>top+(1-Math.max(-1,Math.min(1,v)))*(bottom-top)/2;
   ctx.font='12px system-ui';ctx.textAlign='right';
@@ -230,9 +229,9 @@ function renderLiveForecast(sourceRows) {
  }else {
   const history=sourceRows.filter(r=>r.topic===topic&&r.forecast).sort((a,b)=>Date.parse(a.hour)-Date.parse(b.hour)).at(-1)?.forecast;
   const ready=sourceRows.some(r=>r.topic===topic&&r.forecast?.status==='ready');
-  if(ready)$('liveForecast').innerHTML='<div class="warming"><strong>The next-hour estimate is ready.</strong><p>It will be checked when the next complete hour arrives. Until then there is no actual value to compare against.</p></div>';
+  if(ready)$('liveForecast').innerHTML='<div class="warming"><strong>The estimate for the next hour is ready.</strong><p>We will compare it with the observed mood when that hour has finished and its posts have arrived.</p></div>';
   else {const hours=Math.min(24,history?.history_hours||0), pct=Math.round(hours/24*100);
-   $('liveForecast').innerHTML='<div class="warming"><strong>Learning the recent hourly pattern</strong><p>'+hours+' of 24 consecutive complete hours collected for the basic forecast. The time-series Ridge models start after 36 hours.</p><div class="track" role="progressbar" aria-label="Forecast history collected" aria-valuemin="0" aria-valuemax="24" aria-valuenow="'+hours+'"><i style="width:'+pct+'%"></i></div></div>';
+   $('liveForecast').innerHTML='<div class="warming"><strong>Learning the recent hourly pattern</strong><p>We need 24 complete hours before the first estimate. So far, '+hours+' of 24 hours are ready.</p><div class="track" role="progressbar" aria-label="Hours collected for first forecast" aria-valuemin="0" aria-valuemax="24" aria-valuenow="'+hours+'"><i style="width:'+pct+'%"></i></div></div>';
   }
  }
 }
